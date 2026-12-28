@@ -17,6 +17,23 @@ const rangeRef = (start: number, end: number): string => {
   return `${formatVerseId(start)}-${endPart}`;
 };
 
+/**
+ * What TIPNR says somebody was: "Levite", "David's son". Its plain line, and not
+ * the descriptions an AI wrote for it. That line also dates everyone, to one of a
+ * few ages and often to the wrong one, and for a place it's only the name again.
+ */
+export function whatNameIs(meta: string | null, name: string): string | null {
+  const what = (meta ?? '')
+    .split(/\t|\s{3,}/)
+    .at(-1)!
+    .replace(/ (?:living )?(?:at the time of|at the time before|before) .*$/, '')
+    // ids of others, "Senaah@Ezr.2.35-Neh", and TIPNR's mark for a guess
+    .replace(/@[\w.]+(?:-\w*)?|\(\?\)/g, '')
+    .replace('feastival', 'festival')
+    .trim();
+  return what && what !== name ? what : null;
+}
+
 export function registerDiscoverCommands(program: Command): void {
   program
     .command('quotes')
@@ -331,7 +348,7 @@ export function registerDiscoverCommands(program: Command): void {
       const db = openStudy();
       const rows = db
         .prepare(
-          `SELECT name_id, kind, unique_name, display_name, ustrong, description, summary
+          `SELECT name_id, kind, unique_name, display_name, ustrong, meta
            FROM study.names WHERE display_name = ? COLLATE NOCASE
            OR display_name LIKE ? COLLATE NOCASE ORDER BY name_id LIMIT ?`,
         )
@@ -341,8 +358,7 @@ export function registerDiscoverCommands(program: Command): void {
           unique_name: string;
           display_name: string;
           ustrong: string | null;
-          description: string | null;
-          summary: string | null;
+          meta: string | null;
         }>;
       if (rows.length === 0) {
         fail(opts, `No person or place named '${query}' found. Names follow ESV spelling (e.g. 'Zechariah', 'Beersheba').`);
@@ -362,17 +378,17 @@ export function registerDiscoverCommands(program: Command): void {
           if (u.first_v && (!firstV || u.first_v < firstV)) firstV = u.first_v;
           if (u.last_v && (!lastV || u.last_v > lastV)) lastV = u.last_v;
         }
-        return { ...r, strongs, occurrences: total, first: firstV ? formatVerseId(firstV) : null, last: lastV ? formatVerseId(lastV) : null };
+        const { meta, ...name } = r;
+        return { ...name, description: r.kind === 'place' ? null : whatNameIs(meta, r.display_name), strongs, occurrences: total, first: firstV ? formatVerseId(firstV) : null, last: lastV ? formatVerseId(lastV) : null };
       });
       emit(opts, { query, count: enriched.length, individuals: enriched }, () =>
         enriched
           .map(
             (e) =>
-              `${e.display_name} (${e.kind}) — ${e.description ?? e.summary ?? ''}\n` +
+              `${e.display_name} (${e.kind})${e.description ? ` — ${e.description}` : ''}\n` +
               `  id: ${e.unique_name}  strongs: ${(e.strongs as string[]).join(', ')}\n` +
               `  ${e.occurrences} occurrences` +
-              (e.first ? `, ${e.first} → ${e.last}` : '') +
-              (e.summary && e.description ? `\n  ${e.summary}` : ''),
+              (e.first ? `, ${e.first} → ${e.last}` : ''),
           )
           .join('\n\n'),
       );
