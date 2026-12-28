@@ -322,7 +322,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'name_lookup',
     'Name Lookup',
     READ_ONLY,
-    'Individualised persons and places: disambiguates which Zechariah/which Antioch, with description, identifying Strong\'s, and occurrence span.',
+    'Individualised persons and places: disambiguates which Zechariah/which Antioch, with what they were (a king, a Levite), identifying Strong\'s, and occurrence span.',
     { query: z.string().describe('a proper name, ESV spelling') },
     (i) => ['name', String(i.query)],
   );

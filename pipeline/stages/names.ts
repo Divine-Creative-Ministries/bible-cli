@@ -8,8 +8,11 @@ import { RAW, log } from '../lib.js';
  * Records are blocks separated by '$==========PERSON(s)/PLACE/OTHER' lines:
  *   top line:  UniqueName@FirstRef[-LastBook]=uStrong <TAB> description <TAB> ...
  *   sub-lines: '– Named|Greek|Spelled...' with dStrong«eStrong=form
- *   '@Brief= ...' and '@Short= ...' description lines.
- * The '@Article=' fields are AI-generated per the file header and are skipped.
+ * The '@Brief=', '@Short=' and '@Article=' fields are AI-generated, as the file's
+ * header says, and skipped:
+ * some are wrong (they make Zechariah of 1 Chronicles 27:21 the leader of a
+ * tribe his son led). The columns they went in stay, empty, because installed
+ * copies of the CLI read them.
  */
 export function stageNames(db: Database): void {
   const file = path.join(RAW, 'stepbible', 'TIPNR.txt');
@@ -27,8 +30,6 @@ export function stageNames(db: Database): void {
     display: string;
     ustrong: string | null;
     meta: string | null;
-    brief: string | null;
-    short: string | null;
     strongs: Set<string>;
   } | null = null;
   let counts = { person: 0, place: 0, other: 0 };
@@ -47,8 +48,8 @@ export function stageNames(db: Database): void {
       current.uniqueName,
       current.display,
       current.ustrong,
-      current.brief,
-      current.short,
+      null,
+      null,
       current.meta,
     );
     for (const s of current.strongs) insStrong.run(nameId, s);
@@ -79,8 +80,6 @@ export function stageNames(db: Database): void {
           display: top[1]!.split('|').pop()!.trim(),
           ustrong: top[3] ?? null,
           meta: cell(line, 1) || null,
-          brief: null,
-          short: null,
           strongs: new Set(),
         };
         if (top[3]) current.strongs.add(top[3]);
@@ -92,15 +91,6 @@ export function stageNames(db: Database): void {
         // significance sub-line; dStrong in the third column before '«'
         const d = cell(line, 2).match(/^([HG]\d{4}[A-Za-z]?)«/);
         if (d) current.strongs.add(d[1]!);
-        continue;
-      }
-      if (first.startsWith('@Brief=')) {
-        current.brief = first.slice('@Brief='.length).trim() || null;
-        continue;
-      }
-      if (first.startsWith('@Short=')) {
-        current.short = first.slice('@Short='.length).trim() || null;
-        continue;
       }
     }
     flush();

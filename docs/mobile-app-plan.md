@@ -479,7 +479,8 @@ My question: what does "abide" mean here?
   - TAHOT, TAGNT, and the lexicons: CC BY (BDB itself is public domain). The About screen shows the attribution.
   - **"World English Bible"** is a trademark: the text must not be modified under that name.
   - ⚠️ **KJV in the UK** (Crown letters patent): decide on the UK storefront.
-  - **LXX (CC BY-SA) is not in the app.**
+  - **The CLI's LXX (Swete, CC BY-SA) is not in the app.** The app's Septuagint is Brenton's Greek and
+    English, both public domain, in a pack of its own: `packages/scripture/tools/septuagint` in the app repo.
   - Licensed translations later are **displayed only**.
 
 ### Sync
