@@ -12,8 +12,8 @@ import { buildServer } from '../src/mcp/server.js';
  * needed.
  */
 const MODES = [
-  { mode: 'stdio', options: { includeSql: true, includeLocalState: true }, count: 35 },
-  { mode: 'http', options: { includeSql: false }, count: 25 },
+  { mode: 'stdio', options: { includeSql: true, includeLocalState: true }, count: 36 },
+  { mode: 'http', options: { includeSql: false }, count: 26 },
 ] as const;
 
 async function listTools(options: Parameters<typeof buildServer>[0]) {

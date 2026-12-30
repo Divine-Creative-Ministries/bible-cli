@@ -1,9 +1,11 @@
 import type { Command } from 'commander';
 import { byBookNum, formatVerseId } from '../canon.js';
-import { openStudy } from '../db/index.js';
-import { emit, fail, table } from '../output.js';
+import { hasLinks, openStudy } from '../db/index.js';
+import { bySense, cut, cutLine, glossesOf, isKnown, joinHalves, oncePerName, plainKey, sensesOf, strongsOf, wordsBehind } from '../evidence.js';
+import { counterpartField, counterpartText, greekIn, LINKS_NOTE, namedText, placeOf, whoIn } from '../links.js';
+import { emit, emitNone, fail, table } from '../output.js';
 import { parseScope, RefError } from '../refparse/index.js';
-import { intOpt, refOrFail } from './read.js';
+import { intOpt, refOrFail, severalRefs } from './read.js';
 
 export const EDITION_BITS: Record<string, number> = {
   na27: 1, na28: 2, sbl: 4, tr: 8, byz: 16, wh: 32, treg: 64, tyn: 128,
@@ -36,6 +38,13 @@ interface WordRow {
   is_default: number;
 }
 
+/**
+ * Words in the order they're read. The number a word has in its verse isn't quite
+ * that: in a dozen verses the Hebrew divides otherwise, so two of its verses are one
+ * here, and each starts from 1 (Numbers 26:1).
+ */
+const IN_ORDER = 'verse_id, word_id';
+
 const WORD_COLS = `verse_id, word_num, part_num, lang, surface, translit, lemma, strongs, gloss,
   morph_raw, pos, person, gender, number_, gcase, tense, voice, mood, stem, state, degree,
   text_type, editions, is_default`;
@@ -52,24 +61,23 @@ export interface TokenPart {
 /**
  * Rebuild running text from word rows: Hebrew/Aramaic morphemes concatenate
  * (prefix+root+suffix); Greek crasis parts share a surface, so one row per
- * word slot suffices. Rows may span verses; one result entry per verse, in
- * the order verses first appear.
+ * word slot suffices. Rows come in reading order and may span verses; one
+ * result entry per verse, in the order verses first appear.
  */
 export function reconstructVerseTexts(rows: TokenPart[]): Array<{ verseId: number; text: string }> {
-  const verses = new Map<number, Map<number, TokenPart[]>>();
+  const verses = new Map<number, TokenPart[][]>();
   for (const w of rows) {
-    if (!verses.has(w.verse_id)) verses.set(w.verse_id, new Map());
-    const slots = verses.get(w.verse_id)!;
-    if (!slots.has(w.word_num)) slots.set(w.word_num, []);
-    slots.get(w.word_num)!.push(w);
+    if (!verses.has(w.verse_id)) verses.set(w.verse_id, []);
+    const words = verses.get(w.verse_id)!;
+    // the parts of a word come together, and a number that comes again later is another word (see IN_ORDER)
+    if (words.at(-1)?.[0]!.word_num === w.word_num) words.at(-1)!.push(w);
+    else words.push([w]);
   }
   return [...verses.entries()].map(([verseId, slots]) => {
-    const words = [...slots.entries()]
-      .sort((a, z) => a[0] - z[0])
-      .map(([, parts]) => {
-        const sorted = parts.sort((a, z) => a.part_num - z.part_num);
-        return sorted[0]!.lang === 'G' ? sorted[0]!.surface : sorted.map((p) => p.surface).join('');
-      });
+    const words = slots.map((parts) => {
+      const sorted = parts.sort((a, z) => a.part_num - z.part_num);
+      return sorted[0]!.lang === 'G' ? sorted[0]!.surface : sorted.map((p) => p.surface).join('');
+    });
     return { verseId, text: words.join(' ') };
   });
 }
@@ -90,17 +98,6 @@ function morphSummary(w: WordRow): string {
   return bits.join(' ');
 }
 
-/** Strongs argument: 'H2617', 'G26', 'g0026', optionally with dStrong suffix 'H2617a'. */
-function parseStrongsArg(s: string): { num: number; lang: 'H' | 'G'; suffix?: string } | undefined {
-  const m = s.trim().match(/^([HGhg])(\d{1,4})([A-Za-z]?)$/);
-  if (!m) return undefined;
-  return {
-    lang: m[1]!.toUpperCase() as 'H' | 'G',
-    num: parseInt(m[2]!, 10),
-    ...(m[3] ? { suffix: m[3] } : {}),
-  };
-}
-
 /** Reject over-long ranges by actual spine verse count, not id arithmetic. */
 export function guardRangeSize(
   opts: { json?: boolean },
@@ -110,7 +107,12 @@ export function guardRangeSize(
   max: number,
   cmd: string,
 ): void {
-  const n = (db.prepare('SELECT COUNT(*) n FROM verses WHERE verse_id BETWEEN ? AND ?').get(start, end) as { n: number }).n;
+  guardSize(opts, db, [{ start, end }], max, cmd);
+}
+
+function guardSize(opts: { json?: boolean }, db: import('better-sqlite3').Database, ranges: Array<{ start: number; end: number }>, max: number, cmd: string): void {
+  const count = db.prepare('SELECT COUNT(*) n FROM verses WHERE verse_id BETWEEN ? AND ?');
+  const n = ranges.reduce((sum, r) => sum + (count.get(r.start, r.end) as { n: number }).n, 0);
   if (n > max) fail(opts, `${cmd} is meant for short passages (${n} verses requested, max ${max}). Narrow the range.`);
 }
 
@@ -128,23 +130,68 @@ function scopeFilter(opts: { json?: boolean }, book: string | undefined): { sql:
   }
 }
 
+/** Words whose name in English letters is this: "agape" is ἀγάπη, whatever marks the lexicon puts on it. */
+export function spelledLike(db: import('better-sqlite3').Database, query: string): string[] {
+  const plain = (s: string): string => s.normalize('NFD').toLowerCase().replace(/[^a-z]/g, '');
+  const wanted = plain(query);
+  if (!wanted) return [];
+  const found = new Set<string>();
+  for (const r of db
+    .prepare(`SELECT strongs, translit FROM study.lexicon_entries WHERE lexicon_id IN ('bdb','tbesg') AND translit IS NOT NULL`)
+    .iterate() as Iterable<{ strongs: string; translit: string }>) {
+    if (plain(r.translit) === wanted) found.add(plainKey(r.strongs));
+  }
+  return [...found];
+}
+
 export function registerOriginalCommands(program: Command): void {
   program
     .command('interlinear')
-    .description('Word-by-word original language with English. Example: bible interlinear "John 3:16"')
-    .argument('<ref>', 'reference (verse or short range)')
+    .description('Word-by-word original language with English. Examples: bible interlinear "John 3:16" · bible interlinear "Matthew 2:23; Isaiah 11:1"')
+    .argument('<ref>', 'a verse, a short range, or several of them (30 verses at most)')
     .option('--json', 'output JSON')
     .action((refArg: string, opts: { json?: boolean }) => {
-      const ref = refOrFail(opts, refArg);
+      const refs = severalRefs(opts, refArg).map((part) => refOrFail(opts, part));
       const db = openStudy();
-      guardRangeSize(opts, db, ref.start, ref.end, 30, 'interlinear');
-      const rows = db
-        .prepare(`SELECT ${WORD_COLS} FROM study.words w WHERE w.verse_id BETWEEN ? AND ? AND is_default=1 ORDER BY verse_id, word_num, part_num`)
-        .all(ref.start, ref.end) as WordRow[];
+      guardSize(opts, db, refs, 30, 'interlinear');
+      const wordsOf = db.prepare(`SELECT ${WORD_COLS} FROM study.words w WHERE w.verse_id BETWEEN ? AND ? AND is_default=1 ORDER BY ${IN_ORDER}`);
+      // Each verse once, in the order the passages were asked for. By verse and not by word: where the
+      // Hebrew divides its verses otherwise (Numbers 26:1), two words have the same place in one.
+      const given = new Set<number>();
+      const rows = refs.flatMap((r) => {
+        const words = (wordsOf.all(r.start, r.end) as WordRow[]).filter((w) => !given.has(w.verse_id));
+        for (const w of words) given.add(w.verse_id);
+        return words;
+      });
       if (rows.length === 0) fail(opts, `No tagged original-language data for '${refArg}'.`);
+      const who = new Map(hasLinks() ? refs.flatMap((r) => [...whoIn(db, r.start, r.end)]) : []);
+      const greek = new Map(hasLinks() ? refs.flatMap((r) => [...greekIn(db, r.start, r.end)]) : []);
+      // a link says which place it's for, and in those verses that isn't enough to say which word
+      const places = new Set<string>();
+      for (const at of rows.map(placeOf)) {
+        if (places.has(at)) {
+          who.delete(at);
+          greek.delete(at);
+        }
+        places.add(at);
+      }
       emit(
         opts,
-        { words: rows.map((w) => ({ ...w, ref: formatVerseId(w.verse_id), morph_summary: morphSummary(w) })) },
+        {
+          ...(who.size ? { note: `refers_to: who a verb or pronoun is about, and where they're named. ${LINKS_NOTE}` } : {}),
+          words: rows.map((w) => {
+            const about = who.get(placeOf(w));
+            const lxx = greek.get(placeOf(w));
+            return {
+              // a noun has no tense and a verb no case, and saying so for every word is most of the answer
+              ...Object.fromEntries(Object.entries(w).filter(([, x]) => x !== null)),
+              ref: formatVerseId(w.verse_id),
+              morph_summary: morphSummary(w),
+              ...(about ? { refers_to: about } : {}),
+              ...(lxx ? { septuagint: lxx } : {}),
+            };
+          }),
+        },
         () => {
           const byVerse = new Map<number, WordRow[]>();
           for (const r of rows) {
@@ -155,7 +202,13 @@ export function registerOriginalCommands(program: Command): void {
             .map(
               ([vid, ws]) =>
                 `${formatVerseId(vid)}\n` +
-                table(ws.map((w) => [w.surface, w.translit ?? '', w.strongs ?? '', w.morph_raw ?? '', w.gloss ?? '', morphSummary(w)])),
+                table(
+                  ws.map((w) => [
+                    w.surface, w.translit ?? '', w.strongs ?? '', w.morph_raw ?? '', w.gloss ?? '', morphSummary(w),
+                    ...(greek.size ? [greek.get(placeOf(w))?.greek ?? ''] : []),
+                    who.get(placeOf(w))?.map((n) => `→ ${namedText(n)}`).join(' ') ?? '',
+                  ]),
+                ),
             )
             .join('\n\n');
         },
@@ -188,7 +241,7 @@ export function registerOriginalCommands(program: Command): void {
           .prepare(
             `SELECT ${WORD_COLS} FROM study.words w
              WHERE w.verse_id BETWEEN ? AND ? AND ${opts.variants ? '1=1' : 'is_default=1'}
-             ORDER BY verse_id, word_num, part_num`,
+             ORDER BY ${opts.variants ? 'verse_id, word_num, part_num' : IN_ORDER}`,
           )
           .all(ref.start, ref.end) as WordRow[];
       }
@@ -238,23 +291,25 @@ export function registerOriginalCommands(program: Command): void {
     .action((query: string, opts: { book?: string; count?: boolean; limit: number; json?: boolean }) => {
       const db = openStudy();
       const scope = scopeFilter(opts, opts.book);
-      const st = parseStrongsArg(query);
+      const st = strongsOf(db, query);
       let where: string;
       let args: unknown[];
       if (st) {
-        where = `w.strongs_num = ? AND w.lang ${st.lang === 'H' ? "IN ('H','A')" : "= 'G'"}` + (st.suffix ? ' AND w.strongs_suffix = ?' : '');
-        args = st.suffix ? [st.num, st.suffix] : [st.num];
+        ({ sql: where, args } = bySense(st.key, 'w'));
       } else {
         // lemma text: normalize the same way the pipeline did
         const norm = query.normalize('NFD').replace(/[֑-ׇ̀-ͯ᪰-᫿]/g, '').replace(/ς/g, 'σ').toLowerCase().normalize('NFC');
         where = '(w.lemma_norm = ? OR w.lemma = ?)';
         args = [norm, query];
       }
-      where += ' AND w.is_default = 1';
+      where += ` AND w.is_default = 1 AND ${oncePerName('w')}`;
 
       const total = (db.prepare(`SELECT COUNT(*) n FROM study.words w WHERE ${where}${scope.sql}`).get(...args, ...scope.args) as { n: number }).n;
       if (total === 0) {
-        fail(opts, `No occurrences of '${query}'. Check the Strong's number or lemma spelling (use 'bible word ${query}' for lexicon lookup).`);
+        const real = st ? isKnown(db, st) : db.prepare(`SELECT 1 FROM study.words w WHERE ${where} LIMIT 1`).get(...args) !== undefined;
+        if (!real) fail(opts, `No occurrences of '${query}'. Check the Strong's number or lemma spelling (use 'bible word ${query}' for lexicon lookup).`);
+        emitNone(opts, { query, ...(opts.book ? { scope: opts.book } : {}), forms: [], occurrences: [] }, `'${query}' isn't used ${opts.book ? `in ${opts.book}` : 'in the default Hebrew or Greek text'}.`);
+        return;
       }
       const distinct = db
         .prepare(
@@ -274,7 +329,12 @@ export function registerOriginalCommands(program: Command): void {
         )
         .all(...args, ...scope.args, opts.limit + 1) as WordRow[];
       const truncated = rows.length > opts.limit;
-      const shown = truncated ? rows.slice(0, opts.limit) : rows;
+      const half = db.prepare('SELECT surface, gloss FROM study.words WHERE verse_id = ? AND word_num = ? AND strongs = ? AND is_default = 1');
+      const shown = (truncated ? rows.slice(0, opts.limit) : rows).map((w) => {
+        // a name of two words is counted once, so it's shown whole
+        const rest = /[ ־]/.test(w.lemma ?? '') ? (half.get(w.verse_id, w.word_num + 1, w.strongs) as { surface: string; gloss: string | null } | undefined) : undefined;
+        return rest ? { ...w, surface: `${w.surface} ${rest.surface}`, gloss: joinHalves(w.gloss ?? '', rest.gloss ?? '') } : w;
+      });
       emit(
         opts,
         {
@@ -308,122 +368,76 @@ export function registerOriginalCommands(program: Command): void {
     .option('--json', 'output JSON')
     .action((query: string, opts: { json?: boolean }) => {
       const db = openStudy();
-      const st = parseStrongsArg(query);
-      let strongsKeys: string[] = [];
+      const st = strongsOf(db, query);
+      const usedIn = (key: string): number => {
+        const w = bySense(key);
+        return (db.prepare(`SELECT COUNT(*) n FROM study.words WHERE ${w.sql} AND is_default = 1 AND ${oncePerName()}`).get(...w.args) as { n: number }).n;
+      };
+      // every sense of a word is one result, unless a lettered number asks for only one of them
+      const wordsOf = (rows: unknown[]): string[] => [...new Set((rows as Array<{ strongs: string }>).map((r) => plainKey(r.strongs)))];
+      let found: string[] = [];
 
       if (st) {
-        const rows = db
-          .prepare('SELECT DISTINCT strongs FROM study.lexicon_entries WHERE strongs_num = ? AND lexicon_id IN (?,?)')
-          .all(st.num, st.lang === 'H' ? 'bdb' : 'tbesg', st.lang === 'H' ? 'affixes' : 'dodson') as Array<{ strongs: string }>;
-        strongsKeys = rows.map((r) => r.strongs).filter((s) => s.startsWith(st.lang));
-        if (st.suffix) {
-          const exact = `${st.lang}${String(st.num).padStart(4, '0')}${st.suffix}`;
-          if (strongsKeys.includes(exact)) strongsKeys = [exact];
-        }
+        if (isKnown(db, st)) found = [st.key];
       } else {
         // try original-language lemma first, then English reverse lookup
         const norm = query.normalize('NFD').replace(/[֑-ׇ̀-ͯ]/g, '').replace(/ς/g, 'σ').toLowerCase().normalize('NFC');
-        const byLemma = db
-          .prepare('SELECT DISTINCT strongs FROM study.words WHERE (lemma_norm = ? OR lemma = ?) AND strongs IS NOT NULL LIMIT 8')
-          .all(norm, query) as Array<{ strongs: string }>;
-        if (byLemma.length > 0) {
-          strongsKeys = byLemma.map((r) => r.strongs);
-        }
-        if (strongsKeys.length === 0) {
-          // Transliteration lookup: 'agape' -> ἀγάπη via lexicon translit column
-          const translitNorm = query.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-          const byTranslit = db
-            .prepare(
-              `SELECT DISTINCT strongs FROM study.lexicon_entries
-               WHERE lexicon_id IN ('bdb','tbesg') AND translit IS NOT NULL AND lower(translit) IN (?, ?) LIMIT 8`,
-            )
-            .all(translitNorm, query.toLowerCase()) as Array<{ strongs: string }>;
-          strongsKeys = byTranslit.map((r) => r.strongs);
-          if (strongsKeys.length === 0) {
-            const loose = db
-              .prepare(`SELECT strongs, translit FROM study.lexicon_entries WHERE lexicon_id IN ('bdb','tbesg') AND translit IS NOT NULL`)
-              .all() as Array<{ strongs: string; translit: string }>;
-            const wanted = new Set<string>();
-            for (const r of loose) {
-              const t = r.translit.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
-              if (t === translitNorm.replace(/[^a-z]/g, '')) wanted.add(r.strongs);
-            }
-            strongsKeys = [...wanted].slice(0, 8);
-          }
-        }
-        if (strongsKeys.length === 0) {
+        found = wordsOf(db.prepare('SELECT DISTINCT strongs FROM study.words WHERE (lemma_norm = ? OR lemma = ?) AND strongs IS NOT NULL').all(norm, query));
+        if (found.length === 0) found = spelledLike(db, query);
+        if (found.length === 0) {
           // English-gloss reverse lookup, restricted to the short-gloss column
           // (matching inside full definitions produces false hits).
-          const hits = db
-            .prepare(
-              `SELECT strongs FROM study.lexicon_fts WHERE lexicon_fts MATCH ? AND lexicon_id IN ('bdb','tbesg') LIMIT 12`,
-            )
-            .all(`short_gloss:"${query.replace(/"/g, '')}"`) as Array<{ strongs: string }>;
-          strongsKeys = [...new Set(hits.map((h) => h.strongs))];
+          found = wordsOf(
+            db
+              .prepare(`SELECT strongs FROM study.lexicon_fts WHERE lexicon_fts MATCH ? AND lexicon_id IN ('bdb','tbesg')`)
+              .all(`short_gloss:"${query.replace(/"/g, '')}"`),
+          );
         }
-        if (strongsKeys.length === 0) {
-          // Translation-specific vocabulary ('lovingkindness'): find verses
-          // containing the English word, count which original words underlie
-          // them — the dominant Strong's numbers are the answer.
-          const underlying = db
-            .prepare(
-              `SELECT w.strongs, COUNT(*) n FROM study.words w
-               WHERE w.is_default = 1 AND w.strongs IS NOT NULL AND w.strongs_num < 9000
-                 AND w.verse_id IN (SELECT DISTINCT verse_id FROM verse_fts WHERE verse_fts MATCH ?)
-               GROUP BY w.strongs HAVING n >= 3 ORDER BY n DESC LIMIT 6`,
-            )
-            .all(`"${query.replace(/"/g, '')}"`) as Array<{ strongs: string; n: number }>;
-          // Keep only words that appear in a large share of the matching verses.
-          const nVerses = (db.prepare('SELECT COUNT(DISTINCT verse_id) n FROM verse_fts WHERE verse_fts MATCH ?').get(`"${query.replace(/"/g, '')}"`) as { n: number }).n;
-          strongsKeys = underlying.filter((u) => u.n >= Math.max(3, nVerses * 0.5)).map((u) => u.strongs);
+        if (found.length === 0) {
+          // A translation's own word ('lovingkindness'): the original words its verses share.
+          found = wordsBehind(db, { sql: 'SELECT DISTINCT verse_id FROM verse_fts WHERE verse_fts MATCH ?', args: [`"${query.replace(/"/g, '')}"`] })
+            .filter((w) => w.n >= w.of / 3)
+            .map((w) => w.strongs);
         }
       }
 
-      if (strongsKeys.length === 0) fail(opts, `Nothing found for '${query}'. Try a Strong's number (H2617/G0026), a Greek/Hebrew lemma, or an English gloss word.`);
-      // A key without a dStrong suffix ('H2617') covers its suffixed variants.
-      const keyFilter = (k: string): { sql: string; args: unknown[] } =>
-        /[A-Za-z]$/.test(k.slice(1))
-          ? { sql: 'strongs = ?', args: [k] }
-          : { sql: "strongs_num = ? AND lang " + (k.startsWith('H') ? "IN ('H','A')" : "= 'G'"), args: [parseInt(k.slice(1), 10)] };
-      if (strongsKeys.length > 1) {
-        strongsKeys = strongsKeys
-          .map((k) => {
-            const f = keyFilter(k);
-            return { k, n: (db.prepare(`SELECT COUNT(*) n FROM study.words WHERE ${f.sql} AND is_default = 1`).get(...f.args) as { n: number }).n };
-          })
-          .sort((a, z) => z.n - a.n)
-          .map((x) => x.k);
-      }
+      if (found.length === 0) fail(opts, `Nothing found for '${query}'. Try a Strong's number (H2617/G0026), a Greek/Hebrew lemma, or an English gloss word.`);
+      const strongsKeys = found
+        .map((k) => ({ k, n: usedIn(k) }))
+        .sort((a, z) => z.n - a.n)
+        .slice(0, 12)
+        .map((x) => x.k);
+      const listed = cut(found.length, strongsKeys.length, 'Only the 12 most used words are listed; look up a Strong\'s number for any other.');
 
       const entries = strongsKeys.map((key) => {
+        // the lexicons file most words under the plain number and a few under each sense
         const lex = db
-          .prepare('SELECT lexicon_id, strongs, lemma, translit, pos, short_gloss, definition FROM study.lexicon_entries WHERE strongs = ? ORDER BY lexicon_id')
-          .all(key) as Array<Record<string, string>>;
-        const f = keyFilter(key);
+          .prepare(
+            `SELECT lexicon_id, strongs, lemma, translit, pos, short_gloss, definition FROM study.lexicon_entries
+             WHERE strongs_num = ? AND strongs GLOB ? ORDER BY lexicon_id, strongs`,
+          )
+          .all(Number(plainKey(key).slice(1)), `${key[0]}*`) as Array<Record<string, string>>;
+        const ofSense = lex.filter((e) => e.strongs === key || e.strongs === plainKey(key));
+        const f = bySense(key);
         const usage = db
           .prepare(
-            `SELECT COUNT(*) total, COUNT(DISTINCT verse_id) verses FROM study.words WHERE ${f.sql} AND is_default = 1`,
+            `SELECT COUNT(*) total, COUNT(DISTINCT verse_id) verses FROM study.words WHERE ${f.sql} AND is_default = 1 AND ${oncePerName()}`,
           )
           .get(...f.args) as { total: number; verses: number };
         const topBooks = db
           .prepare(
             `SELECT CAST(verse_id/1000000 AS INT) book_num, COUNT(*) n FROM study.words
-             WHERE ${f.sql} AND is_default = 1 GROUP BY 1 ORDER BY n DESC LIMIT 5`,
+             WHERE ${f.sql} AND is_default = 1 AND ${oncePerName()} GROUP BY 1 ORDER BY n DESC LIMIT 5`,
           )
           .all(...f.args) as Array<{ book_num: number; n: number }>;
         const links = db
           .prepare('SELECT rel, target FROM study.lexicon_links WHERE strongs = ?')
           .all(key) as Array<{ rel: string; target: string }>;
-        const glossRange = db
-          .prepare(
-            `SELECT gloss, COUNT(*) n FROM study.words WHERE ${f.sql} AND is_default = 1 AND gloss IS NOT NULL
-             GROUP BY gloss ORDER BY n DESC LIMIT 8`,
-          )
-          .all(...f.args) as Array<{ gloss: string; n: number }>;
-        return { strongs: key, lexicon_entries: lex, usage, top_books: topBooks, gloss_range: glossRange, links };
+        const senses = key === plainKey(key) ? sensesOf(db, key) : [];
+        return { strongs: key, lexicon_entries: key === plainKey(key) ? lex : ofSense, usage, ...(senses.length ? { senses } : {}), top_books: topBooks, gloss_range: glossesOf(db, f).slice(0, 8), ...(hasLinks() ? counterpartField(db, key) : {}), links };
       });
 
-      emit(opts, { query, results: entries }, () =>
+      emit(opts, { query, ...(listed.truncated ? listed : {}), results: entries }, () =>
         entries
           .map((e) => {
             const head = e.lexicon_entries[0];
@@ -434,12 +448,14 @@ export function registerOriginalCommands(program: Command): void {
               e.gloss_range.length > 1
                 ? `  gloss range: ${e.gloss_range.map((g) => `${g.gloss.trim()} ×${g.n}`).join('; ')}`
                 : '',
+              e.senses ? `  senses: ${e.senses.map((x) => `${x.strongs} “${x.gloss ?? ''}” ×${x.n}`).join('; ')}` : '',
+              counterpartText(e) ? `  ${counterpartText(e)}` : '',
               ...e.lexicon_entries.map((le) => `  [${le.lexicon_id}] ${le.definition?.split('\n').join('\n    ') ?? le.short_gloss ?? ''}`),
               e.links.length ? `  related: ${e.links.map((l) => `${l.rel} ${l.target}`).join('; ')}` : '',
             ].filter(Boolean);
             return lines.join('\n');
           })
-          .join('\n\n'),
+          .join('\n\n') + cutLine(listed, "look up a Strong's number"),
       );
     });
 
@@ -453,7 +469,7 @@ export function registerOriginalCommands(program: Command): void {
       const db = openStudy();
       guardRangeSize(opts, db, ref.start, ref.end, 10, 'morph');
       const rows = db
-        .prepare(`SELECT ${WORD_COLS} FROM study.words w WHERE verse_id BETWEEN ? AND ? AND is_default=1 ORDER BY verse_id, word_num, part_num`)
+        .prepare(`SELECT ${WORD_COLS} FROM study.words w WHERE verse_id BETWEEN ? AND ? AND is_default=1 ORDER BY ${IN_ORDER}`)
         .all(ref.start, ref.end) as WordRow[];
       if (rows.length === 0) fail(opts, `No morphology data for '${refArg}'.`);
       emit(
@@ -532,22 +548,34 @@ export function registerOriginalCommands(program: Command): void {
       const scope = scopeFilter(opts, opts.book);
       const where = conds.join(' AND ') + scope.sql;
       const total = (db.prepare(`SELECT COUNT(*) n FROM study.words w WHERE ${where}`).get(...args, ...scope.args) as { n: number }).n;
+      if (total === 0) {
+        // 'nifal' finds nothing because it's spelled 'niphal' here, which mustn't look like an answer about the text
+        for (const [opt, col] of map) {
+          const v = opts[opt];
+          if (!v || db.prepare(`SELECT 1 FROM study.words w WHERE ${col} = ? LIMIT 1`).get(opt === 'lang' ? v.toUpperCase() : v.toLowerCase())) continue;
+          const real = (db.prepare(`SELECT DISTINCT ${col} v FROM study.words w WHERE ${col} IS NOT NULL ORDER BY 1`).all() as Array<{ v: string }>).map((r) => r.v);
+          fail(opts, `There's no --${opt} '${v}'. Options: ${real.join(', ')}.`);
+        }
+        emitNone(opts, { ...(opts.book ? { scope: opts.book } : {}), matches: [] }, `No word${opts.book ? ` in ${opts.book}` : ''} has all of those forms at once.`);
+        return;
+      }
 
       if (opts.count) {
         const byLemma = db
           .prepare(
-            `SELECT w.strongs, w.lemma, COUNT(*) n FROM study.words w WHERE ${where} GROUP BY w.strongs ORDER BY n DESC LIMIT 40`,
+            `SELECT w.strongs, w.lemma, COUNT(*) n FROM study.words w WHERE ${where} GROUP BY w.strongs ORDER BY n DESC`,
           )
           .all(...args, ...scope.args) as Array<{ strongs: string; lemma: string; n: number }>;
-        emit(opts, { total, by_lemma: byLemma }, () =>
-          [`${total} matching words`, ...byLemma.map((r) => `  ${r.strongs ?? '?'} ${r.lemma ?? ''}  ${r.n}`)].join('\n'),
+        const top = byLemma.slice(0, 40);
+        const listed = cut(byLemma.length, top.length, 'Only the 40 most used words are listed; narrow with --book or another filter for the rest.');
+        emit(opts, { total, different_words: byLemma.length, truncated: listed.truncated, hint: listed.hint, by_lemma: top }, () =>
+          [`${total} matching words`, ...top.map((r) => `  ${r.strongs ?? '?'} ${r.lemma ?? ''}  ${r.n}`)].join('\n') + cutLine(listed, 'narrow the search'),
         );
         return;
       }
       const rows = db
         .prepare(`SELECT ${WORD_COLS} FROM study.words w WHERE ${where} ORDER BY verse_id, word_num LIMIT ?`)
         .all(...args, ...scope.args, opts.limit + 1) as WordRow[];
-      if (rows.length === 0) fail(opts, 'No words match those filters. Loosen a filter or check values via bible morph-codes.');
       const truncated = rows.length > opts.limit;
       const shown = truncated ? rows.slice(0, opts.limit) : rows;
       emit(

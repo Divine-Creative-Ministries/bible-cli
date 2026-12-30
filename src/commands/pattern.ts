@@ -1,7 +1,8 @@
 import type { Command } from 'commander';
 import { byBookNum, formatVerseId } from '../canon.js';
 import { openStudy } from '../db/index.js';
-import { emit, fail, table } from '../output.js';
+import { bySense, isKnown, strongsOf } from '../evidence.js';
+import { emit, emitNone, fail, table } from '../output.js';
 import { parseScope, RefError } from '../refparse/index.js';
 import { intOpt } from './read.js';
 
@@ -66,7 +67,8 @@ export function concentration(
       return {
         book_num: bookNum,
         observed: n,
-        expected: Math.round(expected * 10) / 10,
+        // under 1 a second decimal tells 0.04 from nothing at all
+        expected: expected < 1 ? Math.round(expected * 100) / 100 : Math.round(expected * 10) / 10,
         ratio: expected > 0 ? Math.round((n / expected) * 10) / 10 : Infinity,
       };
     })
@@ -146,8 +148,18 @@ export function registerPatternCommand(program: Command): void {
     .action((opts: { formula: string; scope?: string; slack: number; limit: number; json?: boolean }) => {
       const parsed = parseFormula(opts.formula);
       if ('error' in parsed) fail(opts, parsed.error);
-      const items = parsed.items;
       const db = openStudy();
+      const items = parsed.items.map((it): FormulaItem => {
+        if (it.kind === 'lemma') return it;
+        const st = strongsOf(db, it.raw)!;
+        if (!isKnown(db, st)) fail(opts, `'${it.raw}' isn't a number any lexicon here has. Check it with 'bible word'.`);
+        return { ...it, ...(st.suffix ? { suffix: st.suffix } : {}) };
+      });
+      // a formula is in one language, so only that language's text can have it, and
+      // only that text says how much of it to expect in each book
+      const languages = new Set(items.map((it) => (it.kind === 'strongs' ? it.lang : /[\u0590-\u05FF]/.test(it.raw) ? 'H' : 'G')));
+      if (languages.size > 1) fail(opts, `'${opts.formula}' mixes Hebrew and Greek, and no verse has both. Give a formula in one of them.`);
+      const [langSql, text] = languages.has('H') ? ["lang IN ('H','A')", 'the Hebrew and Aramaic text'] : ["lang = 'G'", 'the Greek New Testament'];
 
       let scope: Array<{ start: number; end: number }> = [{ start: 1_000_000, end: 66_999_999 }];
       if (opts.scope) {
@@ -164,10 +176,7 @@ export function registerPatternCommand(program: Command): void {
       // Candidate verses: every formula item present (order checked in JS).
       const itemSql = (item: FormulaItem): { sql: string; args: unknown[] } =>
         item.kind === 'strongs'
-          ? {
-              sql: `strongs_num = ? AND lang ${item.lang === 'H' ? "IN ('H','A')" : "= 'G'"}` + (item.suffix ? ' AND strongs_suffix = ?' : ''),
-              args: item.suffix ? [item.num, item.suffix] : [item.num],
-            }
+          ? bySense(`${item.lang}${String(item.num).padStart(4, '0')}${item.suffix ?? ''}`)
           : { sql: '(lemma_norm = ? OR lemma = ?)', args: [item.norm, item.raw] };
       const sub = items
         .map((it) => `SELECT DISTINCT verse_id FROM study.words WHERE ${itemSql(it).sql} AND is_default = 1 AND ${scopeSql}`)
@@ -211,10 +220,15 @@ export function registerPatternCommand(program: Command): void {
       }
 
       if (total === 0) {
-        fail(
+        const unused = items.find((it) => it.kind === 'lemma' && !db.prepare('SELECT 1 FROM study.words WHERE lemma_norm = ? OR lemma = ? LIMIT 1').get(it.norm, it.raw));
+        if (unused) fail(opts, `'${unused.raw}' isn't a word in the Hebrew or Greek text. Check the spelling.`);
+        emitNone(
           opts,
-          `No verses match the formula '${opts.formula}'${opts.scope ? ` in ${opts.scope}` : ''} with slack ${opts.slack}. Try raising --slack to allow intervening words.`,
+          { formula: items.map((it) => it.raw), scope: opts.scope ?? text, slack: opts.slack, verses_with_all_the_words: candidates.length, distribution: [], samples: [] },
+          `Nothing in ${opts.scope ?? text} has ${items.map((it) => it.raw).join(', then ')}${opts.slack ? ` with at most ${opts.slack} words between` : ' right after each other'}.` +
+            (candidates.length ? ` ${candidates.length} verse${candidates.length === 1 ? ' has' : 's have'} all of the words, in another order or further apart: raise --slack, or look with 'bible cooccur'.` : ' No verse has all of the words at all.'),
         );
+        return;
       }
 
       // Expected concentration: each book's share of default-stream word
@@ -225,7 +239,7 @@ export function registerPatternCommand(program: Command): void {
       for (const r of db
         .prepare(
           `SELECT CAST(verse_id/1000000 AS INT) b, COUNT(*) n FROM
-             (SELECT DISTINCT verse_id, word_num FROM study.words WHERE is_default = 1 AND ${scopeSql})
+             (SELECT DISTINCT verse_id, word_num FROM study.words WHERE is_default = 1 AND ${langSql} AND ${scopeSql})
            GROUP BY b`,
         )
         .all(...scopeArgs) as Array<{ b: number; n: number }>) {
@@ -239,11 +253,12 @@ export function registerPatternCommand(program: Command): void {
         opts,
         {
           formula: items.map((it) => it.raw),
-          scope: opts.scope ?? 'whole canon',
+          scope: opts.scope ?? text,
           slack: opts.slack,
           total_matches: total,
           matching_verses: matches.length,
-          note: 'expected = book share of default-stream word tokens in scope × total matches; ratio = observed/expected',
+          verses_with_all_the_words: candidates.length,
+          note: `expected = the book's share of the words of ${text} in scope × total matches; ratio = observed/expected. Longer books are expected to have more, so read the ratio and not only the count, and a high ratio on one or two matches says little.`,
           distribution: dist.map((d) => ({
             book: byBookNum.get(d.book_num)?.name ?? `book${d.book_num}`,
             observed: d.observed,

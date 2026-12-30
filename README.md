@@ -83,7 +83,7 @@ The hosted server needs no account, API key, or install. Add
 steps below. Menu labels and availability depend on your client's plan and on
 any workspace policy your admin has set.
 
-The hosted server provides 25 read-only tools. The `sql` and `study_*` tools are
+The hosted server provides 26 read-only tools. The `sql` and `study_*` tools are
 available only from the [local MCP server](#local-mcp-server).
 
 ### Cursor
@@ -183,7 +183,7 @@ option may not appear on every account.
 ### Local MCP server
 
 As an alternative to the hosted server, `bible mcp` runs on your own machine over
-stdio. It adds the `sql` tool and the `study_*` reading-session tools, for 35
+stdio. It adds the `sql` tool and the `study_*` reading-session tools, for 36
 tools in all, and those session tools write to local files. It needs the
 [npm package](#install), and it downloads its databases from this repository's
 GitHub releases on first use. It isn't part of the plugin, which is remote-only.
@@ -205,7 +205,7 @@ is to `https://mcp.biblecli.org/mcp`, which receives the arguments of each tool
 call. The plugin has no telemetry and uses no accounts or credentials. It has no
 hooks or scripts, and it runs no server on your machine.
 
-The hosted server is read-only and serves 25 tools, without `sql` or the `study_*`
+The hosted server is read-only and serves 26 tools, without `sql` or the `study_*`
 tools.
 
 ## Bring your own translation
@@ -239,7 +239,7 @@ Every command supports `--json` (machine-readable output), forgiving references
 <!-- commands:start -->
 | Command | What it does |
 |---|---|
-| `passage <ref>` | Read a passage. |
+| `passage <ref>` | Read a passage, or several. |
 | `read <scope>` | Read the text sequentially, paged into context-sized chunks — study by reading, not just querying. |
 | `outline <book>` | The shape of a whole book in one call: every chapter with its opening words, size, and most distinctive vocabulary. |
 | `study [command]` | Inductive reading sessions: a durable cursor over a scope plus a verse-anchored notebook — read, observe, record; search follows observation. Start with: bible study start Genesis |
@@ -289,11 +289,14 @@ All redistributable, all attributed (see `bible licenses`):
 | Lexicons | [BDB Enhanced](https://github.com/unfoldingWord/Brown-Driver-Briggs-Enhanced) (full Brown-Driver-Briggs), STEPBible TBESG (ext. Abbott-Smith), Dodson | PD + CC BY / CC BY 4.0 / CC0 |
 | Cross-references | [OpenBible.info](https://www.openbible.info/labs/cross-references/) (~345k, vote-ranked) | CC BY |
 | Proper nouns | [STEPBible TIPNR](https://github.com/STEPBible/STEPBible-Data) (individualised persons/places) | CC BY 4.0 |
+| Clause trees, who each verb and pronoun is about, and the Septuagint's word for each Hebrew one‡ | [MACULA Hebrew](https://github.com/Clear-Bible/macula-hebrew) and [Greek](https://github.com/Clear-Bible/macula-greek) (Biblica), lined up with the words above and with the Greek respelled and renumbered to match | CC BY 4.0 |
 | Septuagint† | [Swete edition](https://github.com/nathans/lxx-swete) + computed NT quotation links | CC BY-SA 4.0 |
 
 † The LXX ships as a **separate optional artifact** (`bible db download-lxx`) because
 its digitization carries CC BY-SA; the core and study databases stay public
 domain + CC BY only.
+
+‡ Another optional artifact: `bible db download-syntax`.
 
 The databases are built by a reproducible pipeline in this repo
 (`npm run pipeline`) with a verification stage that checks canonical verse
@@ -345,7 +348,6 @@ rather than shipping silently wrong data.
 - Pericope/discourse boundaries for context-aware `--context`
 - Versification traditions beyond Hebrew/Greek (Vulgate)
 - Additional open-licensed translations, non-English included
-- Syntax-aware search (MACULA clause/phrase trees)
 
 PRs welcome.
 

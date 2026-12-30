@@ -62,3 +62,50 @@ CREATE TABLE clause_roles (
 CREATE INDEX idx_roles_strongs ON clause_roles(strongs_num, role);
 CREATE INDEX idx_roles_lemma ON clause_roles(lemma_norm, role);
 CREATE INDEX idx_roles_clause ON clause_roles(clause_id);
+
+-- Who a verb or a pronoun is about, when the word itself doesn't say. Hebrew
+-- and Greek verbs carry their subject in their ending, so "I will remember my
+-- covenant" (Gen 9:15) has no subject in clause_roles, and here it's God, named
+-- in Gen 9:12. From MACULA's participant links (@subjref, @participantref,
+-- @referent), which people made by reading. One row for each word it points at:
+-- a "they" can be two people. A pronoun that points at another pronoun is
+-- followed until something names them.
+CREATE TABLE referents (
+  clause_id   INTEGER NOT NULL REFERENCES clauses(clause_id), -- innermost clause of the verb or pronoun
+  role        TEXT,                  -- the slot of that clause it answers for: 's' for a verb whose subject isn't
+                                     -- written, a pronoun's own slot when it's all there is in it ("blessed him"),
+                                     -- NULL when it only belongs to something else ("his hand")
+  via         TEXT NOT NULL,         -- 'verb' | 'pronoun'
+  verse_id    INTEGER NOT NULL,      -- where the verb or pronoun is, spine BBCCCVVV
+  word_num    INTEGER,               -- and which word of the study database's words table it is
+  part_num    INTEGER,               -- (NULL for the few words the two texts don't share)
+  surface     TEXT NOT NULL,         -- the word that names who it's about
+  lemma       TEXT,
+  lemma_norm  TEXT,
+  strongs     TEXT,
+  strongs_num INTEGER,
+  english     TEXT,                  -- MACULA's English for it (Cherith glosses, CC BY 4.0)
+  at_verse_id INTEGER NOT NULL,      -- where that word is written
+  at_word_num INTEGER
+);
+CREATE INDEX idx_referents_strongs ON referents(strongs_num, role);
+CREATE INDEX idx_referents_lemma ON referents(lemma_norm, role);
+CREATE INDEX idx_referents_clause ON referents(clause_id);
+CREATE INDEX idx_referents_verse ON referents(verse_id, word_num);
+
+-- The Greek word that stands for each Hebrew or Aramaic one in the Septuagint
+-- (MACULA @greek, @greekstrong). Changed from upstream: the letters xi and chi,
+-- which it has the wrong way round, are put back, numbers for inflected forms
+-- are the ones the words table has for the word itself, and a Greek word filed
+-- under a Hebrew prefix or suffix is put with the noun or verb it translates.
+CREATE TABLE septuagint (
+  verse_id    INTEGER NOT NULL,      -- of the Hebrew word, spine BBCCCVVV
+  word_num    INTEGER,               -- which word of the words table it is, as in referents
+  part_num    INTEGER,
+  strongs_num INTEGER,               -- the Hebrew word's, with no letter
+  greek       TEXT NOT NULL,         -- as the Septuagint has it, inflected
+  greek_num   INTEGER                -- NULL where upstream gives none, mostly forms the New Testament doesn't have
+);
+CREATE INDEX idx_septuagint_hebrew ON septuagint(strongs_num, greek_num);
+CREATE INDEX idx_septuagint_greek ON septuagint(greek_num, strongs_num);
+CREATE INDEX idx_septuagint_verse ON septuagint(verse_id, word_num);

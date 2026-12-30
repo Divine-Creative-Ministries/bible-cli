@@ -37,14 +37,17 @@ cheap here by design (`read` pages any book in a handful of calls) — use it.
 - WHO DID WHAT TO WHOM (subjects, objects, negation — grammar-level claims) →
   `syntax` (--subject/--verb/--object/--negated). "God remembers" as a
   grammatical fact is `syntax --subject H430 --verb H2142`, not word
-  proximity.
+  proximity. Most clauses leave the subject to the verb's ending; it finds those
+  too and says where the subject is named. Those links are an annotator's
+  reading, so check the ones a claim rests on.
 - Where translations DIVERGE / what the textual evidence is → `compare -t all`
   first; where wording is load-bearing, `variants` (Greek editions, Ketiv/
   Qere — printed-edition-level evidence, labeled as such).
-- How the canon CONNECTS to a passage → `xref --text` (ranked cross-refs),
-  `quotes` (computed OT-in-NT links), `parallels` (computed OT↔OT and NT↔NT
+- How the canon CONNECTS to a passage → `xref --text` (readers' votes, so a
+  list of places to look), `quotes` (computed OT-in-NT links), `parallels` (computed OT↔OT and NT↔NT
   reuse: Kings↔Chronicles, Synoptics, doubled psalms), `similar` (shared rare
-  vocabulary), `cooccur`. `name` disambiguates people/places.
+  vocabulary; --cross-language follows Hebrew words into the NT by the
+  Septuagint's Greek for them), `cooccur`. `name` disambiguates people/places.
 - Is this REPEATED PHRASING a real formula → `pattern --formula` (original-
   language sequences with observed-vs-expected concentration).
 - TOPIC overview before any thesis → `survey` (the corpus's own structure:
@@ -79,7 +82,8 @@ the conclusion before searching.
    read the corpus's own structure — distributions, top passages,
    cross-references, quotation links — BEFORE writing any interpretive
    sentence. Your outline must come from what the survey surfaced, not from
-   memory.
+   memory. When the question is about a passage, read it first (step 2), and
+   survey it once you've written down what you see.
 2. **Read before you search.** For any question touching a book's message,
    themes, argument, or narrative: `outline <book>` for its shape, then
    `read <book>` chunk by chunk — actually read it, noting what the text
@@ -89,21 +93,38 @@ the conclusion before searching.
    chapter via `read`) and the load-bearing words by usage (`word`,
    `lemma`). Targeted queries then test what the reading suggested —
    **searching is not reading**.
-3. **State theses as testable claims.** "H2617 chesed clusters with covenant
+3. **Write down what you see before you hear anyone else.** After reading and
+   before any commentary, study note, sermon or cross-reference list, record
+   your own observations, each with its verses: what repeats, what's odd, who
+   acts, what the text says that you didn't expect, what it leaves out. This is
+   where new sight comes from. Once you've read someone else's view you can't
+   unread it, so it comes later (step 7). Keep them as a notebook:
+   `study note` in a session, or a list you carry along yourself.
+4. **State theses as testable claims.** "H2617 chesed clusters with covenant
    contexts" is testable; "the Bible teaches covenant love" is not yet. Where
    a thesis is grammatical (who acts, who receives, negated or not), test it
    with `syntax`; where it claims a formula, test with `pattern` and its
    expected-vs-observed ratio.
-4. **Attempt refutation — mandatory.** For each thesis, run the search that
+5. **Attempt refutation — mandatory.** For each thesis, run the search that
    would DISPROVE it, and report the result either way: the counter-example
    search, the base rate (`freq`, `search --count`, `pattern`'s expected
-   ratio), the contexts where the association fails. A thesis you have not
-   tried to break is not a finding.
-5. **Trace the canon's own connections** — `quotes`, `parallels`,
-   `xref --text`, `cooccur`, `similar` — rather than asserting connections
-   from memory. When wording carries the argument, check `variants`: an
-   edition-disputed word cannot bear interpretive weight silently.
-6. **Synthesize with labeled provenance.** Three tags, kept distinct:
+   ratio), the contexts where the association fails. A list that says
+   `truncated` shows only its start: count from `total`, or raise the limit.
+   A thesis you have not tried to break is not a finding.
+6. **Trace the canon's own connections** — `quotes`, `parallels`,
+   `cooccur`, `similar` — which are worked out from the words, rather than
+   asserting connections from memory. `xref --text` is different: it's where
+   readers voted that two passages belong together. That's a good list of places
+   to look, and evidence of nothing until you've read both. A link marked
+   `weak` is common words meeting by chance, and proves nothing by itself. When
+   wording carries the argument, check `variants`: an edition-disputed word
+   cannot bear interpretive weight silently.
+7. **Only now hear other readers.** Commentary, study notes, background and what
+   you remember of them. Set each beside your own observations. Where they saw
+   something you didn't, go back to the verse and see whether it's there. Where
+   you saw something they don't mention, keep it if the text bears it out. Say
+   whose view it is. If the user asked what others say, answer that directly.
+8. **Synthesize with labeled provenance.** Three tags, kept distinct:
    (a) OBSERVED — what the text says, every claim with its reference;
    (b) PATTERN — what the data shows, every claim with its count and the
    command that produced it (so a human can rerun it);
@@ -111,11 +132,14 @@ the conclusion before searching.
    Anything drawn from outside this corpus (commentary traditions, historical
    context, your own recall) must be labeled: "interpretive tradition — not
    established from this corpus."
-7. **Steelman the alternative.** State the strongest competing reading and
+9. **Steelman the alternative.** State the strongest competing reading and
    which query results decide between them — or admit the text
    underdetermines it.
-8. **Report the misses.** If the corpus fails to support a connection you
-   expected, say so plainly. Negative results are results.
+10. **Check the study, then answer.** `study check` holds the notebook up to
+   the text: the verses beside each note, where a pattern's words come together
+   in verses you have no note on, what's unread, what nobody tried to break. Do
+   what it lists. Then report the misses too: if the corpus fails to support a
+   connection you expected, say so plainly. Negative results are results.
 
 ## The inductive reading loop (multi-session, book-scale study)
 
@@ -130,7 +154,10 @@ after the text raises the question — search follows observation. Before
 concluding, test each pattern: `--type counterexample --against <id>`, settle
 with `study resolve <id> --status supported|refuted`, then record
 `--type conclusion`. `study coverage` shows unread gaps; `study review`
-gathers the anchored notebook for synthesis. Never let notes drift from the
+gathers the anchored notebook for synthesis, and `study check` says what it
+still owes the text. Where there are no sessions, as on the hosted server, carry
+the notebook yourself and give it whole: `study check --notes <json> --read
+"Ruth; Genesis 38"` (`check_study` over MCP). Never let notes drift from the
 text: a note is only as good as the verses it is anchored to.
 
 ## Discipline

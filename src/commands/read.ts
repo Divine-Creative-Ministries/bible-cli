@@ -1,8 +1,9 @@
 import { Command, InvalidArgumentError } from 'commander';
-import { formatVerseId, splitVerseId } from '../canon.js';
+import { byBookNum, formatVerseId, splitVerseId } from '../canon.js';
 import { hasUserDb, openCore, verseTextsSource } from '../db/index.js';
 import { emit, fail, table } from '../output.js';
 import { parseRef, parseScope, RefError } from '../refparse/index.js';
+import { eachRef } from '../refs.js';
 
 export const DEFAULT_TRANSLATION = (process.env.BIBLE_TRANSLATION ?? 'BSB').trim().toUpperCase();
 
@@ -20,12 +21,26 @@ interface VerseText {
   bridge_end: number | null;
 }
 
+/** "Genesis 15:6; Psalm 106:31": every part of it is a passage. */
+function isSeveral(refs: string): boolean {
+  const parts = eachRef(refs);
+  try {
+    parts.forEach(parseRef);
+  } catch {
+    return false;
+  }
+  return parts.length > 1;
+}
+
 export function refOrFail(opts: { json?: boolean }, ref: string): ReturnType<typeof parseRef> {
   let parsed: ReturnType<typeof parseRef>;
   try {
     parsed = parseRef(ref);
   } catch (e) {
-    if (e instanceof RefError) fail(opts, e.message, { suggestions: e.suggestions });
+    if (e instanceof RefError) {
+      if (isSeveral(ref)) fail(opts, `That's several passages, and this takes one at a time. passage, read and interlinear take several.`);
+      fail(opts, e.message, { suggestions: e.suggestions });
+    }
     throw e;
   }
   // Validate explicit verse endpoints against the spine (sentinel 0/999
@@ -124,6 +139,27 @@ export function versesFor(translation: string, start: number, end: number): Vers
     .all(translation, start, end, start, start) as VerseText[];
 }
 
+/** How many passages, and verses of several passages, come in one answer. */
+const MOST_PASSAGES = 60;
+const MOST_AT_ONCE = 600;
+
+/** "Exodus 32:7-14; Jonah 3" as its passages. One by itself is left as it was written. */
+export function severalRefs(opts: { json?: boolean }, refs: string): string[] {
+  const parts = eachRef(refs);
+  if (parts.length > MOST_PASSAGES) fail(opts, `That's ${parts.length} passages. Ask for ${MOST_PASSAGES} or fewer at once.`);
+  return parts.length > 1 ? [...new Set(parts)] : [refs];
+}
+
+/** The chapters some of whose verses were asked for, the way read takes them. */
+function partsOfChapters(refs: Array<ReturnType<typeof parseRef>>): string {
+  const chapters = refs.filter((r) => r.kind === 'verse' || r.kind === 'range').flatMap((r) => [r.start, r.end]).map((id) => {
+    const { bookNum, chapter } = splitVerseId(id);
+    const book = byBookNum.get(bookNum)!;
+    return book.chapters === 1 ? book.name : `${book.name} ${chapter}`;
+  });
+  return [...new Set(chapters)].slice(0, 8).join('; ');
+}
+
 const shortRef = (verseId: number): string => {
   const { chapter, verse } = splitVerseId(verseId);
   return verse === 0 ? `${chapter}:t` : `${chapter}:${verse}`;
@@ -132,16 +168,18 @@ const shortRef = (verseId: number): string => {
 export function registerReadCommands(program: Command): void {
   program
     .command('passage')
-    .description('Read a passage. Examples: bible passage "John 3:16-18" · bible passage "Psalm 23" -t BSB · bible passage "Gen 1:1" --context 2')
-    .argument('<ref>', 'reference, e.g. "John 3:16-18", "jn 3 16", "Psalm 23", "Gen 1-3"')
+    .description('Read a passage, or several. Examples: bible passage "John 3:16-18" · bible passage "Exodus 32:7-14; Jonah 3" · bible passage "Psalm 23" -t BSB · bible passage "Gen 1:1" --context 2')
+    .argument('<ref>', 'reference, e.g. "John 3:16-18", "jn 3 16", "Psalm 23", "Gen 1-3", or several: "Ruth 1:8, 2:20; Genesis 24:27"')
     .option('-t, --translation <ids>', `translation(s), comma-separated or 'all' (default ${DEFAULT_TRANSLATION})`)
     .option('-c, --context <n>', 'include N verses of surrounding context', intOpt)
     .option('--json', 'output JSON')
     .action((refArg: string, opts: { translation?: string; context?: number; json?: boolean }) => {
-      const ref = refOrFail(opts, refArg);
+      const parts = severalRefs(opts, refArg);
+      const refs = parts.map((part) => refOrFail(opts, part));
       const translations = resolveTranslations(opts, opts.translation);
-      let { start, end } = ref;
-      if (opts.context && ref.kind !== 'book') {
+      const ranges = refs.map((ref): { start: number; end: number } => {
+        let { start, end } = ref;
+        if (!opts.context || ref.kind === 'book') return { start, end };
         // Walk the spine, not verse-id arithmetic — context crosses chapters.
         const db = openCore();
         const before = db
@@ -152,10 +190,16 @@ export function registerReadCommands(program: Command): void {
           .get(end, ref.book.bookNum, opts.context) as { v: number | null };
         if (before.v !== null) start = before.v;
         if (after.v !== null) end = after.v;
-      }
-      const result = translations.map((t) => ({
-        translation: t,
-        verses: versesFor(t, start, end).map((v) => ({
+        return { start, end };
+      });
+      // each verse once, in the order it was asked for
+      const versesIn = (t: string): VerseText[] => [...new Map(ranges.flatMap(({ start, end }) => versesFor(t, start, end)).map((v) => [v.verse_id, v])).values()];
+      const found = translations.map((t) => ({ translation: t, verses: versesIn(t) }));
+      const most = Math.max(...found.map((f) => f.verses.length));
+      if (parts.length > 1 && most > MOST_AT_ONCE) fail(opts, `That's ${most} verses. Ask for ${MOST_AT_ONCE} or fewer at once, or use read, which gives whole books a part at a time.`);
+      const result = found.map((f) => ({
+        translation: f.translation,
+        verses: f.verses.map((v) => ({
           ref: formatVerseId(v.verse_id),
           verse_id: v.verse_id,
           text: v.text,
@@ -165,11 +209,22 @@ export function registerReadCommands(program: Command): void {
       if (result.every((r) => r.verses.length === 0)) {
         fail(opts, `No text found for '${refArg}'. The verse may not exist in ${translations.join('/')}.`);
       }
-      emit(opts, { ref: formatVerseId(ref.start) + (ref.end !== ref.start ? ` – ${formatVerseId(ref.end)}` : ''), passages: result }, () =>
+      const partly = partsOfChapters(refs);
+      const name = refs.map((ref) => formatVerseId(ref.start) + (ref.end !== ref.start ? ` – ${formatVerseId(ref.end)}` : '')).join('; ');
+      emit(opts, { ref: name, ...(partly ? { whole: `For what a verse means, read its whole chapter: read "${partly}"` } : {}), passages: result }, () =>
         result
-          .map((r) =>
-            [`[${r.translation}] ${ref.book.name}`, ...r.verses.map((v) => `  ${shortRef(v.verse_id)}  ${v.text}`)].join('\n'),
-          )
+          .map((r) => {
+            let book = -1;
+            return r.verses
+              .flatMap((v) => {
+                const { bookNum } = splitVerseId(v.verse_id);
+                const line = `  ${shortRef(v.verse_id)}  ${v.text}`;
+                if (bookNum === book) return [line];
+                book = bookNum;
+                return [`[${r.translation}] ${byBookNum.get(bookNum)!.name}`, line];
+              })
+              .join('\n');
+          })
           .join('\n\n'),
       );
     });
@@ -235,19 +290,17 @@ export function registerReadCommands(program: Command): void {
         const scopeArgs = scope.flatMap((s) => [s.start, s.end]);
 
         try {
+          const verses = new Set<number>();
+          let hits = 0;
+          for (const side of sides) {
+            const trSql = side.trs.map(() => '?').join(',');
+            const rows = db
+              .prepare(`SELECT verse_id FROM ${side.table} WHERE ${side.bare} MATCH ? AND translation_id IN (${trSql}) AND (${scopeSql})`)
+              .all(match, ...side.trs, ...scopeArgs) as Array<{ verse_id: number }>;
+            hits += rows.length;
+            for (const r of rows) verses.add(r.verse_id);
+          }
           if (opts.count) {
-            let verses = new Set<number>();
-            let hits = 0;
-            for (const side of sides) {
-              const trSql = side.trs.map(() => '?').join(',');
-              const rows = db
-                .prepare(
-                  `SELECT verse_id FROM ${side.table} WHERE ${side.bare} MATCH ? AND translation_id IN (${trSql}) AND (${scopeSql})`,
-                )
-                .all(match, ...side.trs, ...scopeArgs) as Array<{ verse_id: number }>;
-              hits += rows.length;
-              for (const r of rows) verses.add(r.verse_id);
-            }
             emit(opts, { query, matching_verses: verses.size, translation_hits: hits, translations }, () =>
               `${verses.size} matching verses` + (hits !== verses.size ? ` (${hits} translation renderings)` : ''),
             );
@@ -277,9 +330,10 @@ export function registerReadCommands(program: Command): void {
             {
               query,
               translations,
+              matching_verses: verses.size,
               count_shown: shown.length,
               truncated,
-              hint: truncated ? `More matches exist; raise --limit or use --count.` : undefined,
+              hint: truncated ? `These are the first ${shown.length}, in Bible order; raise --limit or narrow with --book.` : undefined,
               results: shown.map((r) => ({
                 ref: formatVerseId(r.verse_id),
                 verse_id: r.verse_id,
@@ -289,7 +343,7 @@ export function registerReadCommands(program: Command): void {
             },
             () =>
               table(shown.map((r) => [formatVerseId(r.verse_id), `[${r.translation_id}]`, r.snip])) +
-              (truncated ? `\n… more matches exist (use --limit or --count)` : ''),
+              (truncated ? `\n… ${verses.size} verses match (raise --limit or narrow with --book)` : ''),
           );
         } catch (e) {
           if (e instanceof Error && (e.constructor.name === 'SqliteError' || /fts5/.test(e.message))) {

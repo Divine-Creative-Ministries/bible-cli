@@ -1,6 +1,83 @@
 {
-  "count": 35,
+  "count": 36,
   "tools": [
+    {
+      "name": "check_study",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "observation",
+                    "question",
+                    "pattern",
+                    "counterexample",
+                    "conclusion"
+                  ],
+                  "description": "observation: what the text says. pattern: a claim that can be tested. counterexample: what you found against a pattern"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600,
+                  "description": "in your own words"
+                },
+                "refs": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "the verses it stands on: \"Ruth 1:8, Ruth 2:20\""
+                },
+                "against": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "for a counterexample: which note it tests, counting from 1"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "supported",
+                    "refuted"
+                  ],
+                  "description": "for a pattern, once you have tested it"
+                }
+              },
+              "required": [
+                "type",
+                "text",
+                "refs"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "read": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "what you read through, as passages: \"Ruth; Genesis 38; 2 Samuel 2\""
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "what the study is about, when that is a passage or a book: \"Ruth\""
+          },
+          "name": {
+            "type": "string",
+            "description": "session to check, without notes (default: most recently updated)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
     {
       "name": "compare",
       "inputSchema": {
@@ -38,6 +115,12 @@
               "verse",
               "chapter"
             ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "description": "max listed (default 30; the total is always given)"
           }
         },
         "additionalProperties": false,
@@ -113,7 +196,7 @@
         "properties": {
           "ref": {
             "type": "string",
-            "description": "Scripture reference, e.g. \"John 3:16-18\", \"Psalm 23\", \"Gen 1:1-2:3\""
+            "description": "one or several: \"John 1:1-3\", \"Matthew 2:23; Isaiah 11:1\""
           }
         },
         "required": [
@@ -239,6 +322,12 @@
           "query": {
             "type": "string",
             "description": "a proper name, ESV spelling"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "max listed (default 12), the most mentioned first"
           }
         },
         "required": [
@@ -351,7 +440,7 @@
         "properties": {
           "ref": {
             "type": "string",
-            "description": "Scripture reference, e.g. \"John 3:16-18\", \"Psalm 23\", \"Gen 1:1-2:3\""
+            "description": "one or several: \"John 3:16-18\", \"Psalm 23\", \"Exodus 32:7-14; Jonah 3:10; Numbers 23:19\""
           },
           "translation": {
             "type": "string",
@@ -448,7 +537,7 @@
         "properties": {
           "scope": {
             "type": "string",
-            "description": "a book ('Isaiah'), range ('Isaiah 40-55'), or 'random'"
+            "description": "a book ('Isaiah'), a range ('Isaiah 40-55'), several ('1 Samuel 15; Jonah 3'), or 'random'"
           },
           "translation": {
             "type": "string"
@@ -460,7 +549,8 @@
           "chunk_size": {
             "type": "integer",
             "minimum": 2000,
-            "maximum": 60000
+            "maximum": 60000,
+            "description": "characters per chunk (default 36000, which reads Genesis in 6 calls)"
           }
         },
         "required": [

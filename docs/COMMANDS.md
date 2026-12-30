@@ -1,12 +1,12 @@
 # Command reference
 
-_Generated from bible-cli v0.2.2 — do not edit by hand; run `npm run gen-docs`._
+_Generated from bible-cli v0.3.0 — do not edit by hand; run `npm run gen-docs`._
 
 ## Reading
 
 ### `bible passage <ref>`
 
-Read a passage.
+Read a passage, or several.
 
 | Option | Description |
 |---|---|
@@ -21,7 +21,7 @@ Read the text sequentially, paged into context-sized chunks — study by reading
 |---|---|
 | `-t, --translation <id>` | translation (default BSB) |
 | `--chunk <n>` | which chunk to read (1-based; default 1) |
-| `--chunk-size <chars>` | target characters per chunk (default 12000) |
+| `--chunk-size <chars>` | target characters per chunk (default 36000, which reads Genesis in 6) |
 
 ### `bible outline <book>`
 
@@ -204,7 +204,7 @@ Passages sharing distinctive vocabulary with a passage (idf-weighted lemma overl
 
 | Option | Description |
 |---|---|
-| `--cross-language` | bridge Hebrew↔Greek via lexicon links (e.g. LXX-informed equivalents) |
+| `--cross-language` | look in the other testament, by the Septuagint's Greek for each Hebrew word |
 | `-l, --limit <n>` | max results (default 15) |
 
 ### `bible name <query>`

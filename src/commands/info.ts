@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
 import { BOOKS, formatVerseId } from '../canon.js';
-import { dbStatus, downloadArtifact, hasUserDb, openCore, openStudy, openSyntax } from '../db/index.js';
+import { dbStatus, downloadArtifact, hasLinks, hasUserDb, openCore, openStudy, openSyntax } from '../db/index.js';
 import { emit, fail, table } from '../output.js';
 import { parseRef, RefError } from '../refparse/index.js';
 import { EDITION_BITS } from './originals.js';
@@ -176,8 +176,9 @@ export function registerInfoCommands(program: Command): void {
         return;
       }
       if (action === 'download-syntax') {
-        if (!st.syntax) await downloadArtifact('syntax');
-        emit(opts, dbStatus(), () => 'Syntax database ready (MACULA clause structure, CC BY 4.0 — see bible licenses).');
+        // an older one is replaced: it has the clauses, and not who they're about
+        if (!st.syntax || !hasLinks()) await downloadArtifact('syntax');
+        emit(opts, dbStatus(), () => "Syntax database ready (MACULA clause structure, who each verb is about, and the Septuagint's words; CC BY 4.0 — see bible licenses).");
         return;
       }
       if (action === 'download') {
@@ -193,7 +194,7 @@ export function registerInfoCommands(program: Command): void {
           `core:  ${st.core ? `ok (${st.coreMb} MB)` : "missing — run 'bible db download'"}`,
           `study: ${st.study ? `ok (${st.studyMb} MB)` : "missing — run 'bible db download' (needed for original-language commands)"}`,
           `lxx:   ${st.lxx ? `ok (${st.lxxMb} MB)` : "not installed — optional; run 'bible db download-lxx' (Septuagint + quotations, CC BY-SA)"}`,
-          `syntax: ${st.syntax ? `ok (${st.syntaxMb} MB)` : "not installed — optional; run 'bible db download-syntax' (MACULA clause structure for 'bible syntax', CC BY)"}`,
+          `syntax: ${st.syntax ? `ok (${st.syntaxMb} MB)${hasLinks() ? '' : " — an older one; 'bible db download-syntax' adds who each verb is about and the Septuagint's words"}` : "not installed — optional; run 'bible db download-syntax' (MACULA clause structure for 'bible syntax', CC BY)"}`,
         ].join('\n'),
       );
     });
