@@ -1,5 +1,5 @@
 {
-  "generated_from": "bible-cli v0.2.2",
+  "generated_from": "bible-cli v0.3.0",
   "groups": [
     {
       "title": "Reading",
@@ -7,7 +7,7 @@
         {
           "name": "passage",
           "usage": "passage <ref>",
-          "summary": "Read a passage.",
+          "summary": "Read a passage, or several.",
           "options": [
             {
               "flags": "-t, --translation <ids>",
@@ -34,7 +34,7 @@
             },
             {
               "flags": "--chunk-size <chars>",
-              "description": "target characters per chunk (default 12000)"
+              "description": "target characters per chunk (default 36000, which reads Genesis in 6)"
             }
           ]
         },
@@ -416,7 +416,7 @@
           "options": [
             {
               "flags": "--cross-language",
-              "description": "bridge Hebrew↔Greek via lexicon links (e.g. LXX-informed equivalents)"
+              "description": "look in the other testament, by the Septuagint's Greek for each Hebrew word"
             },
             {
               "flags": "-l, --limit <n>",

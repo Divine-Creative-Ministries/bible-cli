@@ -1,6 +1,6 @@
 {
   "name": "@divine-creative-ministries/bible-cli",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "A Bible study operating system for AI agents and humans: offline CLI + MCP server for passage retrieval, full-text search, Greek/Hebrew word study, morphology search, and canon-wide pattern analysis.",
   "license": "MIT",
   "type": "module",
@@ -23,6 +23,7 @@
     "dev": "tsx src/cli.ts",
     "pipeline": "tsx pipeline/build.ts",
     "test": "vitest run",
+    "evals": "tsx evals/run.ts",
     "typecheck": "npm run build -w @divine-creative-ministries/bible-core && tsc -p tsconfig.json --noEmit",
     "prepack": "npm run build",
     "gen-docs": "tsx scripts/gen-docs.ts",

@@ -1,9 +1,11 @@
 import type { Command } from 'commander';
-import { BOOKS, byBookNum, formatVerseId, makeVerseId, splitVerseId } from '../canon.js';
-import { openCore, openStudy, verseTextsSource } from '../db/index.js';
+import { BOOKS, byBookNum, makeVerseId, splitVerseId } from '../canon.js';
+import { DataError, openCore, openStudy, verseTextsSource } from '../db/index.js';
+import { standingWords, type StandingWord } from '../evidence.js';
 import { emit, fail, table } from '../output.js';
-import { parseRef, RefError } from '../refparse/index.js';
-import { DEFAULT_TRANSLATION, intOpt, refOrFail, resolveTranslations } from './read.js';
+import { RefError } from '../refparse/index.js';
+import { chapterList } from '../study/check.js';
+import { DEFAULT_TRANSLATION, intOpt, refOrFail, resolveTranslations, severalRefs } from './read.js';
 
 /**
  * Reading commands: sequential digestion rather than targeted queries.
@@ -21,6 +23,9 @@ export interface ChapterText {
 
 import { chunkChapters } from '@divine-creative-ministries/bible-core/units';
 export { chunkChapters };
+
+/** About 9,000 tokens: most letters in one call, and no more than an assistant takes back in one. */
+const READ_CHARS = 36_000;
 
 /**
  * Load verse text grouped into flowed chapters. With `bare` the text carries
@@ -54,37 +59,37 @@ export function registerReadingCommands(program: Command): void {
     .description(
       "Read the text sequentially, paged into context-sized chunks — study by reading, not just querying. Examples: bible read Isaiah · bible read Isaiah --chunk 3 · bible read random",
     )
-    .argument('<scope>', "a book ('Isaiah'), chapter/range ('Isaiah 40-55'), or 'random' for a random chapter")
+    .argument('<scope>', "a book ('Isaiah'), chapter/range ('Isaiah 40-55'), several ('1 Samuel 15; Jonah 3'), or 'random' for a random chapter")
     .option('-t, --translation <id>', `translation (default ${DEFAULT_TRANSLATION})`)
     .option('--chunk <n>', 'which chunk to read (1-based; default 1)', intOpt, 1)
-    .option('--chunk-size <chars>', 'target characters per chunk (default 12000)', intOpt, 12000)
+    .option('--chunk-size <chars>', 'target characters per chunk (default 36000, which reads Genesis in 6)', intOpt, READ_CHARS)
     .option('--json', 'output JSON')
     .action((scope: string, opts: { translation?: string; chunk: number; chunkSize: number; json?: boolean }) => {
       const tr = resolveTranslations(opts, opts.translation)[0]!;
 
-      let start: number;
-      let end: number;
+      let ranges: Array<{ start: number; end: number }>;
       let label: string;
       if (scope.trim().toLowerCase() === 'random') {
         const book = BOOKS[Math.floor(Math.random() * BOOKS.length)]!;
         const chapter = 1 + Math.floor(Math.random() * book.chapters);
-        start = makeVerseId(book.bookNum, chapter, 0);
-        end = makeVerseId(book.bookNum, chapter, 999);
+        ranges = [{ start: makeVerseId(book.bookNum, chapter, 0), end: makeVerseId(book.bookNum, chapter, 999) }];
         label = `${book.name} ${chapter}`;
       } else {
-        let ref: ReturnType<typeof parseRef>;
         try {
-          ref = refOrFail(opts, scope);
+          // reading is whole chapters: "Jonah 3:4-9" gives Jonah 3
+          ranges = severalRefs(opts, scope).map((part) => {
+            const ref = refOrFail(opts, part);
+            return { start: Math.floor(ref.start / 1000) * 1000, end: Math.floor(ref.end / 1000) * 1000 + 999 };
+          });
         } catch (e) {
           if (e instanceof RefError) fail(opts, e.message);
           throw e;
         }
-        start = ref.start;
-        end = ref.end;
         label = scope;
       }
 
-      const chapters = loadChapters(tr, start, end);
+      // a chapter that's in two of them comes once
+      const chapters = [...new Map(ranges.flatMap(({ start, end }) => loadChapters(tr, start, end)).map((c) => [c.bookNum * 1000 + c.chapter, c])).values()];
       if (chapters.length === 0) fail(opts, `No text found for '${scope}' in ${tr}.`);
       const chunks = chunkChapters(chapters, opts.chunkSize);
       if (opts.chunk < 1 || opts.chunk > chunks.length) {
@@ -93,16 +98,20 @@ export function registerReadingCommands(program: Command): void {
       const chunk = chunks[opts.chunk - 1]!;
       const first = chunk[0]!;
       const last = chunk[chunk.length - 1]!;
-      const rangeLabel =
-        first.bookNum === last.bookNum
+      const inOneGo = ranges.length === 1;
+      const rangeLabel = !inOneGo
+        ? chapterList(chunk.map((c) => c.bookNum * 1000 + c.chapter), 25)
+        : first.bookNum === last.bookNum
           ? `${byBookNum.get(first.bookNum)!.name} ${first.chapter}${last.chapter !== first.chapter ? `–${last.chapter}` : ''}`
           : `${byBookNum.get(first.bookNum)!.name} ${first.chapter} – ${byBookNum.get(last.bookNum)!.name} ${last.chapter}`;
+      // the next chunk is only the next one at the same size, and in the same translation
+      const size = (opts.chunkSize === READ_CHARS ? '' : ` --chunk-size ${opts.chunkSize}`) + (opts.translation ? ` -t ${opts.translation}` : '');
       const nav = {
         chunk: opts.chunk,
         of: chunks.length,
         covers: rangeLabel,
-        ...(opts.chunk < chunks.length ? { next: `bible read "${label}" --chunk ${opts.chunk + 1}` } : {}),
-        ...(opts.chunk > 1 ? { prev: `bible read "${label}" --chunk ${opts.chunk - 1}` } : {}),
+        ...(opts.chunk < chunks.length ? { next: `bible read "${label}" --chunk ${opts.chunk + 1}${size}` } : {}),
+        ...(opts.chunk > 1 ? { prev: `bible read "${label}" --chunk ${opts.chunk - 1}${size}` } : {}),
       };
 
       emit(
@@ -143,26 +152,19 @@ export function registerReadingCommands(program: Command): void {
       const ref = refOrFail(opts, bookArg);
       const core = openCore();
 
-      // distinctive vocabulary per chapter (graceful without the study db)
-      let vocabFor: ((start: number, end: number) => string) | null = null;
+      // the words each chapter leans on (graceful without the study db)
+      let vocab: Map<number, StandingWord[]> | null = null;
       try {
-        const study = openStudy();
-        const q = study.prepare(
-          `WITH inch AS (
-             SELECT strongs, MAX(lemma) lemma, MAX(gloss) gloss FROM study.words
-             WHERE verse_id BETWEEN ? AND ? AND is_default=1 AND strongs IS NOT NULL AND strongs_num < 9000
-             GROUP BY strongs)
-           SELECT lemma, gloss,
-                  (SELECT COUNT(*) FROM study.words w WHERE w.strongs = inch.strongs AND w.is_default=1) corpus
-           FROM inch ORDER BY corpus ASC LIMIT 2`,
-        );
-        vocabFor = (a, b) =>
-          (q.all(a, b) as Array<{ lemma: string; gloss: string; corpus: number }>)
-            .map((r) => `${r.lemma ?? ''}${r.gloss ? ` “${r.gloss.trim()}”` : ''}`)
-            .join(', ');
-      } catch {
+        vocab = standingWords(openStudy(), ref.start, ref.end, { names: true, groupOf: (id) => Math.floor(id / 1000) });
+      } catch (e) {
         // study db absent: outline still works from core alone
+        if (!(e instanceof DataError)) throw e;
       }
+      const wordsOf = (chapter: number): string =>
+        (vocab?.get(chapter) ?? [])
+          .slice(0, 5)
+          .map((w) => `${w.lemma ?? ''}${w.gloss ? ` “${w.gloss}”` : ''}${w.here > 1 ? ` ×${w.here}` : ''}`)
+          .join(', ');
 
       const chapters = core
         .prepare(
@@ -188,7 +190,7 @@ export function registerReadingCommands(program: Command): void {
           ref: `${byBookNum.get(ch.b)!.name} ${ch.c}`,
           verses: ch.verses,
           incipit: incipit + '…',
-          distinctive: vocabFor ? vocabFor(a, z) : undefined,
+          distinctive: vocab ? wordsOf(Math.floor(a / 1000)) : undefined,
         };
       });
 
@@ -197,6 +199,7 @@ export function registerReadingCommands(program: Command): void {
         {
           scope: bookArg,
           translation: tr,
+          ...(vocab ? { note: "distinctive: the nouns, verbs, adjectives and names a chapter uses far more than the rest of the Bible does, strongest first, with how often" } : {}),
           chapters: rows,
           hint: `Read sequentially with: bible read "${bookArg}"`,
         },

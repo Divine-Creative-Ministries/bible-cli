@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { KNOWN_ROLES, classifyNegator, normalizeRole, parseMaculaRef, parseMaculaStrongs } from '../pipeline/stages/syntax.js';
+import { KNOWN_ROLES, alignWords, classifyNegator, cleanGreek, greekNumbers, normalizeRole, parseMaculaRef, parseMaculaStrongs, pointsTo, straighten } from '../pipeline/stages/syntax.js';
+import { loadDriver } from '../src/db/driver.js';
 import { parseTerm } from '../src/commands/syntax.js';
 
 describe('parseMaculaRef', () => {
@@ -86,5 +87,76 @@ describe('parseTerm (bible syntax query values)', () => {
   it('folds Greek diacritics and final sigma', () => {
     expect(parseTerm('λόγος')).toMatchObject({ kind: 'lemma', norm: 'λογοσ' });
     expect(parseTerm('Ἰησοῦς')).toMatchObject({ kind: 'lemma', norm: 'ιησουσ' });
+  });
+});
+
+describe('cleanGreek', () => {
+  it('puts back the two letters upstream swaps', () => {
+    expect(cleanGreek('ἐχαπέστειλεν')).toBe('ἐξαπέστειλεν');
+    expect(cleanGreek('ψυξῆς')).toBe('ψυχῆς');
+  });
+  it("keeps a word that's marked as standing elsewhere, and drops the marks", () => {
+    expect(cleanGreek('{...οὕτως}')).toBe('οὕτως');
+    expect(cleanGreek('{..πἐν}')).toBe('ἐν');
+  });
+  it('takes a mark with no word for no word', () => {
+    for (const raw of [undefined, '', '’’', '^^^', '{δ}', '&#34;']) expect(cleanGreek(raw)).toBeUndefined();
+  });
+});
+
+describe('pointsTo', () => {
+  it("gives Hebrew ids the letter that links leave off, and Greek ones what's there", () => {
+    expect(pointsTo('010090120031;010090120041', 'H')).toEqual(['o010090120031', 'o010090120041']);
+    expect(pointsTo('n43011033003', 'G')).toEqual(['n43011033003']);
+    expect(pointsTo(undefined, 'H')).toEqual([]);
+  });
+});
+
+describe('alignWords', () => {
+  const w = (form: string, num: number | null = null): { form: string; num: number | null } => ({ form, num });
+  it('steps over a word only one side has', () => {
+    expect(alignWords([w('α'), w('γ')], [w('α'), w('β'), w('γ')])).toEqual([0, 2]);
+    expect(alignWords([w('α'), w('β'), w('γ')], [w('α'), w('γ')])).toEqual([0, undefined, 1]);
+  });
+  it('pairs a word spelled another way by its number, and never two that share nothing', () => {
+    expect(alignWords([w('דויד', 1732)], [w('דוד', 1732)])).toEqual([0]);
+    expect(alignWords([w('α', 1)], [w('β', 2)])).toEqual([undefined]);
+  });
+});
+
+describe('straighten', () => {
+  const small = (n: number | null): boolean => n === 2532;
+  it('gives the verb its word when "and" was put there', () => {
+    const and = { word: 'καὶ', num: 2532 };
+    const counted = { word: 'ἐλογίσθη', num: 3049 };
+    const parts = [{ says: false }, { says: true, greek: and }, { says: false, greek: counted }];
+    expect(straighten(parts, small)).toBe(true);
+    expect(parts).toEqual([{ says: false }, { says: true, greek: counted }, { says: false, greek: and }]);
+  });
+  it('leaves a word alone when it has its own, or there are two it could be', () => {
+    const real = (word: string): { word: string; num: number } => ({ word, num: 1 });
+    expect(straighten([{ says: false, greek: real('α') }, { says: true, greek: real('β') }], small)).toBe(false);
+    expect(straighten([{ says: false, greek: real('α') }, { says: true }, { says: false, greek: real('β') }], small)).toBe(false);
+  });
+});
+
+describe('greekNumbers', () => {
+  const study = new (loadDriver())(':memory:');
+  study.exec('CREATE TABLE words (surface TEXT, lemma TEXT, strongs_num INT, pos TEXT, lang TEXT, is_default INT)');
+  const add = study.prepare("INSERT INTO words VALUES (?,?,?,?,'G',1)");
+  add.run('ἐστιν', 'εἰμί', 1510, 'verb');
+  add.run('ἔσται', 'εἰμί', 1510, 'verb');
+  add.run('καὶ', 'καί', 2532, 'conjunction');
+  const n = greekNumbers(study);
+  it("puts an inflected form's own number under the word's", () => {
+    expect(n.of('ἔσται', 2071)).toBe(1510);
+    expect(n.of('ἔσται', null)).toBe(1510);
+  });
+  it("leaves a form the New Testament doesn't have as it was", () => {
+    expect(n.of('ἐλογίσατο', null)).toBeNull();
+    expect(n.of('ἔσεσθαι', 1510)).toBe(1510);
+  });
+  it('knows a small word from one that means something', () => {
+    expect([n.small(2532), n.small(1510), n.small(null)]).toEqual([true, false, false]);
   });
 });

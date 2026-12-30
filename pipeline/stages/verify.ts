@@ -45,6 +45,9 @@ export function verifyCore(db: Database): void {
   check(leak === 0, `no backslash markers leaked (got ${leak})`);
   const stars = one<{ n: number }>("SELECT COUNT(*) n FROM verse_texts WHERE text LIKE '%*%' OR text LIKE '%|%'").n;
   check(stars === 0, `no marker residue (* or |) leaked (got ${stars})`);
+  // "saying, i1 Holy": what's left when \pi1 is taken for a \p, or \qc for a \q
+  const cut = one<{ n: number }>("SELECT COUNT(*) n FROM verse_texts WHERE ' ' || text || ' ' GLOB '* i[0-9] *' OR ' ' || text || ' ' GLOB '* c *'").n;
+  check(cut === 0, `no piece of a marker leaked (got ${cut})`);
 
   const xrefs = one<{ n: number }>('SELECT COUNT(*) n FROM cross_refs').n;
   check(xrefs > 300000, `cross-references > 300k (got ${xrefs})`);

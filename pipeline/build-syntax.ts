@@ -1,6 +1,7 @@
 /**
- * Build the bible-syntax.db artifact (MACULA clause syntax) against an
- * existing core database. Standalone, mirroring rebuild-lxx.ts.
+ * Build the bible-syntax.db artifact (MACULA clause syntax, who each verb and
+ * pronoun is about, and the Septuagint's words) against existing core and study
+ * databases. Standalone, mirroring rebuild-lxx.ts.
  *
  * Inputs (all under .cache/raw/):
  *   macula/hebrew-git/WLC/lowfat/     sparse checkout of Clear-Bible/macula-hebrew
@@ -24,7 +25,12 @@ const corePath = path.join(DIST, 'bible-core.db');
 if (!fs.existsSync(corePath)) {
   throw new Error(`bible-core.db not found in ${DIST} — run the main pipeline first (npm run pipeline).`);
 }
+const studyPath = path.join(DIST, 'bible-study.db');
+if (!fs.existsSync(studyPath)) {
+  throw new Error(`bible-study.db not found in ${DIST} — the Septuagint's words are numbered the way its words table is.`);
+}
 const core = new Database(corePath, { readonly: true });
+const study = new Database(studyPath, { readonly: true });
 const finalPath = path.join(DIST, 'bible-syntax.db');
 const tmp = finalPath + '.tmp';
 fs.rmSync(tmp, { force: true });
@@ -44,10 +50,10 @@ for (const s of SYNTAX_SOURCES) {
   insSource.run(s.id, s.title, s.url, s.version, new Date().toISOString().slice(0, 10), s.license, s.licenseUrl, s.attribution);
 }
 
-stageSyntax(db, core);
-verifySyntax(db, core);
+stageSyntax(db, core, study);
+verifySyntax(db, core, study);
 
-for (const t of ['clauses', 'clause_roles'] as const) {
+for (const t of ['clauses', 'clause_roles', 'referents', 'septuagint'] as const) {
   const n = (db.prepare(`SELECT COUNT(*) n FROM ${t}`).get() as { n: number }).n;
   log(`${t}: ${n} rows`);
 }
@@ -56,6 +62,7 @@ db.exec('PRAGMA journal_mode = DELETE');
 db.exec('VACUUM');
 db.close();
 core.close();
+study.close();
 fs.renameSync(tmp, finalPath);
 const mb = (fs.statSync(finalPath).size / 1024 / 1024).toFixed(1);
 log(`wrote ${finalPath} (${mb} MB)`);

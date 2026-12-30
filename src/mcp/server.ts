@@ -20,13 +20,22 @@ import { METHODOLOGY } from '../commands/agent.js';
 const CLI_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'cli.js');
 const execFileP = promisify(execFile);
 
+/** The CLI spaces its JSON out for people. An assistant pays for every space, and has less room left to read with. */
+export function compact(out: string): string {
+  try {
+    return JSON.stringify(JSON.parse(out));
+  } catch {
+    return out; // it isn't JSON, so it's as short as it gets
+  }
+}
+
 async function run(args: string[]): Promise<{ text: string; isError: boolean }> {
   try {
     const { stdout } = await execFileP(process.execPath, [CLI_PATH, ...args, '--json'], {
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
     });
-    return { text: stdout, isError: false };
+    return { text: compact(stdout), isError: false };
   } catch (e) {
     const err = e as { stderr?: string; stdout?: string; message: string };
     return { text: err.stderr || err.stdout || err.message, isError: true };
@@ -34,17 +43,28 @@ async function run(args: string[]): Promise<{ text: string; isError: boolean }> 
 }
 
 /**
- * Condensed text-first protocol, injected automatically into any client that
- * honors MCP server instructions (the Claude apps do). The full methodology is
- * the bible://methodology resource and the get_methodology tool.
+ * The method, short enough to arrive. An app can cut this off: OpenAI asks for
+ * the first 512 characters to stand by themselves, and Claude Code keeps about
+ * 2,048 of all of it. So the first paragraph is the whole method, the part above
+ * the first heading leaves room for what the gateway adds after it, and which
+ * tool is which comes last, where the tools' own descriptions make up for it.
+ * test/mcp.test.ts holds it to that. get_methodology has the full text.
  */
-const INSTRUCTIONS = `Bible study tools over the actual scripture corpus: tagged Hebrew/Greek originals with morphology and clause syntax, four translations, lexicons, cross-references, computed quotation links and inner-biblical parallels, edition variants, formula search. The tools are built for text-first study: quotations, word meanings, and pattern claims can all be retrieved from the corpus and checked against tool output, which settles questions that recall alone can only suggest.
+export const INSTRUCTIONS = `Study the Bible here the way a careful scholar does: from the text to the conclusion, never the other way round. Read the whole chapter, or the whole book, with read. Write down what you see in it before you open anyone's notes. Look at the other places it comes up. Then look for what would prove you wrong. What you remember about the Bible is a guess to test here, not an answer: quote no verse, and give no word's meaning, that a tool hasn't shown you.
 
-Depth comes from reading large connected stretches — whole chapters and books via the read and outline tools — rather than from stitching search hits. A passage's surrounding chapter supplies the context for explaining it; for themes, arguments, or a book's message, reading the book gives queries something to test. Reading a whole book takes only a handful of calls.
+Match the work to the question. What a verse says is one call. What it means takes its whole chapter and how its words are used elsewhere. A theme, a pattern or what the Bible teaches takes all of it, in both Testaments: survey, read what it points to, and keep a notebook of observations, questions and patterns, each with its verses. Before you answer, give the notebook to check_study. It sets the verses beside your notes, finds where a pattern comes up that you haven't looked, and says what's unread or untested.
 
-Tool selection: what the text says → passage, read (whole chapters/books in flowing chunks), outline (a book's shape). What a word means → word_study + lemma (usage, not one gloss). Who-did-what-to-whom, negation, grammatical claims → syntax_search (e.g. subject H430 + verb H2142 = "God remembers"). Translation divergence → compare; load-bearing wording → variants (edition-level evidence). Canonical connections → cross_references, quotations, parallels (OT↔OT and NT↔NT reuse), similar_passages, cooccurrence. Repeated phrasing → pattern (with expected-vs-observed ratio). Topic overview ahead of a thesis → survey. Anything else → schema + sql where available.
+Keep three things apart in the answer: what the text says, with its reference; what you counted, with the number; and what you conclude. Commentary, background and your own memory are other readers' views, so say whose. Say what you looked for and didn't find.
 
-The same tools can test a thesis: a search can look for evidence that would disprove it, and frequency and search with count give the base rates for judging whether a pattern is significant. Findings fall into three kinds: observed (text, with references), pattern (counted, with the query), and inference (a conclusion drawn from those). Material from outside the corpus is interpretive tradition rather than something established from this text, and negative results are findings too.`;
+## Which tool
+- What it says: read and passage, several at once. outline.
+- What a word means: word_study and lemma, by use, not one gloss. interlinear goes word by word.
+- Who does what to whom: syntax_search. Subject H430 with verb H2142 is "God remembers", also where a verb's ending or a pronoun stands for the name.
+- Repeated wording: pattern, with what chance would give. Translations: compare. Editions: variants.
+- Where one passage takes up another: quotations, parallels, similar_passages and cooccurrence work it out from the words. cross_references is readers' votes: places to look, not evidence.
+- A topic, before a thesis: survey.
+
+Lists stop at a limit and say so (total, truncated), so "how often" and "never" rest on the total. weak: true is shared wording that chance would give.`;
 
 /**
  * Hint presets; docs/STORE-LISTING.md justifies each tool's assignment. All
@@ -66,7 +86,7 @@ const LOCAL_WRITE_IDEMPOTENT: ToolAnnotations = { ...LOCAL_WRITE, idempotentHint
  * tools, which read and write local files.
  */
 export function buildServer(options: { includeSql?: boolean; includeLocalState?: boolean } = {}): McpServer {
-  const server = new McpServer({ name: 'bible-cli', version: '0.2.2' }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'bible-cli', version: '0.3.0' }, { instructions: INSTRUCTIONS });
 
   const tool = (
     name: string,
@@ -92,8 +112,8 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'passage',
     'Read Passage',
     READ_ONLY,
-    'Read a passage in one or more translations (WEB, KJV, ASV, BSB), optionally with surrounding context verses.',
-    { ref, translation: z.string().optional().describe("e.g. 'BSB' or 'BSB,KJV' or 'all' (default BSB)"), context: z.number().int().min(0).max(50).optional() },
+    'Read a passage, or several at once, in one or more translations (WEB, KJV, ASV, BSB), optionally with surrounding context verses. For what a verse means, read its whole chapter with read.',
+    { ref: ref.describe('one or several: "John 3:16-18", "Psalm 23", "Exodus 32:7-14; Jonah 3:10; Numbers 23:19"'), translation: z.string().optional().describe("e.g. 'BSB' or 'BSB,KJV' or 'all' (default BSB)"), context: z.number().int().min(0).max(50).optional() },
     (i) => ['passage', String(i.ref), ...(i.translation ? ['-t', String(i.translation)] : []), ...(i.context ? ['--context', String(i.context)] : [])],
   );
 
@@ -130,8 +150,8 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'interlinear',
     'Interlinear',
     READ_ONLY,
-    'Word-by-word original language (Hebrew/Greek) with transliteration, Strong\'s numbers, parsing, morphology, and English gloss.',
-    { ref },
+    'Word-by-word original language (Hebrew/Greek) of a verse or a few, in one place or several (about 10,000 characters a verse, 30 verses at most), with transliteration, Strong\'s numbers, parsing, morphology, and English gloss. With the optional syntax database, also who each verb and pronoun is about (refers_to) and the Septuagint\'s word for each Hebrew one.',
+    { ref: ref.describe('one or several: "John 1:1-3", "Matthew 2:23; Isaiah 11:1"') },
     (i) => ['interlinear', String(i.ref)],
   );
 
@@ -157,7 +177,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'word_study',
     'Word Study',
     READ_ONLY,
-    "Full word study: lexicon entries (abridged BDB / extended Abbott-Smith / Dodson), usage counts, gloss range, top books, derivation links. Accepts a Strong's number, original-language lemma, or English word (reverse lookup).",
+    "Full word study: lexicon entries (abridged BDB / extended Abbott-Smith / Dodson), usage counts, gloss range, top books, derivation links, and which Greek words the Septuagint has for a Hebrew one (or which Hebrew ones a Greek word translates there). Accepts a Strong's number, original-language lemma, or English word (reverse lookup).",
     { query: z.string() },
     (i) => ['word', String(i.query)],
   );
@@ -201,7 +221,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'syntax_search',
     'Syntax Search',
     READ_ONLY,
-    "Clause-level 'who did what to whom' search over the MACULA treebanks: constrain the clause's subject, verb, and/or object by Strong's number or lemma, optionally negated clauses only (tree-marked Hebrew לא/אל/אין, Greek οὐ/μή). E.g. subject H430 + verb H2142 finds every clause where God remembers. Requires the optional syntax database (bible db download-syntax).",
+    "Clause-level 'who did what to whom' search over the MACULA treebanks: constrain the clause's subject, verb, and/or object by Strong's number or lemma, optionally negated clauses only (tree-marked Hebrew לא/אל/אין, Greek οὐ/μή). E.g. subject H430 + verb H2142 finds the clauses where God is the one remembering. Most clauses leave their subject to the verb's ending, or the object to a pronoun; those are found too, with where the word is written (named_in). written counts the clauses that write it, and subject_not_named the ones that never say. The links are the annotators' reading, so check them in context. Requires the optional syntax database (bible db download-syntax).",
     {
       subject: z.string().optional().describe("Strong's number (H430) or lemma in the clause's subject"),
       verb: z.string().optional().describe("Strong's number (H2142, G4100) or lemma of the clause's verb"),
@@ -227,7 +247,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'cross_references',
     'Cross-References',
     READ_ONLY,
-    'Ranked cross-references for a passage (OpenBible.info votes), optionally with target verse text and reverse references.',
+    'Cross-references for a passage, ranked by readers\' votes (OpenBible.info), optionally with target verse text and reverse references. They show where other readers have looked, which is a place to look and not evidence that one passage means the other: read both. Lists the best 20 with at least 5 votes unless asked for more, and says how many that leaves out.',
     { ref, min_votes: z.number().int().min(0).optional(), text: z.boolean().optional(), reverse: z.boolean().optional(), limit: z.number().int().min(1).max(500).optional() },
     (i) => [
       'xref', String(i.ref),
@@ -258,12 +278,13 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'Co-occurrence',
     READ_ONLY,
     "Either find verses/chapters containing ALL given Strong's numbers together, or profile a passage's distinctive (rare) vocabulary.",
-    { ref: z.string().optional(), strongs: z.array(z.string()).optional(), window: z.enum(['verse', 'chapter']).optional() },
+    { ref: z.string().optional(), strongs: z.array(z.string()).optional(), window: z.enum(['verse', 'chapter']).optional(), limit: z.number().int().min(1).max(500).optional().describe('max listed (default 30; the total is always given)') },
     (i) => [
       'cooccur',
       ...(i.ref ? [String(i.ref)] : []),
       ...((i.strongs as string[] | undefined)?.flatMap((s) => ['--strongs', s]) ?? []),
       ...(i.window ? ['--window', String(i.window)] : []),
+      ...(i.limit ? ['-l', String(i.limit)] : []),
     ],
   );
 
@@ -271,7 +292,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'quotations',
     'OT Quotations in the NT',
     READ_ONLY,
-    'OT-in-NT parallels computed from the Greek (NT vs Septuagint) in confidence tiers: quotation (5+ shared-word run), allusion (exact 4-word run), echo (shared rare vocabulary — speculative). NT ref: what it quotes; OT ref: where the NT takes it up. Requires the optional LXX database.',
+    'OT-in-NT parallels computed from the Greek (NT vs Septuagint) in confidence tiers: quotation (5+ shared-word run), allusion (exact 4-word run), echo (shared rare vocabulary — speculative). NT ref: what it quotes; OT ref: where the NT takes it up. weak marks a match no better than chance. Also lists cross-references to the other testament by reader votes, where a quotation that departs from the Septuagint shows up. Requires the optional LXX database.',
     {
       ref,
       tier: z.enum(['quotation', 'allusion', 'echo']).optional().describe('minimum confidence tier (default allusion)'),
@@ -313,7 +334,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'similar_passages',
     'Similar Passages',
     READ_ONLY,
-    'Passages sharing distinctive (rare) vocabulary with a passage — idf-weighted lemma overlap. Lexical evidence, not semantic similarity.',
+    'Passages sharing distinctive (rare) vocabulary with a passage — idf-weighted lemma overlap. Lexical evidence, not semantic similarity. cross_language looks in the other testament, matching Hebrew and Greek words the way the Septuagint translates them.',
     { ref, cross_language: z.boolean().optional(), limit: z.number().int().min(1).max(100).optional() },
     (i) => ['similar', String(i.ref), ...(i.cross_language ? ['--cross-language'] : []), ...(i.limit ? ['-l', String(i.limit)] : [])],
   );
@@ -323,16 +344,16 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'Name Lookup',
     READ_ONLY,
     'Individualised persons and places: disambiguates which Zechariah/which Antioch, with what they were (a king, a Levite), identifying Strong\'s, and occurrence span.',
-    { query: z.string().describe('a proper name, ESV spelling') },
-    (i) => ['name', String(i.query)],
+    { query: z.string().describe('a proper name, ESV spelling'), limit: z.number().int().min(1).max(100).optional().describe('max listed (default 12), the most mentioned first') },
+    (i) => ['name', String(i.query), ...(i.limit ? ['-l', String(i.limit)] : [])],
   );
 
   tool(
     'read',
     'Read Sequentially',
     READ_ONLY,
-    "Read Scripture sequentially in context-sized chunks, for study by reading rather than by querying alone. Returns flowing chapter text with verse markers and navigation to the next chunk. Useful for book-scale questions: reading first lets themes emerge, which the other tools can then interrogate.",
-    { scope: z.string().describe("a book ('Isaiah'), range ('Isaiah 40-55'), or 'random'"), translation: z.string().optional(), chunk: z.number().int().min(1).optional(), chunk_size: z.number().int().min(2000).max(60000).optional() },
+    "Read Scripture sequentially in context-sized chunks, for study by reading rather than by querying alone. Returns whole chapters of flowing text with verse markers, and navigation to the next chunk. Ask for several chapters at once. This is where a study starts: a verse means what it means in its chapter, and a theme shows itself in the whole book. Note what you see as you read, and test it with the other tools after.",
+    { scope: z.string().describe("a book ('Isaiah'), a range ('Isaiah 40-55'), several ('1 Samuel 15; Jonah 3'), or 'random'"), translation: z.string().optional(), chunk: z.number().int().min(1).optional(), chunk_size: z.number().int().min(2000).max(60000).optional().describe('characters per chunk (default 36000, which reads Genesis in 6 calls)') },
     (i) => [
       'read', String(i.scope),
       ...(i.translation ? ['-t', String(i.translation)] : []),
@@ -408,6 +429,36 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
       (i) => ['sql', String(i.query), ...(i.limit ? ['-l', String(i.limit)] : [])],
     );
   }
+
+  // The hosted server keeps nothing, so there the notebook comes along whole each
+  // time. A session's own is on this computer, and is checked when none is given.
+  const note = z.object({
+    type: z.enum(['observation', 'question', 'pattern', 'counterexample', 'conclusion']).describe('observation: what the text says. pattern: a claim that can be tested. counterexample: what you found against a pattern'),
+    text: z.string().min(1).max(600).describe('in your own words'),
+    refs: z.string().min(1).max(200).describe('the verses it stands on: "Ruth 1:8, Ruth 2:20"'),
+    against: z.number().int().min(1).optional().describe('for a counterexample: which note it tests, counting from 1'),
+    status: z.enum(['open', 'supported', 'refuted']).optional().describe('for a pattern, once you have tested it'),
+  });
+  const notebook = z.array(note).min(1).max(50);
+  tool(
+    'check_study',
+    'Check a Study',
+    READ_ONLY,
+    `Hold a study up to the text before you answer with it. Give it your notebook: what you saw, asked and concluded, each note with its verses, and what you read through. It puts the verses beside each note so you can see whether they say that, finds where the words of a pattern come together in verses you have no note on, and lists what's still to do: chapters not read, patterns nobody tried to break, sweeping words without a count, a Testament left out. Do what it lists, then answer. ${options.includeLocalState ? "Leave notes out to check a study session's own notebook." : 'Nothing is kept here, so send the whole notebook each time.'} It checks the work and not the answer: nothing left to do doesn't mean it's right.`,
+    {
+      notes: options.includeLocalState ? notebook.optional() : notebook,
+      read: z.string().max(400).optional().describe('what you read through, as passages: "Ruth; Genesis 38; 2 Samuel 2"'),
+      scope: z.string().max(200).optional().describe('what the study is about, when that is a passage or a book: "Ruth"'),
+      ...(options.includeLocalState ? { name: z.string().optional().describe('session to check, without notes (default: most recently updated)') } : {}),
+    },
+    (i) => [
+      'study', 'check',
+      ...(i.notes ? ['--notes', JSON.stringify(i.notes)] : []),
+      ...(i.read ? ['--read', String(i.read)] : []),
+      ...(i.scope ? ['--scope', String(i.scope)] : []),
+      ...(i.name ? ['--name', String(i.name)] : []),
+    ],
+  );
 
   if (options.includeLocalState) {
     const sessionName = z.string().optional().describe('session name (default: most recently updated session)');

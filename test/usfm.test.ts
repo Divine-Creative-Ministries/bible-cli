@@ -43,3 +43,64 @@ describe('parseUsfm', () => {
     ]);
   });
 });
+
+describe('markers with a longer name than the one they start with', () => {
+  // the shapes the World English Bible (Daniel 4, Ezra 4) and the American Standard (Revelation 4) have
+  it('leaves nothing of \\pi1, \\mi or \\qc in the words', () => {
+    const { verses } = parseUsfm(`\\id DAN Test
+\\c 4
+\\p
+\\v 1 Nebuchadnezzar the king,
+\\pi1 to all the peoples, who dwell in all the earth:
+\\pi1 Peace be multiplied to you.
+\\pi1
+\\v 2 It has seemed good to me to show the signs.
+\\mi
+\\v 3 How great are his signs!
+\\mi Peace.
+\\pc THIS IS THE KING.
+\\qr Selah`);
+    expect(verses.map((v) => v.text)).toEqual([
+      'Nebuchadnezzar the king, to all the peoples, who dwell in all the earth: Peace be multiplied to you.',
+      'It has seemed good to me to show the signs.',
+      'How great are his signs! Peace. THIS IS THE KING. Selah',
+    ]);
+  });
+
+  it('leaves out the letters over the stanzas of Psalm 119, however they’re marked', () => {
+    const { verses } = parseUsfm(`\\id PSA Test
+\\c 119
+\\d ALEPH
+\\q1
+\\v 1 Blessed are those whose ways are blameless.
+\\d \\w HE|strong="H1931"\\w*
+\\q1
+\\v 2 Blessed are those who keep his statutes.
+\\qc ב BETH.
+\\v 3 They walk in his ways.
+\\d SIN AND SHIN`);
+    expect(verses.map((v) => [v.verse, v.text])).toEqual([
+      [1, 'Blessed are those whose ways are blameless.'],
+      [2, 'Blessed are those who keep his statutes.'],
+      [3, 'They walk in his ways.'],
+    ]);
+  });
+
+  it('keeps a closing line with the verse it closes, and a title before the first', () => {
+    const { verses } = parseUsfm(`\\id HAB Test
+\\c 3
+\\d A prayer.
+\\q1
+\\v 19 Jehovah, the Lord, is my strength;
+\\d For the Chief Musician, on my stringed instruments.
+\\c 4
+\\d A Psalm.
+\\v 1 Answer me.`);
+    expect(verses.map((v) => [v.chapter, v.verse, v.text])).toEqual([
+      [3, 0, 'A prayer.'],
+      [3, 19, 'Jehovah, the Lord, is my strength; For the Chief Musician, on my stringed instruments.'],
+      [4, 0, 'A Psalm.'],
+      [4, 1, 'Answer me.'],
+    ]);
+  });
+});

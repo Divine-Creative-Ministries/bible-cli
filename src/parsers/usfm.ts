@@ -14,8 +14,11 @@ export interface UsfmVerse {
 /** Markers whose whole line is non-scripture (headings, ids, front matter). */
 const SKIP_LINE = /^\\(id|ide|usfm|h|toc\d?|toca\d?|mt\d?|imt\d?|is\d?|ip|ipi|im|io\d?|iot|iex|ie|s\d?|sr|r|rem|ms\d?|mr|sp|cl|cp|cd|periph|restore)\b/;
 
-/** Paragraph-level markers whose content continues the current verse. */
-const PARA = /^\\(p|m|po|pr|pc|pi\d?|mi|nb|cls|li\d?|lim\d?|pm[ocr]?|q\d?|qr|qc|qm\d?|qd|b|ph\d?|tr|d?|lh|lf)\s*/;
+/** Paragraph-level markers whose content continues the current verse. The whole marker, so that \pi1 isn't a \p and an "i1". */
+const PARA = /^\\(p|m|po|pr|pc|pi\d?|mi|nb|cls|li\d?|lim\d?|pm[ocr]?|q\d?|qr|qc|qm\d?|qd|b|ph\d?|tr|d?|lh|lf)(?![a-z0-9])\s*/;
+
+/** The letter over a stanza of Psalm 119, which some editions mark as a title and others as a centered line. */
+const LETTER = /^(?:[\u0590-\u05ff]\s+)?[A-Z]+(?: AND [A-Z]+)?\.?$/;
 
 export function parseUsfm(content: string): { bookId: string; verses: UsfmVerse[] } {
   const lines = content.split(/\r?\n/);
@@ -44,9 +47,10 @@ export function parseUsfm(content: string): { bookId: string; verses: UsfmVerse[
       continue;
     }
     if (SKIP_LINE.test(line) && !line.startsWith('\\d')) continue;
+    if (/^\\(?:d|qc)(?![a-z])/.test(line) && LETTER.test(cleanText(line))) continue;
 
-    if (line.startsWith('\\d')) {
-      // Psalm superscription -> verse 0
+    if (/^\\d(?![a-z])/.test(line) && !(current && current.verse > 0)) {
+      // Psalm superscription -> verse 0. After a verse it closes the psalm instead, and goes on from it (Habakkuk 3)
       flush();
       current = { chapter, verse: 0, text: line.replace(/^\\d\s*/, '') + ' ' };
       continue;

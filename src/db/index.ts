@@ -12,7 +12,7 @@ const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
  * given CLI version always gets schema-compatible data. Override with
  * BIBLE_CLI_RELEASE_BASE for mirrors or testing.
  */
-export const DATA_VERSION = 'data-v0.2.0';
+export const DATA_VERSION = 'data-v0.3.0';
 /** Highest database schema_version this CLI understands. */
 export const SUPPORTED_SCHEMA = '1';
 const IS_OFFICIAL_BASE = !process.env.BIBLE_CLI_RELEASE_BASE;
@@ -278,6 +278,19 @@ export function openSyntax(): Database.Database {
   db.exec(`ATTACH DATABASE '${p.replace(/'/g, "''")}' AS syntax`);
   syntaxAttached = true;
   return db;
+}
+
+let linked: boolean | null = null;
+
+/**
+ * Whether the syntax database is here and says who each verb is about and what
+ * the Septuagint has, which it does since data-v0.3.0. Attaches it when it does.
+ */
+export function hasLinks(): boolean {
+  if (linked === null) {
+    linked = fs.existsSync(syntaxPath()) && openSyntax().prepare("SELECT 1 FROM syntax.sqlite_master WHERE name = 'referents'").get() !== undefined;
+  }
+  return linked;
 }
 
 export function dbStatus(): { dir: string; data_version: string; core: boolean; study: boolean; lxx: boolean; syntax: boolean; user: boolean; coreMb?: string; studyMb?: string; lxxMb?: string; syntaxMb?: string; userMb?: string } {

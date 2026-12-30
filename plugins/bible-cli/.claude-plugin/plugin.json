@@ -1,7 +1,7 @@
 {
   "name": "bible-cli",
   "displayName": "Bible CLI",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Study Scripture from the text itself: four English translations, tagged Hebrew and Greek with morphology and clause syntax, lexicons, cross-references, and computed quotation links, served read-only from a hosted MCP server.",
   "author": {
     "name": "Divine Creative Ministries",

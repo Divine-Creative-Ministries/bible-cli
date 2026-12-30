@@ -2,6 +2,7 @@ import type { Command } from 'commander';
 import * as fs from 'node:fs';
 import { byBookNum, formatVerseId } from '../canon.js';
 import { openCore, openStudy } from '../db/index.js';
+import { IS_WORD } from '../evidence.js';
 import { emit, fail, table } from '../output.js';
 import { RefError } from '../refparse/index.js';
 import {
@@ -38,6 +39,7 @@ import {
 } from '../study/session.js';
 import { loadChapters } from './reading.js';
 import { DEFAULT_TRANSLATION, intOpt, refOrFail, resolveTranslations } from './read.js';
+import { registerStudyCheck } from './study-check.js';
 
 /**
  * Inductive reading sessions (`bible study`): the read-first workflow made
@@ -50,7 +52,6 @@ import { DEFAULT_TRANSLATION, intOpt, refOrFail, resolveTranslations } from './r
  */
 
 const DISTINCTIVE_MAX_FREQ = 300; // corpus occurrences for a lemma to count as distinctive
-const MIN_SHARED_LEMMAS = 2; // recurrence threshold
 const TAIL_CHARS = 200;
 
 interface NameOpt {
@@ -125,12 +126,12 @@ function lemmaSource(): LemmaSource | null {
         db
           .prepare(
             `WITH ev AS (
-               SELECT DISTINCT lemma FROM study.words
+               SELECT DISTINCT lemma, lemma_norm FROM study.words
                WHERE verse_id IN (${ph}) AND is_default = 1 AND lemma IS NOT NULL
-                 AND strongs IS NOT NULL AND strongs_num < 9000)
-             SELECT lemma FROM ev
-             WHERE (SELECT COUNT(*) FROM study.words w WHERE w.lemma = ev.lemma AND w.is_default = 1) <= ${DISTINCTIVE_MAX_FREQ}
-             LIMIT 64`,
+                 AND strongs IS NOT NULL AND ${IS_WORD})
+             SELECT lemma, (SELECT COUNT(*) FROM study.words w WHERE w.lemma_norm = ev.lemma_norm AND w.lemma = ev.lemma AND w.is_default = 1) uses FROM ev
+             WHERE uses <= ${DISTINCTIVE_MAX_FREQ}
+             ORDER BY uses LIMIT 64`,
           )
           .all(...refs) as Array<{ lemma: string }>
       ).map((r) => r.lemma);
@@ -488,6 +489,8 @@ export function registerStudyCommands(program: Command): void {
         );
       });
     });
+
+  registerStudyCheck(study);
 
   nameOpt(study.command('export'))
     .description('Dump the full session JSON (cursor, notebook, read log) to stdout or a file.')
