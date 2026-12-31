@@ -354,6 +354,10 @@ PRs welcome.
 
 ## License
 
-Code: MIT. Data: see [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md) and
-`bible licenses` — public domain, CC BY 4.0, and CC0 in the core/study
-databases; the optional LXX artifact is CC BY-SA 4.0.
+The software and documentation here are under the [MIT License](./LICENSE). We want people to build on this work, so you're welcome to fork, change, self-host, and share the code.
+
+The MIT License doesn't cover the Bible CLI name, wordmark, logos, icons, or branding, which belong to Divine Creative Ministries. Public forks, rebuilt versions, websites, packages, store listings, or hosted servers need their own name, logo, and icons, and must clearly say they're unofficial. See [TRADEMARK.md](./TRADEMARK.md) for the full policy.
+
+The Bible texts and other data keep their own licenses: public domain, CC BY 4.0
+and CC0 in the core and study databases, and CC BY-SA 4.0 for the optional LXX
+download. See [docs/DATA-SOURCES.md](./docs/DATA-SOURCES.md) or run `bible licenses`.
