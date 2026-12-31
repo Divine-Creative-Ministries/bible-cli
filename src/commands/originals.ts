@@ -45,6 +45,16 @@ interface WordRow {
  */
 const IN_ORDER = 'verse_id, word_id';
 
+/** Several passages' words, with a verse that's in two of them given once. */
+function oncePerVerse(passages: WordRow[][]): WordRow[] {
+  const seen = new Set<number>();
+  return passages.flatMap((rows) => {
+    const fresh = rows.filter((w) => !seen.has(w.verse_id));
+    fresh.forEach((w) => seen.add(w.verse_id));
+    return fresh;
+  });
+}
+
 const WORD_COLS = `verse_id, word_num, part_num, lang, surface, translit, lemma, strongs, gloss,
   morph_raw, pos, person, gender, number_, gcase, tense, voice, mood, stem, state, degree,
   text_type, editions, is_default`;
@@ -217,33 +227,33 @@ export function registerOriginalCommands(program: Command): void {
 
   program
     .command('original')
-    .description('Original-language text of a passage. Example: bible original "Rom 8:1" --edition byz')
-    .argument('<ref>', 'reference')
+    .description('Original-language text of a passage, or several. Examples: bible original "Rom 8:1" --edition byz · bible original "Exodus 34:6; Jonah 4:2"')
+    .argument('<ref>', 'reference, or several: "Exodus 34:6; Jonah 4:2"')
     .option('--edition <e>', "Greek edition: na27|na28|sbl|tr|byz|wh|treg|tyn (default: modern critical stream)")
     .option('--variants', 'include non-default variant words with their edition flags')
     .option('--json', 'output JSON')
     .action((refArg: string, opts: { edition?: string; variants?: boolean; json?: boolean }) => {
-      const ref = refOrFail(opts, refArg);
+      const refs = severalRefs(opts, refArg).map((part) => refOrFail(opts, part));
       const db = openStudy();
       let rows: WordRow[];
       if (opts.edition) {
         const bit = EDITION_BITS[opts.edition.toLowerCase()];
         if (!bit) fail(opts, `Unknown edition '${opts.edition}'. Options: ${Object.keys(EDITION_BITS).join(', ')}.`);
-        rows = db
+        const inEdition = db
           .prepare(
             `SELECT ${WORD_COLS} FROM study.words w
              WHERE w.verse_id BETWEEN ? AND ? AND (editions & ? != 0 OR lang IN ('H','A'))
              ORDER BY verse_id, word_num, part_num`,
-          )
-          .all(ref.start, ref.end, bit) as WordRow[];
+          );
+        rows = oncePerVerse(refs.map((ref) => inEdition.all(ref.start, ref.end, bit) as WordRow[]));
       } else {
-        rows = db
+        const usual = db
           .prepare(
             `SELECT ${WORD_COLS} FROM study.words w
              WHERE w.verse_id BETWEEN ? AND ? AND ${opts.variants ? '1=1' : 'is_default=1'}
              ORDER BY ${opts.variants ? 'verse_id, word_num, part_num' : IN_ORDER}`,
-          )
-          .all(ref.start, ref.end) as WordRow[];
+          );
+        rows = oncePerVerse(refs.map((ref) => usual.all(ref.start, ref.end) as WordRow[]));
       }
       if (rows.length === 0) fail(opts, `No original-language text for '${refArg}'.`);
       const editionNames = (mask: number): string[] =>

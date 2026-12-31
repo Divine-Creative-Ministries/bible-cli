@@ -12,7 +12,7 @@ const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
  * given CLI version always gets schema-compatible data. Override with
  * BIBLE_CLI_RELEASE_BASE for mirrors or testing.
  */
-export const DATA_VERSION = 'data-v0.3.0';
+export const DATA_VERSION = 'data-v0.4.0';
 /** Highest database schema_version this CLI understands. */
 export const SUPPORTED_SCHEMA = '1';
 const IS_OFFICIAL_BASE = !process.env.BIBLE_CLI_RELEASE_BASE;
@@ -49,6 +49,22 @@ export function syntaxPath(): string {
 }
 export function userPath(): string {
   return path.join(dataDir(), 'bible-user.db');
+}
+
+/**
+ * Whether a database on disk is from before a table was added to it. It looks through a
+ * connection of its own and lets go again, so that the file can be replaced afterwards:
+ * Windows won't put a new file where an open one is.
+ */
+export function isBefore(table: 'paragraphs' | 'referents'): boolean {
+  const file = table === 'paragraphs' ? corePath() : syntaxPath();
+  if (!fs.existsSync(file)) return false;
+  const db = new (loadDriver())(file, { readonly: true, fileMustExist: true });
+  try {
+    return db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) === undefined;
+  } finally {
+    db.close();
+  }
 }
 
 export async function downloadArtifact(which: 'core' | 'study' | 'lxx' | 'syntax'): Promise<void> {

@@ -1,7 +1,7 @@
 # Store listing: ChatGPT, Claude, Cursor and Grok Bot directories
 
 Draft material for submitting the Bible CLI MCP server to plugin directories,
-written for v0.4.0. Items that could not be verified from this repository are
+written for v0.5.0. Items that could not be verified from this repository are
 collected under [Unverified](#unverified).
 
 ## Listing copy
@@ -80,17 +80,17 @@ Every tool in this table has the same hint values, for the same reasons:
 | `morph` | Verse Morphology | hosted, stdio | true | false | true | false | `bible morph` reads the parse of each word in a verse. |
 | `morph_search` | Morphology Search | hosted, stdio | true | false | true | false | `bible grep-morph` filters tagged words by grammatical form. |
 | `syntax_search` | Syntax Search | hosted, stdio | true | false | true | false | `bible syntax` reads the attached syntax database. That database is never auto-downloaded. |
-| `cross_references` | Cross-References | hosted, stdio | true | false | true | false | `bible xref` reads stored OpenBible.info votes. |
+| `cross_references` | Cross-References | hosted, stdio | true | false | true | false | `bible xref` reads stored OpenBible.info votes. It gives only their number until the assistant says what it saw in the passage, or that the user asked. |
 | `frequency` | Word Frequency | hosted, stdio | true | false | true | false | `bible freq` aggregates counts with queries alone. |
 | `cooccurrence` | Co-occurrence | hosted, stdio | true | false | true | false | `bible cooccur` computes co-occurrence with queries alone. |
-| `quotations` | OT Quotations in the NT | hosted, stdio | true | false | true | false | `bible quotes` reads computed links from the LXX database. That database is never auto-downloaded. |
+| `quotations` | OT Quotations in the NT | hosted, stdio | true | false | true | false | `bible quotes` reads computed links from the LXX database. That database is never auto-downloaded. Its reader votes wait as in `cross_references`. |
 | `parallels` | Inner-Biblical Parallels | hosted, stdio | true | false | true | false | `bible parallels` reads the precomputed `text_parallels` table in the study database. |
 | `similar_passages` | Similar Passages | hosted, stdio | true | false | true | false | `bible similar` computes idf-weighted lemma overlap at query time. |
 | `name_lookup` | Name Lookup | hosted, stdio | true | false | true | false | `bible name` reads proper-noun records. |
 | `read` | Read Sequentially | hosted, stdio | true | false | true | false | `bible read` pages chapter text. Scope `random` varies the result, but it has no side effect. |
 | `outline` | Book Outline | hosted, stdio | true | false | true | false | `bible outline` summarises a book with queries alone. |
 | `survey` | Topic Survey | hosted, stdio | true | false | true | false | `bible survey` combines read-only queries into one report. |
-| `earlier_mentions` | What Came Before | hosted, stdio | true | false | true | false | `bible before` ranks earlier passages from the tagged text, the computed parallels and the cross-references, with queries alone. |
+| `earlier_mentions` | What Came Before | hosted, stdio | true | false | true | false | `bible before` ranks earlier passages from the tagged text, the computed parallels and the cross-references, with queries alone. The cross-references wait as above. |
 | `check_study` | Check a Study | hosted, stdio | true | false | true | false | `bible study check` compares the notes it's given with the text, and keeps nothing. On stdio it can also read a saved session, without writing to it. |
 | `parse_reference` | Parse Reference | hosted, stdio | true | false | true | false | `bible ref` is a pure parser. It needs no database, so it never downloads one. |
 | `variants` | Textual Variants | hosted, stdio | true | false | true | false | `bible variants` reads edition-level readings from the study database. |
@@ -162,7 +162,7 @@ from a download of about 90 MB.
 - **What can trigger it:** any tool that runs a database-backed command. The
   exceptions are `parse_reference`, `get_methodology`, `study_notes`,
   `study_coverage` and `study_resolve`.
-- **Source:** the pinned `data-v0.3.0` GitHub release. The install aborts unless
+- **Source:** the pinned `data-v0.4.0` GitHub release. The install aborts unless
   the file matches the release manifest's SHA-256.
 - **Mirrors:** `BIBLE_CLI_RELEASE_BASE` can point at a mirror, which may omit the
   manifest. A mirror's file then gets only the SQLite integrity check.

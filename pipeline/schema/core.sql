@@ -82,3 +82,11 @@ CREATE TABLE versification_map (
   PRIMARY KEY (tradition, book_num, chapter, verse)
 ) WITHOUT ROWID;
 CREATE INDEX idx_vmap_spine ON versification_map(spine_verse_id, tradition);
+
+-- Where the text starts a new paragraph: the Hebrew's own marks (open פ, closed ס),
+-- and in the New Testament the SBL edition's. Built by stages/paragraphs.ts (DDL
+-- kept in step with PARAGRAPHS_DDL there).
+CREATE TABLE paragraphs (
+  verse_id INTEGER PRIMARY KEY,   -- the verse that begins it
+  mark     TEXT NOT NULL CHECK (mark IN ('open','closed','edition'))
+) WITHOUT ROWID;

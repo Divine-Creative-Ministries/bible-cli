@@ -53,6 +53,11 @@ Septuagint — Swete edition (lxx-swete digitization)
   license: CC BY-SA 4.0
   The Old Testament in Greek According to the Septuagint (H.B. Swete). Digitization derived from the Open Greek and Latin First1KGreek project via github.com/nathans/lxx-swete, CC BY-SA 4.0. Distributed as a separate artifact (bible-lxx.db) under CC BY-SA 4.0.
 
+SBL Greek New Testament (its paragraphs)
+  https://github.com/LogosBible/SBLGNT
+  license: CC BY 4.0
+  Paragraph divisions of the New Testament from the SBLGNT, edited by Michael W. Holmes. Copyright 2010 by the Society of Biblical Literature and Logos Bible Software, CC BY 4.0.
+
 OpenBible.info Cross References
   https://www.openbible.info/labs/cross-references/
   license: CC BY

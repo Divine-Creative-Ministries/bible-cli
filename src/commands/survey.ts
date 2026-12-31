@@ -22,6 +22,7 @@ import {
 import { counterpartField, counterpartText, type Counterparts } from '../links.js';
 import { emit, emitNone, fail, table } from '../output.js';
 import { parseRef, RefError } from '../refparse/index.js';
+import { WAIT } from '../wait.js';
 import { quotationsOf, whatNameIs, type Quotation } from './discover.js';
 import { spelledLike } from './originals.js';
 import { DEFAULT_TRANSLATION, ftsTableFor, intOpt, resolveTranslations } from './read.js';
@@ -142,8 +143,9 @@ export function registerSurveyCommand(program: Command): void {
     .argument('<query>', "Strong's number (H2617/G26), lemma, English word, or reference")
     .option('-t, --translation <id>', `translation for English-word statistics (default ${DEFAULT_TRANSLATION})`)
     .option('-l, --limit <n>', 'items per section (default 8)', intOpt, 8)
+    .option(...WAIT)
     .option('--json', 'output JSON')
-    .action((query: string, opts: { translation?: string; limit: number; json?: boolean }) => {
+    .action((query: string, opts: Opts) => {
       const db = openStudy();
       const st = strongsOf(db, query);
       if (st) return surveyNumber(db, query, st.key, isKnown(db, st), opts);
@@ -157,7 +159,7 @@ export function registerSurveyCommand(program: Command): void {
     });
 }
 
-type Opts = { translation?: string; limit: number; json?: boolean };
+type Opts = { translation?: string; limit: number; wait?: boolean; json?: boolean };
 
 function surveyNumber(db: Db, query: string, key: string, known: boolean, opts: Opts): void {
   if (!known) fail(opts, `'${query}' isn't a number any lexicon here has. Check it with 'bible word'.`);
@@ -178,7 +180,7 @@ function surveyNumber(db: Db, query: string, key: string, known: boolean, opts: 
       query,
       mode: 'strongs',
       dossier: d,
-      top_verse_cross_refs: links.map((x) => ({ from: formatVerseId(verse_id), to: formatRange(x.s, x.e), votes: x.votes })),
+      ...(opts.wait ? {} : { top_verse_cross_refs: links.map((x) => ({ from: formatVerseId(verse_id), to: formatRange(x.s, x.e), votes: x.votes })) }),
       next_steps: [
         ...d.top_chapters.slice(0, 1).map((c) => `bible read "${c.ref}" — the chapter that uses it most`),
         `bible word ${key} — full lexicon entries`,
@@ -217,7 +219,7 @@ function surveyPassage(db: Db, start: number, end: number, opts: Opts): void {
     .all(start, end) as Array<{ display_name: string; kind: string; meta: string | null; here: number }>;
   const people = names.map((n) => ({ display_name: n.display_name, kind: n.kind, description: n.kind === 'place' ? null : whatNameIs(n.meta, n.display_name), here: n.here }));
 
-  const totals = { distinctive_vocabulary: vocab.length, top_cross_refs: nLinks, ...(quotes ? { quotation_links: quotes.length } : {}), named_entities: people.length };
+  const totals = { distinctive_vocabulary: vocab.length, ...(opts.wait ? {} : { top_cross_refs: nLinks }), ...(quotes ? { quotation_links: quotes.length } : {}), named_entities: people.length };
   const shown = {
     vocab: vocab.slice(0, L),
     quotes: (quotes ?? []).slice(0, L).map((r) => ({
@@ -242,14 +244,14 @@ function surveyPassage(db: Db, start: number, end: number, opts: Opts): void {
         (quotes === null ? " There are no quotation_links because the Septuagint isn't downloaded ('bible db download-lxx')." : shown.quotes.some((q) => q.weak) ? ` In quotation_links, ${WEAK_NOTE}` : ''),
       totals,
       distinctive_vocabulary: shown.vocab,
-      top_cross_refs: links.map((x) => ({ from: formatVerseId(x.f), to: formatRange(x.s, x.e), votes: x.votes })),
+      ...(opts.wait ? { links_waiting: nLinks } : { top_cross_refs: links.map((x) => ({ from: formatVerseId(x.f), to: formatRange(x.s, x.e), votes: x.votes })) }),
       quotation_links: shown.quotes,
       named_entities: shown.names,
       next_steps: [
         `bible read "${at}" — read all of it before anything else, and what's around it`,
         `bible compare "<verse>" -t all — check divergence at key verses`,
         `bible word <strongs> — study the load-bearing words above`,
-        `bible quotes "${at}" and bible xref "<verse>" --text — follow the strongest connections`,
+        opts.wait ? `bible quotes "${at}" — where its own wording comes back` : `bible quotes "${at}" and bible xref "<verse>" --text — follow the strongest connections`,
       ],
     },
     () =>
@@ -257,7 +259,7 @@ function surveyPassage(db: Db, start: number, end: number, opts: Opts): void {
         `${at} — ${verses} verses`,
         `\ndistinctive vocabulary (${vocab.length}, strongest first):`,
         table(shown.vocab.map((v) => [`  ${v.strongs}`, v.lemma ?? '', (v.gloss ?? '').slice(0, 24), `here ${v.here}`, `corpus ${v.corpus}`])),
-        links.length ? `\ntop cross-references (of ${nLinks}):\n` + table(links.map((x) => [`  ${formatVerseId(x.f)}`, '→', formatRange(x.s, x.e), `${x.votes} votes`])) : '',
+        opts.wait ? (nLinks ? `\n${nLinks} cross-references wait: 'bible xref', once you've read it and written down what you see` : '') : links.length ? `\ntop cross-references (of ${nLinks}):\n` + table(links.map((x) => [`  ${formatVerseId(x.f)}`, '→', formatRange(x.s, x.e), `${x.votes} votes`])) : '',
         shown.quotes.length ? `\nquotation links (of ${quotes!.length}):\n` + table(shown.quotes.map((q) => [`  ${q.nt}`, '⇐', q.ot, q.tier, q.weak ? 'weak' : ''])) : '',
         shown.names.length ? `\nnames (${people.length}): ${shown.names.map((n) => `${n.display_name} (${n.kind}) ×${n.here}`).join(', ')}` : '',
       ]

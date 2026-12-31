@@ -16,6 +16,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { METHODOLOGY } from '../commands/agent.js';
+import { mayCome, notLooking, withLinks } from '../wait.js';
 
 const CLI_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'cli.js');
 const execFileP = promisify(execFile);
@@ -50,14 +51,14 @@ async function run(args: string[]): Promise<{ text: string; isError: boolean }> 
  * tool is which comes last, where the tools' own descriptions make up for it.
  * test/mcp.test.ts holds it to that. get_methodology has the full text.
  */
-export const INSTRUCTIONS = `Study the Bible here the way a careful scholar does: from the text to the conclusion, never the other way round. Read the whole chapter, or the whole book, with read. Write down what you see in it before you open anyone's notes. Look at the other places it comes up, earlier ones first. Then look for what would prove you wrong. What you remember about the Bible is a guess to test here, not an answer: quote no verse, and give no word's meaning, that a tool hasn't shown you.
+export const INSTRUCTIONS = `Study the Bible here the way a careful scholar does: from the text to the conclusion, never the other way round. Read the whole chapter, or the whole book, with read. Write down what you see in it before you open anyone's notes or links. Look at the other places it comes up, earlier ones first. Then look for what would prove you wrong. What you remember about the Bible is a guess to test here, not an answer: quote no verse, and give no word's meaning, that a tool hasn't shown you.
 
 Match the work to the question. What a verse says is one call. What it means takes its whole chapter and how its words are used elsewhere. A theme, a pattern or what the Bible teaches takes all of it, in both Testaments: survey, read what it points to, and keep a notebook of observations, questions and patterns, each with its verses. Before you answer, give the notebook to check_study. It sets the verses beside your notes, finds where a pattern comes up that you haven't looked, and says what's unread or untested.
 
 Keep three things apart in the answer: what the text says, with its reference; what you counted, with the number; and what you conclude. Commentary and your own memory are other readers' views: say whose, and don't build on them. Say what you looked for and didn't find.
 
 ## Which tool
-- What it says: read, passage (several at once), outline.
+- What it says: read, scene by scene (¶); passage; outline.
 - What a word means: word_study, lemma: by use, not one gloss. interlinear: word by word.
 - Who does what to whom: syntax_search. Subject H430 with verb H2142 is "God remembers", even when that's only in a verb's ending or a pronoun.
 - What came before a passage: earlier_mentions.
@@ -65,7 +66,7 @@ Keep three things apart in the answer: what the text says, with its reference; w
 - Where one passage takes up another: quotations, parallels, similar_passages, cooccurrence. cross_references is readers' votes: places to look, not evidence.
 - A topic: survey.
 
-Lists stop at a limit and say so (total, truncated), so "how often" and "never" rest on the total. weak: true is shared wording that chance would give.`;
+Lists stop at a limit and say so, so "how often" and "never" rest on the total. weak: true is shared wording that chance would give.`;
 
 /**
  * Hint presets; docs/STORE-LISTING.md justifies each tool's assignment. All
@@ -87,7 +88,7 @@ const LOCAL_WRITE_IDEMPOTENT: ToolAnnotations = { ...LOCAL_WRITE, idempotentHint
  * tools, which read and write local files.
  */
 export function buildServer(options: { includeSql?: boolean; includeLocalState?: boolean } = {}): McpServer {
-  const server = new McpServer({ name: 'bible-cli', version: '0.4.0' }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'bible-cli', version: '0.5.0' }, { instructions: INSTRUCTIONS });
 
   const tool = (
     name: string,
@@ -106,6 +107,28 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     });
   };
 
+  /** A tool that knows links readers voted for, and keeps them until the assistant has looked for itself. */
+  const linkTool = (
+    name: string,
+    title: string,
+    description: string,
+    inputSchema: Record<string, z.ZodTypeAny>,
+    toArgs: (input: Record<string, unknown>) => string[],
+    ask?: string,
+  ): void => {
+    const looked = {
+      what_you_see: z.string().max(2000).optional().describe('what you saw in the passage yourself, once you have read it: a few sentences, with their verses'),
+      asked_for_links: z.boolean().optional().describe('true when the user asked for cross-references, or where a verse is quoted from'),
+    };
+    // one that sends you on to another tool for them has nothing to be told
+    server.registerTool(name, { title, description, inputSchema: ask ? inputSchema : { ...inputSchema, ...looked }, annotations: READ_ONLY }, async (input: Record<string, unknown>) => {
+      const wrong = ask ? undefined : notLooking(input);
+      if (wrong) return { content: [{ type: 'text' as const, text: wrong }], isError: true };
+      const result = await run([...toArgs(input), ...(!ask && mayCome(input) ? [] : ['--wait'])]);
+      return { content: [{ type: 'text' as const, text: result.isError ? result.text : withLinks(result.text, ask) }], isError: result.isError };
+    });
+  };
+
   const ref = z.string().describe('Scripture reference, e.g. "John 3:16-18", "Psalm 23", "Gen 1:1-2:3"');
   const scope = z.string().optional().describe("Limit scope: a book ('Isaiah'), range ('Gen-Deu'), 'ot', or 'nt'");
 
@@ -113,7 +136,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'passage',
     'Read Passage',
     READ_ONLY,
-    'Read a passage, or several at once, in one or more translations (WEB, KJV, ASV, BSB), optionally with surrounding context verses. For what a verse means, read its whole chapter with read.',
+    'Read a passage, or several at once, in one or more translations (WEB, KJV, ASV, BSB), optionally with surrounding context verses. Says which paragraph of the text a verse stands in. For what a verse means, read its whole chapter with read.',
     { ref: ref.describe('one or several: "John 3:16-18", "Psalm 23", "Exodus 32:7-14; Jonah 3:10; Numbers 23:19"'), translation: z.string().optional().describe("e.g. 'BSB' or 'BSB,KJV' or 'all' (default BSB)"), context: z.number().int().min(0).max(50).optional() },
     (i) => ['passage', String(i.ref), ...(i.translation ? ['-t', String(i.translation)] : []), ...(i.context ? ['--context', String(i.context)] : [])],
   );
@@ -160,8 +183,8 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'original',
     'Original-Language Text',
     READ_ONLY,
-    'Original-language text of a passage; Greek editions selectable (na28, sbl, tr, byz, wh, treg).',
-    { ref, edition: z.string().optional(), variants: z.boolean().optional() },
+    'Original-language text of a passage, or several at once; Greek editions selectable (na28, sbl, tr, byz, wh, treg).',
+    { ref: ref.describe('one or several: "John 1:1", "Exodus 34:6; Jonah 4:2"'), edition: z.string().optional(), variants: z.boolean().optional() },
     (i) => ['original', String(i.ref), ...(i.edition ? ['--edition', String(i.edition)] : []), ...(i.variants ? ['--variants'] : [])],
   );
 
@@ -244,11 +267,10 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     ],
   );
 
-  tool(
+  linkTool(
     'cross_references',
     'Cross-References',
-    READ_ONLY,
-    'Cross-references for a passage, ranked by readers\' votes (OpenBible.info), optionally with target verse text and reverse references. They show where other readers have looked, which is a place to look and not evidence that one passage means the other: read both. Lists the best 20 with at least 5 votes unless asked for more, and says how many that leaves out.',
+    'Cross-references for a passage, ranked by readers\' votes (OpenBible.info), optionally with target verse text and reverse references. They show where other readers have looked, which is a place to look and not evidence that one passage means the other: read both. They wait until you have read the passage and say in what_you_see what you saw in it; until then this says how many there are. Lists the best 20 with at least 5 votes unless asked for more, and says how many that leaves out.',
     { ref, min_votes: z.number().int().min(0).optional(), text: z.boolean().optional(), reverse: z.boolean().optional(), limit: z.number().int().min(1).max(500).optional() },
     (i) => [
       'xref', String(i.ref),
@@ -289,11 +311,10 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     ],
   );
 
-  tool(
+  linkTool(
     'quotations',
     'OT Quotations in the NT',
-    READ_ONLY,
-    'OT-in-NT parallels computed from the Greek (NT vs Septuagint) in confidence tiers: quotation (5+ shared-word run), allusion (exact 4-word run), echo (shared rare vocabulary — speculative). NT ref: what it quotes; OT ref: where the NT takes it up. weak marks a match no better than chance. Also lists cross-references to the other testament by reader votes, where a quotation that departs from the Septuagint shows up. Requires the optional LXX database.',
+    'OT-in-NT parallels computed from the Greek (NT vs Septuagint) in confidence tiers: quotation (5+ shared-word run), allusion (exact 4-word run), echo (shared rare vocabulary — speculative). NT ref: what it quotes; OT ref: where the NT takes it up. weak marks a match no better than chance. Also has cross-references to the other testament by reader votes, where a quotation that departs from the Septuagint shows up; those wait until you say in what_you_see what you saw in the passage. Requires the optional LXX database.',
     {
       ref,
       tier: z.enum(['quotation', 'allusion', 'echo']).optional().describe('minimum confidence tier (default allusion)'),
@@ -353,7 +374,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'read',
     'Read Sequentially',
     READ_ONLY,
-    "Read Scripture sequentially in context-sized chunks, for study by reading rather than by querying alone. Returns whole chapters of flowing text with verse markers, and navigation to the next chunk. Ask for several chapters at once. This is where a study starts: a verse means what it means in its chapter, and a theme shows itself in the whole book. Note what you see as you read, and test it with the other tools after.",
+    "Read Scripture sequentially in context-sized chunks, for study by reading rather than by querying alone. Returns whole chapters of flowing text with verse markers, and navigation to the next chunk. ¶ is where the text itself starts a paragraph, by the marks in the Hebrew, and where one runs over a chapter line the rest of it comes too: Isaiah 53 comes with 52:13–15. Ask for several chapters at once. This is where a study starts: a verse means what it means in its chapter, and a theme shows itself in the whole book. Note what you see as you read, and test it with the other tools after.",
     { scope: z.string().describe("a book ('Isaiah'), a range ('Isaiah 40-55'), several ('1 Samuel 15; Jonah 3'), or 'random'"), translation: z.string().optional(), chunk: z.number().int().min(1).optional(), chunk_size: z.number().int().min(2000).max(60000).optional().describe('characters per chunk (default 36000, which reads Genesis in 6 calls)') },
     (i) => [
       'read', String(i.scope),
@@ -367,25 +388,24 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'outline',
     'Book Outline',
     READ_ONLY,
-    "A whole book's shape in one call: every chapter with opening words, verse count, and most distinctive vocabulary — the flip-through view before reading in depth.",
-    { book: z.string(), translation: z.string().optional() },
-    (i) => ['outline', String(i.book), ...(i.translation ? ['-t', String(i.translation)] : [])],
+    "A whole book's shape in one call: every chapter with opening words, verse count, where its paragraphs start, and most distinctive vocabulary — the flip-through view before reading in depth. by paragraph lists the text's own scenes instead, which often run across the chapters.",
+    { book: z.string().describe("a book ('Ruth') or a range ('Isaiah 40-55')"), by: z.enum(['chapter', 'paragraph']).optional(), translation: z.string().optional() },
+    (i) => ['outline', String(i.book), ...(i.by === 'paragraph' ? ['--paragraphs'] : []), ...(i.translation ? ['-t', String(i.translation)] : [])],
   );
 
-  tool(
+  linkTool(
     'survey',
     'Topic Survey',
-    READ_ONLY,
-    "Corpus dossier for a topic — a discovery-first entry point for a study. Accepts a Strong's number, lemma, English word, or passage; returns distributions, gloss ranges, collocates, distinctive vocabulary, cross-references, and quotation links in one call. Useful before forming a thesis.",
+    "Corpus dossier for a topic — a discovery-first entry point for a study. Accepts a Strong's number, lemma, English word, or passage; returns distributions, gloss ranges, collocates, distinctive vocabulary, and quotation links in one call. Useful before forming a thesis.",
     { query: z.string(), translation: z.string().optional(), limit: z.number().int().min(3).max(30).optional() },
     (i) => ['survey', String(i.query), ...(i.translation ? ['-t', String(i.translation)] : []), ...(i.limit ? ['-l', String(i.limit)] : [])],
+    'ask cross_references',
   );
 
-  tool(
+  linkTool(
     'earlier_mentions',
     'What Came Before',
-    READ_ONLY,
-    "What a reader has already heard on the way to a passage, in reading order: earlier places with its wording, its telling words together, or a link readers made, each with its text and the reason it's there. It also counts how often the passage's words, people and places have come up by then, and says which are first heard here. Use it once you've read the passage and written down what you see.",
+    "What a reader has already heard on the way to a passage, in reading order: earlier places with its wording or its telling words together, each with its text and the reason it's there. Places that readers linked come with them once you say in what_you_see what you saw in the passage. It also counts how often the passage's words, people and places have come up by then, and says which are first heard here. Use it once you've read the passage and written down what you see.",
     { ref: ref.describe('a verse, a passage or a chapter: "Jonah 4", "Luke 1:46-55"'), translation: z.string().optional(), limit: z.number().int().min(1).max(40).optional().describe('most places listed (default 14)') },
     (i) => ['before', String(i.ref), ...(i.translation ? ['-t', String(i.translation)] : []), ...(i.limit ? ['-l', String(i.limit)] : [])],
   );

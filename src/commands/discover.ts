@@ -7,6 +7,7 @@ import { hasLinks, openLxx, openStudy, studyPath } from '../db/index.js';
 import { acrossTestaments, byKey, bySense, chanceInGreek, chanceWithin, corpusCounts, cut, cutLine, IS_WORD, oncePerName, PART_OF_A_NAME, WEAK_NOTE } from '../evidence.js';
 import { acrossLanguages } from '../links.js';
 import { emit, emitNone, fail, table } from '../output.js';
+import { WAIT } from '../wait.js';
 import { intOpt, refOrFail, resolveTranslations, versesFor } from './read.js';
 
 const lxxRef = (b: number, c: number, v: number): string =>
@@ -79,8 +80,9 @@ export function registerDiscoverCommands(program: Command): void {
     .option('--text', 'include the English text of the counterpart verses')
     .option('-t, --translation <id>', 'translation for --text')
     .option('-l, --limit <n>', 'max results (default 25)', intOpt, 25)
+    .option(...WAIT)
     .option('--json', 'output JSON')
-    .action((refArg: string, opts: { tier: string; minWords: number; text?: boolean; translation?: string; limit: number; json?: boolean }) => {
+    .action((refArg: string, opts: { tier: string; minWords: number; text?: boolean; translation?: string; limit: number; wait?: boolean; json?: boolean }) => {
       const ref = refOrFail(opts, refArg);
       const db = openLxx();
       const tr = opts.text ? resolveTranslations(opts, opts.translation)[0]! : null;
@@ -95,12 +97,13 @@ export function registerDiscoverCommands(program: Command): void {
       const listed = cut(all.length, rows.length, 'More shared wording exists; raise --limit.');
       const at = formatRange(ref.start, ref.end);
       // a quotation in words of its own shares no run of Greek, and people found those by reading
-      const readers = acrossTestaments(db, ref.start, ref.end, 5);
+      const linked = acrossTestaments(db, ref.start, ref.end, opts.wait ? Infinity : 5);
+      const readers = opts.wait ? [] : linked;
       const alsoLinked = {
-        also_linked_by_readers: readers,
+        ...(opts.wait ? { links_waiting: linked.length } : { also_linked_by_readers: readers }),
         ...(readers.length ? { also_linked_note: "Cross-references to the other testament, by readers' votes and not from the wording. A quotation that doesn't follow the Septuagint shows up here and not above." } : {}),
       };
-      const readerLines = readers.length ? `\n\nlinked by readers, whatever the wording:\n` + table(readers.map((r) => [`  ${r.from}`, '~', r.to, `${r.votes} votes`])) : '';
+      const readerLines = readers.length ? `\n\nlinked by readers, whatever the wording:\n` + table(readers.map((r) => [`  ${r.from}`, '~', r.to, `${r.votes} votes`])) : opts.wait && linked.length ? `\n\n${linked.length} link${linked.length === 1 ? '' : 's'} readers made to the other testament wait. Write down what you see first, then ask again without --wait.` : '';
 
       if (rows.length === 0) {
         const note =

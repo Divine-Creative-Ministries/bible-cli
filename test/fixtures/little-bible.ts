@@ -61,9 +61,21 @@ const TEXT: Array<[number, string, Word[]]> = [
   [verse(1, 35, 1), 'Go up to Bethel.', [['H1008G', 'בֵּית־אֵל', 'Beth-', 'noun'], ['H1008G', 'בֵּית־אֵל', 'el', 'noun']]],
 ];
 
+/** Where the text starts a paragraph. The one from Genesis 1:26 runs on over the chapter line, to 8:1. */
+const PARAGRAPHS: Array<[number, 'open' | 'closed' | 'edition']> = [
+  [verse(1, 1, 6), 'open'],
+  [verse(1, 1, 26), 'closed'],
+  [verse(1, 9, 9), 'open'],
+  [verse(1, 9, 15), 'closed'],
+  [verse(1, 12, 8), 'open'],
+  [verse(1, 19, 16), 'open'],
+  [verse(1, 35, 1), 'open'],
+  [verse(40, 1, 18), 'edition'],
+];
+
 const plain = (s: string): string => s.normalize('NFD').replace(/[֑-ׇ̀-ͯ]/g, '').replace(/ς/g, 'σ').toLowerCase().normalize('NFC');
 
-/** `older` leaves out what data-v0.3.0 added to the clause data, which people who don't download it again won't have. */
+/** `older` leaves out what data-v0.3.0 added to the clause data, and data-v0.4.0 to the text: people who don't download them again won't have it. */
 export function makeLittleBible({ older = false } = {}): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'little-bible-'));
   const make = (name: string): InstanceType<ReturnType<typeof loadDriver>> => {
@@ -90,6 +102,8 @@ export function makeLittleBible({ older = false } = {}): string {
   const link = core.prepare('INSERT INTO cross_refs VALUES (?,?,?,?)');
   link.run(verse(40, 27, 46), verse(19, 22, 1), verse(19, 22, 1), 83);
   for (let i = 1; i <= 6; i++) link.run(verse(1, 9, 17), verse(1, 1, i), verse(1, 1, i), i < 3 ? 2 : 10 + i);
+  if (older) core.exec('DROP TABLE paragraphs');
+  else for (const [id, mark] of PARAGRAPHS) core.prepare('INSERT INTO paragraphs VALUES (?,?)').run(id, mark);
   core.close();
 
   const study = make('study');

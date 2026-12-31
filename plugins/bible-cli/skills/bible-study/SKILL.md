@@ -26,6 +26,12 @@ reading whole chapters and books rather than joining search hits. The deeper the
 question, the more to read before querying. A whole book takes only a handful of
 `read` calls.
 
+Read by the scene, not the chapter number. Chapters are from the thirteenth century,
+and 182 times one starts in the middle of a paragraph of the Hebrew. `read` puts ¶ where
+the text itself starts a paragraph, and brings the rest of a scene that a chapter line
+cuts: Isaiah 53 comes with 52:13-15, where its paragraph begins. `passage` says which
+paragraph a verse stands in.
+
 ## Match the tool to the question
 
 | Question | Tools |
@@ -102,8 +108,9 @@ crosses testaments, or the conclusion was already in mind before the search bega
    `cooccurrence`, and `similar_passages`, which are worked out from the words, rather
    than asserting links from memory. `cross_references` is where readers voted that two
    passages belong together: places to look, and evidence of nothing until both have
-   been read. When wording carries the argument, check `variants`, because
-   an edition-disputed word should not carry weight without saying so.
+   been read. Those links wait until you tell the tool what you saw in the passage
+   yourself, or that the user asked for them. When wording carries the argument, check
+   `variants`, because an edition-disputed word should not carry weight without saying so.
 7. **Only now hear other readers, if you need them at all.** Commentary and recall
    cannot hold an answer up. The verses do that, and most studies are whole without
    anyone else. If you do look, and they saw something new, go back to the verse: if it

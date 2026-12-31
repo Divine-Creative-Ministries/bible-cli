@@ -1,8 +1,10 @@
 import type { Database } from 'better-sqlite3';
 import * as path from 'node:path';
 import { RAW, log, normalizeGreek, normalizeHebrew, parseStepRef, splitStrongs, stepRows } from '../lib.js';
+import { lemmaFor } from '../lemma-fixes.js';
 import { MorphParts, emptyParts, parseOshmMorpheme } from '../morph/oshm.js';
 import { parseRobinson } from '../morph/robinson.js';
+import { greekPlace } from './numbering.js';
 
 const EDITION_BITS: Record<string, number> = {
   NA27: 1, NA28: 2, SBL: 4, TR: 8, Byz: 16, WH: 32, Treg: 64, Tyn: 128,
@@ -11,14 +13,11 @@ export const EDITION_NAMES = Object.keys(EDITION_BITS);
 
 interface InsertCtx {
   ins: ReturnType<Database['prepare']>;
-  insVmap: ReturnType<Database['prepare']>;
-  ensureVerse: (verseId: number) => void;
   wordId: { n: number };
   errors: Map<string, number>;
 }
 
-function makeCtx(db: Database, core: Database): InsertCtx {
-  const insVerse = core.prepare('INSERT OR IGNORE INTO verses (verse_id, book_num, chapter, verse) VALUES (?,?,?,?)');
+function makeCtx(db: Database): InsertCtx {
   return {
     ins: db.prepare(
       `INSERT INTO words (word_id, verse_id, word_num, part_num, lang, surface, surface_norm, translit,
@@ -27,12 +26,6 @@ function makeCtx(db: Database, core: Database): InsertCtx {
         text_type, editions, is_default)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     ),
-    insVmap: core.prepare(
-      'INSERT OR IGNORE INTO versification_map (tradition, book_num, chapter, verse, spine_verse_id) VALUES (?,?,?,?,?)',
-    ),
-    ensureVerse: (verseId: number) => {
-      insVerse.run(verseId, Math.floor(verseId / 1_000_000), Math.floor((verseId % 1_000_000) / 1_000), verseId % 1_000);
-    },
     wordId: { n: 1 },
     errors: new Map(),
   };
@@ -45,8 +38,9 @@ function noteError(ctx: InsertCtx, key: string): void {
 /** Strip punctuation tags (after backslash) from a TAHOT compound cell. */
 const stripPunct = (s: string): string => s.split('\\')[0]!;
 
-export function stageHebrewWords(study: Database, core: Database): void {
-  const ctx = makeCtx(study, core);
+/** Both word stages need the verses stageNumbering has put in the core database. */
+export function stageHebrewWords(study: Database): void {
+  const ctx = makeCtx(study);
   const files = ['TAHOT-1.txt', 'TAHOT-2.txt', 'TAHOT-3.txt', 'TAHOT-4.txt'];
   let rows = 0;
 
@@ -83,11 +77,6 @@ export function stageHebrewWords(study: Database, core: Database): void {
         const wordNum = isX ? ref.wordNum - 500 : ref.wordNum;
         const isDefault = isX ? 0 : 1;
 
-        ctx.ensureVerse(ref.verseId);
-        if (ref.native) {
-          ctx.insVmap.run('Hebrew', ref.native.bookNum, ref.native.chapter, ref.native.verse, ref.verseId);
-        }
-
         const n = Math.max(surfaceParts.length, strongParts.length, morphParts.length);
         for (let i = 0; i < n; i++) {
           const surface = (surfaceParts[i] ?? surfaceParts[surfaceParts.length - 1] ?? '').trim();
@@ -113,7 +102,7 @@ export function stageHebrewWords(study: Database, core: Database): void {
           const exp = expanded[i];
           if (exp) {
             const seg = exp.replace(/[{}]/g, '').split('=');
-            if (seg.length >= 2) lemma = seg[1]!.trim() || null;
+            if (seg.length >= 2) lemma = lemmaFor(st?.strongs, seg[1]!.trim() || null);
           }
 
           ctx.ins.run(
@@ -151,7 +140,7 @@ export function stageHebrewWords(study: Database, core: Database): void {
 }
 
 export function stageGreekWords(study: Database, core: Database): void {
-  const ctx = makeCtx(study, core);
+  const ctx = makeCtx(study);
   ctx.wordId.n = 1_000_000_0; // Greek rows start above Hebrew id space
   const files = ['TAGNT-1.txt', 'TAGNT-2.txt'];
   let rows = 0;
@@ -198,20 +187,13 @@ export function stageGreekWords(study: Database, core: Database): void {
         let isDefault = /n/i.test(ref.meta.replace(/\(.*?\)/g, '')) ? 1 : 0;
 
         // Spine key: main (NRSV-style) ref if present, else the KJV bracket ref.
-        let verseId = ref.verseId;
+        const verseId = greekPlace(ref, (v) => spineHas.get(v) !== undefined);
         let wordNum = ref.wordNum;
-        if (!spineHas.get(verseId) && ref.native) {
-          verseId = ref.native.bookNum * 1_000_000 + ref.native.chapter * 1_000 + ref.native.verse;
+        if (verseId !== ref.verseId) {
           // Keep canonical order: text remapped from an earlier Greek verse
           // (Rev 12:18 -> spine 13:1) sorts before the target verse's own
           // words; text from a later one (3Jn 1:15 -> spine 1:14) sorts after.
           wordNum = ref.verseId < verseId ? ref.wordNum - 500 : ref.wordNum + 200 + (ref.verseId % 1000);
-        }
-        ctx.ensureVerse(verseId);
-        if (verseId !== ref.verseId) {
-          // Record where the Greek-tradition numbering lives on the spine.
-          const g = { book: Math.floor(ref.verseId / 1_000_000), ch: Math.floor((ref.verseId % 1_000_000) / 1_000), v: ref.verseId % 1_000 };
-          ctx.insVmap.run('Greek', g.book, g.ch, g.v, verseId);
         }
 
         // TAGNT lists edition-order 'moved' words once per position; keep the

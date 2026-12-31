@@ -4,6 +4,7 @@ import { hasUserDb, openCore, verseTextsSource } from '../db/index.js';
 import { emit, fail, table } from '../output.js';
 import { parseRef, parseScope, RefError } from '../refparse/index.js';
 import { eachRef } from '../refs.js';
+import { paragraphsAround } from '../scene.js';
 
 export const DEFAULT_TRANSLATION = (process.env.BIBLE_TRANSLATION ?? 'BSB').trim().toUpperCase();
 
@@ -38,7 +39,7 @@ export function refOrFail(opts: { json?: boolean }, ref: string): ReturnType<typ
     parsed = parseRef(ref);
   } catch (e) {
     if (e instanceof RefError) {
-      if (isSeveral(ref)) fail(opts, `That's several passages, and this takes one at a time. passage, read and interlinear take several.`);
+      if (isSeveral(ref)) fail(opts, `That's several passages, and this takes one at a time. passage, read, original and interlinear take several.`);
       fail(opts, e.message, { suggestions: e.suggestions });
     }
     throw e;
@@ -210,8 +211,9 @@ export function registerReadCommands(program: Command): void {
         fail(opts, `No text found for '${refArg}'. The verse may not exist in ${translations.join('/')}.`);
       }
       const partly = partsOfChapters(refs);
+      const paragraph = partly && refs.length <= 8 ? paragraphsAround(refs.filter((r) => r.kind === 'verse' || r.kind === 'range')) : undefined;
       const name = refs.map((ref) => formatVerseId(ref.start) + (ref.end !== ref.start ? ` – ${formatVerseId(ref.end)}` : '')).join('; ');
-      emit(opts, { ref: name, ...(partly ? { whole: `For what a verse means, read its whole chapter: read "${partly}"` } : {}), passages: result }, () =>
+      emit(opts, { ref: name, ...(partly ? { whole: `For what a verse means, read its whole chapter: read "${partly}"` } : {}), ...(paragraph ? { paragraph } : {}), passages: result }, () =>
         result
           .map((r) => {
             let book = -1;
