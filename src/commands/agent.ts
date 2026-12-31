@@ -59,6 +59,9 @@ cheap here by design (\`read\` pages any book in a handful of calls) — use it.
   reuse: Kings↔Chronicles, Synoptics, doubled psalms), \`similar\` (shared rare
   vocabulary; --cross-language follows Hebrew words into the NT by the
   Septuagint's Greek for them), \`cooccur\`. \`name\` disambiguates people/places.
+- What has a reader ALREADY HEARD on the way to a passage → \`before\` (earlier
+  places in reading order, with why each is there, and where the passage's words
+  and names came up first).
 - Is this REPEATED PHRASING a real formula → \`pattern --formula\` (original-
   language sequences with observed-vs-expected concentration).
 - TOPIC overview before any thesis → \`survey\` (the corpus's own structure:
@@ -124,17 +127,23 @@ the conclusion before searching.
    A thesis you have not tried to break is not a finding.
 6. **Trace the canon's own connections** — \`quotes\`, \`parallels\`,
    \`cooccur\`, \`similar\` — which are worked out from the words, rather than
-   asserting connections from memory. \`xref --text\` is different: it's where
+   asserting connections from memory. Start with what came earlier: \`before\`
+   puts it in reading order, since a writer leans on what's been said already.
+   Earlier in the Bible's order isn't always earlier in time, so say which you
+   mean. \`xref --text\` is different: it's where
    readers voted that two passages belong together. That's a good list of places
    to look, and evidence of nothing until you've read both. A link marked
    \`weak\` is common words meeting by chance, and proves nothing by itself. When
    wording carries the argument, check \`variants\`: an edition-disputed word
    cannot bear interpretive weight silently.
-7. **Only now hear other readers.** Commentary, study notes, background and what
-   you remember of them. Set each beside your own observations. Where they saw
-   something you didn't, go back to the verse and see whether it's there. Where
-   you saw something they don't mention, keep it if the text bears it out. Say
-   whose view it is. If the user asked what others say, answer that directly.
+7. **Only now hear other readers, if you need them at all.** Commentary, study
+   notes and what you remember of them can't hold an answer up. The verses do
+   that, and most studies are whole without anyone else. If you do look, set each
+   view beside your own observations. Where they saw something you didn't, go back
+   to the verse: if it's there, show it from the verse, and if it isn't, leave it
+   out. Where you saw something they don't mention, keep it if the text bears it
+   out. Credit whoever saw it too in a few words. If the user asked what others
+   say, answer that directly.
 8. **Synthesize with labeled provenance.** Three tags, kept distinct:
    (a) OBSERVED — what the text says, every claim with its reference;
    (b) PATTERN — what the data shows, every claim with its count and the
@@ -149,8 +158,11 @@ the conclusion before searching.
 10. **Check the study, then answer.** \`study check\` holds the notebook up to
    the text: the verses beside each note, where a pattern's words come together
    in verses you have no note on, what's unread, what nobody tried to break. Do
-   what it lists. Then report the misses too: if the corpus fails to support a
-   connection you expected, say so plainly. Negative results are results.
+   what it lists. It also says which findings are linked already, by readers or
+   by wording. One that isn't may be your own, so it needs the most evidence.
+   Say it isn't in the links kept here, and never that nobody has seen it. Then
+   report the misses too: if the corpus fails to support a connection you
+   expected, say so plainly. Negative results are results.
 
 ## The inductive reading loop (multi-session, book-scale study)
 

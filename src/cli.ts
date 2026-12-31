@@ -13,6 +13,7 @@ import { registerOriginalCommands } from './commands/originals.js';
 import { registerAnalysisCommands } from './commands/analysis.js';
 import { registerDiscoverCommands } from './commands/discover.js';
 import { registerSurveyCommand } from './commands/survey.js';
+import { registerBeforeCommand } from './commands/before.js';
 import { registerReadingCommands } from './commands/reading.js';
 import { registerStudyCommands } from './commands/study.js';
 import { registerInfoCommands } from './commands/info.js';
@@ -34,7 +35,7 @@ program
 
 Reading         passage, read, outline, study, search, compare
 Originals       interlinear, original, lemma, word, morph, grep-morph, syntax, variants
-Analysis        survey, xref, quotes, parallels, freq, cooccur, similar, name, pattern
+Analysis        survey, before, xref, quotes, parallels, freq, cooccur, similar, name, pattern
 Introspection   books, translations, editions, licenses, morph-codes, ref, schema, sql
 Infra           db, mcp, agent-setup
 
@@ -42,13 +43,14 @@ All commands accept --json for machine-readable output and exit non-zero on
 errors with a helpful message. References are forgiving: "John 3:16-18",
 "jn 3 16", "1jn2:5", "Psalm 23", "Gen 1:1-2:3" all work.`,
   )
-  .version('0.3.0');
+  .version('0.4.0');
 
 registerReadCommands(program);
 registerOriginalCommands(program);
 registerAnalysisCommands(program);
 registerDiscoverCommands(program);
 registerSurveyCommand(program);
+registerBeforeCommand(program);
 registerReadingCommands(program);
 registerStudyCommands(program);
 registerInfoCommands(program);
@@ -79,7 +81,7 @@ program
 // the missing database(s). Opt out with BIBLE_CLI_NO_AUTO_DOWNLOAD=1.
 const NEEDS_CORE = new Set([
   'passage', 'read', 'outline', 'search', 'compare', 'xref', 'freq', 'cooccur', 'similar', 'name',
-  'survey', 'quotes', 'parallels', 'licenses', 'translations', 'interlinear', 'original',
+  'survey', 'before', 'quotes', 'parallels', 'licenses', 'translations', 'interlinear', 'original',
   'lemma', 'word', 'morph', 'grep-morph', 'morph-codes', 'import', 'syntax', 'study',
   'sql', 'schema', 'variants', 'pattern',
 ]);
@@ -88,7 +90,7 @@ const NEEDS_CORE = new Set([
 // and the command's missing-db error explains how to get it.
 const NEEDS_STUDY = new Set([
   'interlinear', 'original', 'lemma', 'word', 'morph', 'grep-morph',
-  'morph-codes', 'cooccur', 'similar', 'name', 'survey', 'freq', 'quotes', 'parallels',
+  'morph-codes', 'cooccur', 'similar', 'name', 'survey', 'before', 'freq', 'quotes', 'parallels',
   'variants', 'pattern',
 ]);
 // study subcommands that only touch local session files — no database needed.
@@ -98,7 +100,8 @@ program.hook('preAction', async (_thisCommand, actionCommand) => {
   // Subcommands (e.g. `study next`) provision by their group's name.
   const leaf = actionCommand.name();
   const name = actionCommand.parent?.name() === 'study' ? (STUDY_FILE_ONLY.has(leaf) ? '' : 'study') : leaf;
-  await autoProvision(NEEDS_CORE.has(name), NEEDS_STUDY.has(name));
+  // `study check` holds the notes up to the Hebrew and Greek, which the rest of `study` can do without
+  await autoProvision(NEEDS_CORE.has(name), NEEDS_STUDY.has(name) || (name === 'study' && leaf === 'check'));
 });
 
 async function main(): Promise<void> {

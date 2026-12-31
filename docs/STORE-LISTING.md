@@ -1,7 +1,7 @@
 # Store listing: ChatGPT, Claude, Cursor and Grok Bot directories
 
 Draft material for submitting the Bible CLI MCP server to plugin directories,
-written for v0.3.0. Items that could not be verified from this repository are
+written for v0.4.0. Items that could not be verified from this repository are
 collected under [Unverified](#unverified).
 
 ## Listing copy
@@ -46,8 +46,8 @@ HTTP server with a local copy of the databases, and each returned results.
 
 ## Tool annotations
 
-The hosted endpoint serves 26 tools. The local stdio server (`bible mcp`) serves
-those 26 plus the 10 marked stdio-only, for 36 in total. `runMcpHttpServer` leaves
+The hosted endpoint serves 27 tools. The local stdio server (`bible mcp`) serves
+those 27 plus the 10 marked stdio-only, for 37 in total. `runMcpHttpServer` leaves
 out `sql` and the `study_*` tools because it is public and stateless.
 
 Read-only tools also get `destructiveHint: false` and `idempotentHint: true`.
@@ -90,6 +90,7 @@ Every tool in this table has the same hint values, for the same reasons:
 | `read` | Read Sequentially | hosted, stdio | true | false | true | false | `bible read` pages chapter text. Scope `random` varies the result, but it has no side effect. |
 | `outline` | Book Outline | hosted, stdio | true | false | true | false | `bible outline` summarises a book with queries alone. |
 | `survey` | Topic Survey | hosted, stdio | true | false | true | false | `bible survey` combines read-only queries into one report. |
+| `earlier_mentions` | What Came Before | hosted, stdio | true | false | true | false | `bible before` ranks earlier passages from the tagged text, the computed parallels and the cross-references, with queries alone. |
 | `check_study` | Check a Study | hosted, stdio | true | false | true | false | `bible study check` compares the notes it's given with the text, and keeps nothing. On stdio it can also read a saved session, without writing to it. |
 | `parse_reference` | Parse Reference | hosted, stdio | true | false | true | false | `bible ref` is a pure parser. It needs no database, so it never downloads one. |
 | `variants` | Textual Variants | hosted, stdio | true | false | true | false | `bible variants` reads edition-level readings from the study database. |

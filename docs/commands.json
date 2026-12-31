@@ -1,5 +1,5 @@
 {
-  "generated_from": "bible-cli v0.3.0",
+  "generated_from": "bible-cli v0.4.0",
   "groups": [
     {
       "title": "Reading",
@@ -279,6 +279,21 @@
             {
               "flags": "-l, --limit <n>",
               "description": "items per section (default 8)"
+            }
+          ]
+        },
+        {
+          "name": "before",
+          "usage": "before <ref>",
+          "summary": "What a reader has already heard on the way to a passage, in reading order: earlier places with its wording, its telling words together, or a link readers made, and where its words and names came up first.",
+          "options": [
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation for the text (default BSB)"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "most places listed (default 14)"
             }
           ]
         },

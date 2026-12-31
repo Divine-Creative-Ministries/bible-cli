@@ -112,6 +112,27 @@ describe('bible study check, on a little Bible', () => {
     const { data } = await check([{ type: 'observation', text: 'God said it', refs: 'Gen 1:1' }], '--read', 'Genesis 1:1-20; Genesis 1:15-40; Genesis 1', '--scope', 'Genesis 1; Genesis 1:1-9; Genesis 9');
     expect(data.read).toEqual({ scope: 'Genesis 1; Genesis 1:1-9; Genesis 9', chapters: 2, read: 1, not_read: 'Genesis 9' });
   });
+  it('says which findings are linked already, and never that one is new', async () => {
+    const { data } = await check([
+      { type: 'conclusion', text: 'He was forsaken, as the psalm says', refs: 'Matt 27:46; Ps 22:1; Prov 14:34' },
+      { type: 'pattern', text: 'Kindness from the LORD', refs: 'Ruth 1:8; Ruth 2:20' },
+      { type: 'pattern', text: 'A covenant', refs: 'Gen 9:9; Heb 9:15' },
+    ]);
+    // the order they're given in is the Bible's
+    expect(data.notes[0].already_linked).toEqual({ by_readers: [{ from: 'Matthew 27:46', to: 'Psalms 22:1', votes: 83 }], by_wording: [], not_linked: ['Proverbs 14:34'] });
+    expect(data.notes[1].already_linked).toEqual({ by_readers: [], by_wording: [{ from: 'Ruth 1:8', to: 'Ruth 2:20', tier: 'allusion', shared: 'עשה חסד עם' }], not_linked: [] });
+    expect(data.notes[2].already_linked).toEqual({ by_readers: [], by_wording: [], not_linked: ['Genesis 9:9', 'Hebrews 9:15'] });
+    expect(data.on_what_is_new).toContain("never that it's new");
+  });
+  it('has nothing to say about links for what is only seen, given up, or in one chapter', async () => {
+    const { data } = await check([
+      { type: 'observation', text: 'Forsaken', refs: 'Matt 27:46; Ps 22:1' },
+      { type: 'pattern', text: 'Forsaken', refs: 'Matt 27:46; Ps 22:1', status: 'refuted' },
+      { type: 'pattern', text: 'A covenant', refs: 'Gen 9:9; Gen 9:10' },
+    ]);
+    for (const n of data.notes) expect(n).not.toHaveProperty('already_linked');
+    expect(data).not.toHaveProperty('on_what_is_new');
+  });
   it('says plainly what is wrong with a notebook', async () => {
     const wrong = async (notes: unknown): Promise<string> => (await check(notes)).error ?? '';
     expect(await wrong('not json')).toContain('must be JSON');

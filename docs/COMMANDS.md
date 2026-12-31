@@ -1,6 +1,6 @@
 # Command reference
 
-_Generated from bible-cli v0.3.0 — do not edit by hand; run `npm run gen-docs`._
+_Generated from bible-cli v0.4.0 — do not edit by hand; run `npm run gen-docs`._
 
 ## Reading
 
@@ -139,6 +139,15 @@ Corpus dossier for a topic — run this FIRST in any study. Accepts a Strong's n
 |---|---|
 | `-t, --translation <id>` | translation for English-word statistics (default BSB) |
 | `-l, --limit <n>` | items per section (default 8) |
+
+### `bible before <ref>`
+
+What a reader has already heard on the way to a passage, in reading order: earlier places with its wording, its telling words together, or a link readers made, and where its words and names came up first.
+
+| Option | Description |
+|---|---|
+| `-t, --translation <id>` | translation for the text (default BSB) |
+| `-l, --limit <n>` | most places listed (default 14) |
 
 ### `bible quotes <ref>`
 
