@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
 import type Database from 'better-sqlite3';
 import { formatRange } from '@divine-creative-ministries/bible-core/format';
+import { alreadyLinked, type AlreadyLinked } from '../already.js';
 import { formatVerseId } from '../canon.js';
 import { hasLinks, openCore, openStudy } from '../db/index.js';
 import { bySense, glossesOf, IS_CONTENT, IS_NAME, IS_WORD, plainGloss } from '../evidence.js';
@@ -17,6 +18,8 @@ const MOST_NOTES = 50;
 const MOST_VERSES = 30; // under one reference
 const MOST_IN_A_NOTE = 100;
 const NOTE = "An empty still_to_do means the study was read, anchored and tested. It doesn't mean it's right.";
+const ON_NEW =
+  "already_linked is whether readers' votes or shared wording tie a finding's passages together. A passage in not_linked may be the study's own find, so it needs the most evidence. Say that it isn't in the links kept here, and never that it's new or that nobody has seen it.";
 
 /** Exact verses for a list of references. */
 function versesOf(opts: { json?: boolean }, refs: string, whose: string): number[] {
@@ -189,6 +192,17 @@ function refsText(ids: number[]): string {
   return runs.map(([a, z]) => formatRange(a, z)).join(', ');
 }
 
+/** What a study puts forward, which is what can be somebody else's find already. */
+const isFinding = (n: CheckNote): boolean => (n.type === 'pattern' || n.type === 'conclusion') && n.status !== 'refuted';
+
+function linkedText({ by_readers, by_wording, not_linked }: AlreadyLinked): string {
+  const found = [
+    ...by_readers.map((r) => `${r.from} and ${r.to} by readers (${r.votes} votes)`),
+    ...by_wording.map((w) => `${w.from} and ${w.to} by wording (${w.tier})`),
+  ];
+  return [found.length ? `already linked: ${found.join('; ')}` : '', not_linked.length ? `not linked here to the rest: ${not_linked.join(', ')}` : ''].filter(Boolean).join('  |  ');
+}
+
 const short = (text: string, most: number): string => (text.length > most ? `${text.slice(0, most - 1)}…` : text);
 
 export function registerStudyCheck(study: Command): void {
@@ -233,6 +247,7 @@ export function registerStudyCheck(study: Command): void {
 
       const shown = notes.map((n) => {
         const seen = again.get(n.id);
+        const linked = isFinding(n) ? alreadyLinked(db, n.refs) : undefined;
         return {
           id: n.id,
           type: n.type,
@@ -249,6 +264,7 @@ export function registerStudyCheck(study: Command): void {
                 together_elsewhere: { total: seen.elsewhere.total, verses: seen.elsewhere.verses.map((v) => ({ ref: formatVerseId(v.verse_id), words: v.words })) },
               }
             : {}),
+          ...(linked ? { already_linked: linked } : {}),
         };
       });
       const reading = about ?? noted;
@@ -264,6 +280,7 @@ export function registerStudyCheck(study: Command): void {
             ...(reading.partly.length ? { partly_read: chapterList(reading.partly) } : {}),
           },
           notes: shown,
+          ...(shown.some((n) => n.already_linked) ? { on_what_is_new: ON_NEW } : {}),
           note: NOTE,
         },
         () => {
@@ -275,8 +292,9 @@ export function registerStudyCheck(study: Command): void {
             if (n.shared_words?.length) lines.push(`    shared: ${n.shared_words.map((w) => `${w.lemma ?? ''} ${w.strongs} “${w.gloss ?? ''}” in ${w.in_your_verses} of yours, ${w.verses_in_bible} in the Bible`).join('; ')}`);
             if (n.common_words_shared?.length) lines.push(`    common words shared: ${n.common_words_shared.map((w) => `${w.lemma ?? ''} ${w.strongs} “${w.gloss ?? ''}” in ${w.in_your_verses} of yours`).join('; ')}`);
             if (n.together_elsewhere?.total) lines.push(`    together in ${n.together_elsewhere.total} other verse${n.together_elsewhere.total === 1 ? '' : 's'}: ${n.together_elsewhere.verses.map((v) => v.ref).join(', ')}`);
+            if (n.already_linked) lines.push(`    ${linkedText(n.already_linked)}`);
           }
-          lines.push('', NOTE);
+          lines.push('', ...(shown.some((n) => n.already_linked) ? [ON_NEW] : []), NOTE);
           return lines.join('\n');
         },
       );

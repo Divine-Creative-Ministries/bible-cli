@@ -37,6 +37,7 @@ question, the more to read before querying. A whole book takes only a handful of
 | Who did what to whom? | `syntax_search` |
 | Where do translations diverge? | `compare` |
 | What is the textual evidence? | `variants` |
+| What has a reader already heard on the way to a passage? | `earlier_mentions` |
 | How does the canon connect to a passage? | `cross_references`, `quotations`, `parallels`, `similar_passages`, `cooccurrence` |
 | Who or what is this name? | `name_lookup` |
 | Is this repeated phrasing a real formula? | `pattern` |
@@ -95,16 +96,20 @@ crosses testaments, or the conclusion was already in mind before the search bega
    the result either way: counterexamples, base rates from `frequency` or `search`
    with `count`, and the contexts where the association fails. A thesis that has
    not been tested against counterevidence is not yet a finding.
-6. **Trace the canon's own connections.** Use `quotations`, `parallels`,
+6. **Trace the canon's own connections.** Start with `earlier_mentions`, which puts what
+   came before a passage in reading order. That isn't always the order it was written
+   in, so say which you mean. Then use `quotations`, `parallels`,
    `cooccurrence`, and `similar_passages`, which are worked out from the words, rather
    than asserting links from memory. `cross_references` is where readers voted that two
    passages belong together: places to look, and evidence of nothing until both have
    been read. When wording carries the argument, check `variants`, because
    an edition-disputed word should not carry weight without saying so.
-7. **Only now hear other readers.** Set commentary, background, and recall beside the
-   observations already made. Where they saw something new, go back to the verse and
-   see whether it is there. Where they missed something the text bears out, keep it.
-   If the user asked what others say, answer that directly.
+7. **Only now hear other readers, if you need them at all.** Commentary and recall
+   cannot hold an answer up. The verses do that, and most studies are whole without
+   anyone else. If you do look, and they saw something new, go back to the verse: if it
+   is there, show it from the verse, and if not, leave it out. Where they missed
+   something the text bears out, keep it. Credit whoever saw it too in a few words. If
+   the user asked what others say, answer that directly.
 8. **Synthesize with labeled provenance.** Keep three labels distinct:
    - **OBSERVED:** what the text says, with a reference for each claim.
    - **PATTERN:** what the data shows, with the count and the tool call behind it.
@@ -116,7 +121,10 @@ crosses testaments, or the conclusion was already in mind before the search bega
    which results decide between them, or say that the text leaves it open.
 10. **Check the study, then answer.** Give the notebook and what was read to
    `check_study`. It shows the verses beside each note, where a pattern comes up in
-   verses not yet looked at, and what is unread or untested. Do what it lists.
+   verses not yet looked at, and what is unread or untested. Do what it lists. It also
+   says which findings are linked already, by readers or by wording. One that isn't may
+   be the study's own, so it needs the most evidence. Say it isn't in the links kept
+   here, and never that nobody has seen it.
 11. **Report the misses.** If the corpus does not support an expected connection, say
    so plainly. Negative results are results.
 

@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GROUPS: Array<{ title: string; commands: string[] }> = [
   { title: 'Reading', commands: ['passage', 'read', 'outline', 'study', 'search', 'compare'] },
   { title: 'Original languages', commands: ['interlinear', 'original', 'syntax', 'lemma', 'word', 'morph', 'grep-morph', 'variants'] },
-  { title: 'Pattern analysis', commands: ['survey', 'quotes', 'parallels', 'xref', 'freq', 'cooccur', 'similar', 'name', 'pattern'] },
+  { title: 'Pattern analysis', commands: ['survey', 'before', 'quotes', 'parallels', 'xref', 'freq', 'cooccur', 'similar', 'name', 'pattern'] },
   { title: 'Introspection', commands: ['books', 'translations', 'editions', 'morph-codes', 'licenses', 'ref', 'schema', 'sql'] },
   { title: 'Infrastructure', commands: ['db', 'mcp', 'agent-setup', 'import', 'doctor'] },
 ];
@@ -51,6 +51,8 @@ function main(): void {
   const cmds = collect();
   const byName = new Map(cmds.map((c) => [c.name, c]));
   const version = program.version() ?? '';
+  const left = cmds.filter((c) => !GROUPS.some((g) => g.commands.includes(c.name)));
+  if (left.length) throw new Error(`In none of GROUPS, so the docs would leave it out: ${left.map((c) => c.name).join(', ')}`);
 
   // 1. commands.json — consumed by the landing page sync
   const json = {

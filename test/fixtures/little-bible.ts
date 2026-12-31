@@ -105,6 +105,8 @@ export function makeLittleBible({ older = false } = {}): string {
   }
   // two words in one place, as in Numbers 26:1, where two Hebrew verses are one in English and each counts from 1
   word.run(verse(66, 22, 21), 1, 'G', 'Ἀμήν', 'αμην', 'ἀμήν', 'αμην', 'G0281', 281, null, 'Amen', 'INJ', 'interjection', null);
+  // chesed and two of its neighbours, said over two verses of Ruth
+  study.prepare('INSERT INTO text_parallels (corpus, a_start, a_end, b_start, b_end, tier, run_len, shared_lemmas, n_verses) VALUES (?,?,?,?,?,?,?,?,?)').run('ot', verse(8, 1, 8), verse(8, 1, 8), verse(8, 2, 20), verse(8, 2, 20), 'allusion', 4, 'עשה חסד עם', 2);
   const entry = study.prepare('INSERT INTO lexicon_entries VALUES (?,?,?,?,?,?,?,?)');
   entry.run('bdb', 'H1285', 1285, 'בְּרִית', 'berit', 'noun', 'covenant', 'covenant');
   entry.run('bdb', 'H2617', 2617, 'חֶסֶד', 'chesed', 'noun', 'goodness, kindness', 'goodness');

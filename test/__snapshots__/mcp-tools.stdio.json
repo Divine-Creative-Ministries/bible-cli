@@ -1,5 +1,5 @@
 {
-  "count": 36,
+  "count": 37,
   "tools": [
     {
       "name": "check_study",
@@ -150,6 +150,32 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 500
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "earlier_mentions",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "a verse, a passage or a chapter: \"Jonah 4\", \"Luke 1:46-55\""
+          },
+          "translation": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40,
+            "description": "most places listed (default 14)"
           }
         },
         "required": [

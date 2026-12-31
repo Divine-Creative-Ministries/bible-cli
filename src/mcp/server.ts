@@ -50,19 +50,20 @@ async function run(args: string[]): Promise<{ text: string; isError: boolean }> 
  * tool is which comes last, where the tools' own descriptions make up for it.
  * test/mcp.test.ts holds it to that. get_methodology has the full text.
  */
-export const INSTRUCTIONS = `Study the Bible here the way a careful scholar does: from the text to the conclusion, never the other way round. Read the whole chapter, or the whole book, with read. Write down what you see in it before you open anyone's notes. Look at the other places it comes up. Then look for what would prove you wrong. What you remember about the Bible is a guess to test here, not an answer: quote no verse, and give no word's meaning, that a tool hasn't shown you.
+export const INSTRUCTIONS = `Study the Bible here the way a careful scholar does: from the text to the conclusion, never the other way round. Read the whole chapter, or the whole book, with read. Write down what you see in it before you open anyone's notes. Look at the other places it comes up, earlier ones first. Then look for what would prove you wrong. What you remember about the Bible is a guess to test here, not an answer: quote no verse, and give no word's meaning, that a tool hasn't shown you.
 
 Match the work to the question. What a verse says is one call. What it means takes its whole chapter and how its words are used elsewhere. A theme, a pattern or what the Bible teaches takes all of it, in both Testaments: survey, read what it points to, and keep a notebook of observations, questions and patterns, each with its verses. Before you answer, give the notebook to check_study. It sets the verses beside your notes, finds where a pattern comes up that you haven't looked, and says what's unread or untested.
 
-Keep three things apart in the answer: what the text says, with its reference; what you counted, with the number; and what you conclude. Commentary, background and your own memory are other readers' views, so say whose. Say what you looked for and didn't find.
+Keep three things apart in the answer: what the text says, with its reference; what you counted, with the number; and what you conclude. Commentary and your own memory are other readers' views: say whose, and don't build on them. Say what you looked for and didn't find.
 
 ## Which tool
-- What it says: read and passage, several at once. outline.
-- What a word means: word_study and lemma, by use, not one gloss. interlinear goes word by word.
-- Who does what to whom: syntax_search. Subject H430 with verb H2142 is "God remembers", also where a verb's ending or a pronoun stands for the name.
-- Repeated wording: pattern, with what chance would give. Translations: compare. Editions: variants.
-- Where one passage takes up another: quotations, parallels, similar_passages and cooccurrence work it out from the words. cross_references is readers' votes: places to look, not evidence.
-- A topic, before a thesis: survey.
+- What it says: read, passage (several at once), outline.
+- What a word means: word_study, lemma: by use, not one gloss. interlinear: word by word.
+- Who does what to whom: syntax_search. Subject H430 with verb H2142 is "God remembers", even when that's only in a verb's ending or a pronoun.
+- What came before a passage: earlier_mentions.
+- Repeated wording: pattern, against chance. Translations: compare. Editions: variants.
+- Where one passage takes up another: quotations, parallels, similar_passages, cooccurrence. cross_references is readers' votes: places to look, not evidence.
+- A topic: survey.
 
 Lists stop at a limit and say so (total, truncated), so "how often" and "never" rest on the total. weak: true is shared wording that chance would give.`;
 
@@ -86,7 +87,7 @@ const LOCAL_WRITE_IDEMPOTENT: ToolAnnotations = { ...LOCAL_WRITE, idempotentHint
  * tools, which read and write local files.
  */
 export function buildServer(options: { includeSql?: boolean; includeLocalState?: boolean } = {}): McpServer {
-  const server = new McpServer({ name: 'bible-cli', version: '0.3.0' }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'bible-cli', version: '0.4.0' }, { instructions: INSTRUCTIONS });
 
   const tool = (
     name: string,
@@ -380,6 +381,15 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     (i) => ['survey', String(i.query), ...(i.translation ? ['-t', String(i.translation)] : []), ...(i.limit ? ['-l', String(i.limit)] : [])],
   );
 
+  tool(
+    'earlier_mentions',
+    'What Came Before',
+    READ_ONLY,
+    "What a reader has already heard on the way to a passage, in reading order: earlier places with its wording, its telling words together, or a link readers made, each with its text and the reason it's there. It also counts how often the passage's words, people and places have come up by then, and says which are first heard here. Use it once you've read the passage and written down what you see.",
+    { ref: ref.describe('a verse, a passage or a chapter: "Jonah 4", "Luke 1:46-55"'), translation: z.string().optional(), limit: z.number().int().min(1).max(40).optional().describe('most places listed (default 14)') },
+    (i) => ['before', String(i.ref), ...(i.translation ? ['-t', String(i.translation)] : []), ...(i.limit ? ['-l', String(i.limit)] : [])],
+  );
+
   tool('parse_reference', 'Parse Reference', READ_ONLY, 'Normalize any reference string to canonical form and verse ids.', { text: z.string() }, (i) => ['ref', String(i.text)]);
 
   tool(
@@ -444,7 +454,7 @@ export function buildServer(options: { includeSql?: boolean; includeLocalState?:
     'check_study',
     'Check a Study',
     READ_ONLY,
-    `Hold a study up to the text before you answer with it. Give it your notebook: what you saw, asked and concluded, each note with its verses, and what you read through. It puts the verses beside each note so you can see whether they say that, finds where the words of a pattern come together in verses you have no note on, and lists what's still to do: chapters not read, patterns nobody tried to break, sweeping words without a count, a Testament left out. Do what it lists, then answer. ${options.includeLocalState ? "Leave notes out to check a study session's own notebook." : 'Nothing is kept here, so send the whole notebook each time.'} It checks the work and not the answer: nothing left to do doesn't mean it's right.`,
+    `Hold a study up to the text before you answer with it. Give it your notebook: what you saw, asked and concluded, each note with its verses, and what you read through. It puts the verses beside each note so you can see whether they say that, finds where the words of a pattern come together in verses you have no note on, and lists what's still to do: chapters not read, patterns nobody tried to break, sweeping words without a count, a Testament left out. For each finding it says whether readers or shared wording tie its verses together already. Do what it lists, then answer. ${options.includeLocalState ? "Leave notes out to check a study session's own notebook." : 'Nothing is kept here, so send the whole notebook each time.'} It checks the work and not the answer: nothing left to do doesn't mean it's right.`,
     {
       notes: options.includeLocalState ? notebook.optional() : notebook,
       read: z.string().max(400).optional().describe('what you read through, as passages: "Ruth; Genesis 38; 2 Samuel 2"'),

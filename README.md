@@ -83,7 +83,7 @@ The hosted server needs no account, API key, or install. Add
 steps below. Menu labels and availability depend on your client's plan and on
 any workspace policy your admin has set.
 
-The hosted server provides 26 read-only tools. The `sql` and `study_*` tools are
+The hosted server provides 27 read-only tools. The `sql` and `study_*` tools are
 available only from the [local MCP server](#local-mcp-server).
 
 ### Cursor
@@ -205,7 +205,7 @@ is to `https://mcp.biblecli.org/mcp`, which receives the arguments of each tool
 call. The plugin has no telemetry and uses no accounts or credentials. It has no
 hooks or scripts, and it runs no server on your machine.
 
-The hosted server is read-only and serves 26 tools, without `sql` or the `study_*`
+The hosted server is read-only and serves 27 tools, without `sql` or the `study_*`
 tools.
 
 ## Bring your own translation
@@ -254,6 +254,7 @@ Every command supports `--json` (machine-readable output), forgiving references
 | `grep-morph` | Search by grammatical form. |
 | `variants <ref>` | Textual variants for a verse or short range, repackaged from the tagged data: per-edition Greek texts with edition-disputed words (NT), Masoretic Ketiv/Qere and LXX-stream readings (OT), and alternate Hebrew/Greek versification. Printed-edition-level evidence, not a manuscript apparatus. |
 | `survey <query>` | Corpus dossier for a topic — run this FIRST in any study. Accepts a Strong's number, original-language lemma, English word, or passage. |
+| `before <ref>` | What a reader has already heard on the way to a passage, in reading order: earlier places with its wording, its telling words together, or a link readers made, and where its words and names came up first. |
 | `quotes <ref>` | OT-in-NT parallels computed from the Greek (LXX vs NT), in confidence tiers: quotation (5+ word run), allusion (4-word run), echo (shared rare vocabulary). |
 | `parallels <ref>` | Inner-biblical parallels within a testament, computed from original-language lemma runs (Kings↔Chronicles, Psalm doublets, Synoptics, Jude↔2 Peter), in confidence tiers: parallel (5+ lemma run), allusion (4), echo (3 rare lemmas). |
 | `xref <ref>` | Ranked cross-references. |
