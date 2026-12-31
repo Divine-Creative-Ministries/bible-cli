@@ -1,7 +1,7 @@
 import type { Database } from 'better-sqlite3';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { RAW, log, normalizeGreek, splitStrongs } from '../lib.js';
+import { RAW, log, normalizeGreek, normalizeHebrew, splitStrongs } from '../lib.js';
 
 const htmlToText = (s: string): string =>
   s
@@ -59,11 +59,57 @@ function ingestTbesg(db: Database): void {
   log(`tbesg: ${count} entries`);
 }
 
+/** One article of the dictionary, as far as we need it to tell which word it's about. */
+export interface Article {
+  /** the word at its head, as the index gives it, or the first Hebrew in the article */
+  head: string;
+  lemma?: string;
+  pos?: string;
+  gloss?: string;
+  def: string;
+}
+
+const FINAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
+/** Letters only, with a final letter written as the ordinary one. */
+const letters = (s: string): string => normalizeHebrew(s).replace(/ /g, '').replace(/[ךםןףץ]/g, (c) => FINAL[c]!);
+/** The same without the letters that come and go in spelling: גדול and גדל are one word. */
+const bones = (s: string): string => letters(s).replace(/[אהוי]/g, '');
+/** 'אֲנִי, אָֽנֹכִ֫י' is two spellings; each counts, and so does the whole. */
+const spellings = (s: string): string[] => [...s.split(/[,/ ]+/), s].map(letters).filter(Boolean);
+
+/**
+ * The index from the dictionary to Strong's numbers points one number at several articles:
+ * H430, "God", at the article on God and at the one on the name Yahweh. Whichever file
+ * came first used to give the entry its heading, so 191 common words were headed by a
+ * neighbour. The tagged text says which word a number stands for, so the articles about
+ * that word lead, and the others go. When none fits (often a letter misread in the
+ * scanned dictionary) we keep them all, and the text's own spelling heads the entry.
+ */
+export function articlesFor(inText: string[], articles: Article[]): { articles: Article[]; matched: boolean; head?: string } {
+  const own = articles.find((a) => a.lemma)?.lemma;
+  if (inText.length === 0) return { articles, matched: false, head: own };
+  // the commonest spelling first: H518 is אִם, "if", and 7 times in the phrase כִּי אִם
+  const usual = new Set(spellings(inText[0]!));
+  const exact = new Set(inText.flatMap(spellings));
+  const loose = new Set([...exact].map(bones).filter(Boolean));
+  const rank = (head: string): number => (usual.has(letters(head)) ? 0 : exact.has(letters(head)) ? 1 : loose.has(bones(head)) ? 2 : 3);
+  const kept = articles.map((a) => ({ a, r: rank(a.head) })).filter((x) => x.r < 3);
+  if (kept.length === 0) return { articles, matched: false, head: inText[0] };
+  const chosen = kept.sort((x, y) => x.r - y.r).map((x) => x.a);
+  // the first word printed in an article can be a phrase with its word in it: כַּאֲשֶׁר, "as", under אֲשֶׁר
+  const heads = [...chosen.map((a) => a.lemma), ...chosen.map((a) => a.head)].filter((h): h is string => !!h);
+  return { articles: chosen, matched: true, head: heads.sort((x, y) => rank(x) - rank(y))[0] };
+}
+
+/** Articles the index files under a neighbour's number. BDB2289 is on זֶה, "this", and stands only under its feminine, H2063. */
+const ALSO: Array<[article: string, strongs: string]> = [['BDB2289', 'H2088']];
+
 /**
  * BDB Enhanced: public-domain Brown-Driver-Briggs with CC BY enhancements.
  * One HTML file per BDB entry + a BDB->Strong's mapping CSV.
+ * Needs the tagged words, to know which word each number stands for.
  */
-function ingestBdb(db: Database): void {
+export function ingestBdb(db: Database): void {
   const base = fs
     .readdirSync(path.join(RAW, 'bdb'))
     .map((d) => path.join(RAW, 'bdb', d))
@@ -71,43 +117,53 @@ function ingestBdb(db: Database): void {
   if (!base) throw new Error('BDB Enhanced not found in .cache/raw/bdb — unzip bdb-enhanced there first.');
 
   // mapping: bdb,strongs,LemmaGuess (strongs H0000 = unmapped)
-  const byStrongs = new Map<string, { lemmas: Set<string>; defs: string[]; pos: Set<string>; glosses: Set<string> }>();
-  const mapping = new Map<string, Set<string>>();
+  const mapping = new Map<string, Map<string, string>>();
+  const file = (bdb: string, strongs: string, head: string): void => {
+    if (!mapping.has(bdb)) mapping.set(bdb, new Map());
+    mapping.get(bdb)!.set(strongs, head);
+  };
   for (const line of fs.readFileSync(path.join(base, 'bdbToStrongsMapping.csv'), 'utf8').split('\n').slice(1)) {
-    const [bdb, strongs] = line.trim().split(',');
+    const [bdb, strongs, ...head] = line.trim().split(',');
     if (!bdb || !strongs || strongs === 'H0000') continue;
-    if (!mapping.has(bdb)) mapping.set(bdb, new Set());
-    mapping.get(bdb)!.add(strongs);
+    file(bdb, strongs, head.join(','));
   }
+  for (const [bdb, strongs] of ALSO) file(bdb, strongs, '');
 
+  const byStrongs = new Map<string, Article[]>();
   const entriesDir = path.join(base, 'Entries');
   let files = 0;
-  for (const file of fs.readdirSync(entriesDir)) {
-    if (!file.endsWith('.html')) continue;
-    const bdbId = file.replace(/\.html$/, '');
-    const strongsSet = mapping.get(bdbId);
-    if (!strongsSet) continue;
-    const html = fs.readFileSync(path.join(entriesDir, file), 'utf8');
+  for (const name of fs.readdirSync(entriesDir).sort()) {
+    if (!name.endsWith('.html')) continue;
+    const under = mapping.get(name.replace(/\.html$/, ''));
+    if (!under) continue;
+    const html = fs.readFileSync(path.join(entriesDir, name), 'utf8');
     const body = html.replace(/^[\s\S]*?<\/h1>/, '').replace(/<script[\s\S]*?<\/script>/g, '');
     const def = htmlToText(body);
     if (!def) continue;
-    const lemma = html.match(/<bdbheb>([^<]+)<\/bdbheb>/)?.[1]?.trim();
+    // an Aramaic article's own word is tagged as Aramaic, and the first Hebrew in it is a relative
+    const lemma = html.match(/<(bdbheb|bdbarc)>([^<]+)<\/\1>/)?.[2]?.trim();
     const pos = html.match(/<pos>([^<]+)<\/pos>/)?.[1]?.trim();
     const gloss = html.match(/<primary>([^<]+)<\/primary>/)?.[1]?.trim();
-    for (const strongsRaw of strongsSet) {
+    for (const [strongsRaw, head] of under) {
       const st = splitStrongs(strongsRaw);
       if (!st) continue;
-      let agg = byStrongs.get(st.strongs);
-      if (!agg) {
-        agg = { lemmas: new Set(), defs: [], pos: new Set(), glosses: new Set() };
-        byStrongs.set(st.strongs, agg);
-      }
-      if (lemma) agg.lemmas.add(lemma);
-      if (pos) agg.pos.add(pos);
-      if (gloss) agg.glosses.add(gloss);
-      agg.defs.push(def.length > 6000 ? def.slice(0, 6000) + ' …' : def);
+      const list = byStrongs.get(st.strongs) ?? [];
+      list.push({ head: head.trim() || lemma || '', lemma, pos, gloss, def: def.length > 6000 ? def.slice(0, 6000) + ' …' : def });
+      byStrongs.set(st.strongs, list);
     }
     files++;
+  }
+
+  // the word each number stands for in the text, commonest spelling first
+  const inText = new Map<number, string[]>();
+  for (const r of db
+    .prepare(
+      `SELECT strongs_num n, lemma FROM words
+       WHERE lang IN ('H','A') AND is_default = 1 AND strongs_num < 9000 AND lemma IS NOT NULL
+       GROUP BY strongs_num, lemma ORDER BY strongs_num, COUNT(*) DESC, lemma`,
+    )
+    .all() as Array<{ n: number; lemma: string }>) {
+    inText.set(r.n, [...(inText.get(r.n) ?? []), r.lemma]);
   }
 
   const insEntry = db.prepare(
@@ -116,23 +172,29 @@ function ingestBdb(db: Database): void {
      VALUES (?,?,?,?,?,?,?,?)`,
   );
   let count = 0;
+  let left = 0;
+  let byText = 0;
   db.transaction(() => {
-    for (const [strongs, agg] of byStrongs) {
+    for (const [strongs, all] of byStrongs) {
       const st = splitStrongs(strongs)!;
+      const words = inText.get(st.num) ?? [];
+      const { articles, matched, head } = articlesFor(words, all);
+      if (!matched && words.length > 0) byText++;
+      left += all.length - articles.length;
       insEntry.run(
         'bdb',
         st.strongs,
         st.num,
-        [...agg.lemmas][0] ?? null,
+        head ?? null,
         null,
-        [...agg.pos][0] ?? null,
-        [...agg.glosses].slice(0, 3).join('; ') || null,
-        agg.defs.join('\n———\n'),
+        articles.find((a) => a.pos)?.pos ?? null,
+        [...new Set(articles.flatMap((a) => (a.gloss ? [a.gloss] : [])))].slice(0, 3).join('; ') || null,
+        articles.map((a) => a.def).join('\n———\n'),
       );
       count++;
     }
   })();
-  log(`bdb: ${count} entries from ${files} BDB articles`);
+  log(`bdb: ${count} entries from ${files} BDB articles; ${left} articles about another word left out; ${byText} entries headed by the text's own spelling`);
 }
 
 /** Dodson Greek lexicon CSV (tab-separated, quoted): strongs, GK, betacode word, brief, long. */

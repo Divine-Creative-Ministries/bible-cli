@@ -14,6 +14,8 @@ import { stageParallels, verifyParallels } from './stages/parallels.js';
 import { stageNames } from './stages/names.js';
 import { stageLxx, stageQuotations, verifyLxx } from './stages/lxx.js';
 import { stageCrossRefs } from './stages/crossrefs.js';
+import { stageNumbering } from './stages/numbering.js';
+import { stageParagraphs } from './stages/paragraphs.js';
 import { verifyCore, verifyStudy } from './stages/verify.js';
 
 const SCHEMA_VERSION = '1';
@@ -117,6 +119,14 @@ export const SOURCES: SourceRow[] = [
     attribution: 'The Old Testament in Greek According to the Septuagint (H.B. Swete). Digitization derived from the Open Greek and Latin First1KGreek project via github.com/nathans/lxx-swete, CC BY-SA 4.0. Distributed as a separate artifact (bible-lxx.db) under CC BY-SA 4.0.',
   },
   {
+    id: 'sblgnt',
+    title: 'SBL Greek New Testament (its paragraphs)',
+    url: 'https://github.com/LogosBible/SBLGNT',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    attribution: 'Paragraph divisions of the New Testament from the SBLGNT, edited by Michael W. Holmes. Copyright 2010 by the Society of Biblical Literature and Logos Bible Software, CC BY 4.0.',
+  },
+  {
     id: 'openbible-xrefs',
     title: 'OpenBible.info Cross References',
     url: 'https://www.openbible.info/labs/cross-references/',
@@ -170,6 +180,8 @@ function main(): void {
     writeMeta(core, 'core');
     stageTranslations(core);
     stageCrossRefs(core);
+    stageNumbering(core);
+    stageParagraphs(core);
   }
 
   if (only !== 'core') {
@@ -177,7 +189,7 @@ function main(): void {
     const study = new Database(studyTmp);
     study.exec(fs.readFileSync(schema('study.sql'), 'utf8'));
     writeMeta(study, 'study');
-    stageHebrewWords(study, core);
+    stageHebrewWords(study);
     stageGreekWords(study, core);
     stageParallels(study);
     verifyParallels(study);
@@ -204,7 +216,6 @@ function main(): void {
   }
 
   if (only !== 'study' || !fs.existsSync(corePath)) {
-    // FTS after words stages so any title-only verses added to the spine are final.
     stageFts(core);
     verifyCore(core);
     finalize(core, coreTmp, corePath);

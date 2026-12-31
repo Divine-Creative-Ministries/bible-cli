@@ -7,6 +7,7 @@ import { comingTogether, earlierMentions, pick, type Found, type Mention, type T
 import { bySense, chanceWithin, cut, cutLine, glossesOf, IS_CONTENT, IS_NAME, IS_WORD, oncePerName, PART_OF_A_NAME, plainKey, standingWords } from '../evidence.js';
 import { acrossLanguages, counterparts } from '../links.js';
 import { emit, fail, table } from '../output.js';
+import { WAIT } from '../wait.js';
 import { quotationsOf } from './discover.js';
 import { DEFAULT_TRANSLATION, intOpt, refOrFail, resolveTranslations, versesFor } from './read.js';
 
@@ -20,8 +21,8 @@ const FEWEST_VOTES = 5;
 const MOST_TEXT = 500;
 const MOST_WORDS = 8;
 const MOST_PLACES = 60;
-const NOTE =
-  "These are places to look, found by wording, by words and by readers' votes. Earlier means earlier in the order an English Bible has its books: what a reader has heard by now. It isn't the order they were written in, so it doesn't show that this writer knew that passage. Read each one in its chapter before leaning on it.";
+const noteOn = (links: boolean): string =>
+  `These are places to look, found by wording${links ? ", by words and by readers' votes" : ' and by words'}. Earlier means earlier in the order an English Bible has its books: what a reader has heard by now. It isn't the order they were written in, so it doesn't show that this writer knew that passage. Read each one in its chapter before leaning on it.`;
 
 /** The passage's telling words, with the earlier verses that have them. */
 function tellingWords(db: Database.Database, start: number, end: number, before: number): TellingWord[] {
@@ -156,8 +157,9 @@ export function registerBeforeCommand(program: Command): void {
     .argument('<ref>', 'reference (a verse, a passage or a chapter)')
     .option('-t, --translation <id>', `translation for the text (default ${DEFAULT_TRANSLATION})`)
     .option('-l, --limit <n>', 'most places listed (default 14)', intOpt, 14)
+    .option(...WAIT)
     .option('--json', 'output JSON')
-    .action((refArg: string, opts: { translation?: string; limit: number; json?: boolean }) => {
+    .action((refArg: string, opts: { translation?: string; limit: number; wait?: boolean; json?: boolean }) => {
       const ref = refOrFail(opts, refArg);
       const db = openStudy();
       const at = formatRange(ref.start, ref.end);
@@ -168,11 +170,12 @@ export function registerBeforeCommand(program: Command): void {
       // the rest of its own chapter is the passage's setting, to be read whole and not looked up
       const before = Math.floor(ref.start / 1000) * 1000;
 
+      const readers = readersBefore(db, ref.start, ref.end, before);
       const telling = tellingWords(db, ref.start, ref.end, before);
       const all = earlierMentions({
         together: comingTogether(telling, MOST_PLACES),
         wording: wordingBefore(db, ref.start, ref.end, before),
-        readers: readersBefore(db, ref.start, ref.end, before),
+        readers: opts.wait ? [] : readers,
       });
       const picked = pick(all, opts.limit);
       const listed = cut(all.length, picked.length, 'These are the best supported; raise --limit for the rest.');
@@ -198,7 +201,7 @@ export function registerBeforeCommand(program: Command): void {
 
       emit(
         opts,
-        { ref: at, note: NOTE, ...listed, earlier: places, words, names },
+        { ref: at, note: noteOn(!opts.wait), ...listed, earlier: places, ...(opts.wait ? { links_waiting: readers.length } : {}), words, names },
         () => {
           const why = (p: (typeof places)[number]): string =>
             [
@@ -209,12 +212,13 @@ export function registerBeforeCommand(program: Command): void {
               .filter(Boolean)
               .join('; ');
           return [
-            places.length ? `Heard before ${at}, in reading order:\n\n${places.map((p) => `${p.ref}  ${why(p)}\n    ${p.text}`).join('\n')}${cutLine(listed)}` : `Nothing earlier is tied to ${at} by its wording, its words or readers' votes.`,
+            places.length ? `Heard before ${at}, in reading order:\n\n${places.map((p) => `${p.ref}  ${why(p)}\n    ${p.text}`).join('\n')}${cutLine(listed)}` : `Nothing earlier is tied to ${at} by its wording${opts.wait ? ' or its words' : ", its words or readers' votes"}.`,
+            opts.wait && readers.length ? `${readers.length} link${readers.length === 1 ? '' : 's'} readers made to earlier places wait. Write down what you see first, then ask again without --wait.` : '',
             words.length
               ? `its words so far (verses):\n${table(words.map((w) => [`  ${w.strongs}`, w.lemma ?? '', w.gloss ?? '', w.before ? `${w.before} before, first ${w.first}, latest ${w.latest}` : 'not before this', w.in_the_old_testament ? `in Hebrew ${w.in_the_old_testament.lemma ?? ''} ${w.in_the_old_testament.verses}, first ${w.in_the_old_testament.first}` : '']))}`
               : '',
             names.length ? `its names so far (verses):\n${table(names.map((x) => [`  ${x.name}`, x.kind, x.before ? `${x.before} before, first ${x.first}` : 'not before this']))}` : '',
-            NOTE,
+            noteOn(!opts.wait),
           ]
             .filter(Boolean)
             .join('\n\n');

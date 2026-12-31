@@ -1,5 +1,6 @@
 import type { Database } from 'better-sqlite3';
-import { log } from '../lib.js';
+import { log, normalizeHebrew } from '../lib.js';
+import { articlesFor } from './lexicons.js';
 
 class VerifyError extends Error {}
 
@@ -62,6 +63,25 @@ export function verifyCore(db: Database): void {
     "SELECT COUNT(*) n FROM verse_texts WHERE translation_id='KJV' AND verse_id BETWEEN 19000000 AND 19999999 AND verse_id % 1000 = 0",
   ).n;
   check(titles > 90, `KJV Psalm titles ingested (got ${titles})`);
+  const moved = one<{ n: number }>("SELECT COUNT(*) n FROM versification_map WHERE tradition='Hebrew'").n;
+  check(moved > 1500, `Hebrew verses numbered differently are mapped (got ${moved})`);
+  verifyParagraphs(db);
+}
+
+/** Paragraph starts, checked against places anybody can look up in a printed Hebrew or Greek Bible. */
+export function verifyParagraphs(db: Database): void {
+  const by = Object.fromEntries((db.prepare('SELECT mark, COUNT(*) n FROM paragraphs GROUP BY mark').all() as Array<{ mark: string; n: number }>).map((r) => [r.mark, r.n]));
+  check(by.open! > 1100 && by.open! < 1200, `open Hebrew paragraphs, about 1,150 (got ${by.open})`);
+  check(by.closed! > 1850 && by.closed! < 1980, `closed Hebrew paragraphs, about 1,900 (got ${by.closed})`);
+  check(by.edition! > 1200 && by.edition! < 1300, `SBL Greek New Testament paragraphs, about 1,250 (got ${by.edition})`);
+  const starts = db.prepare('SELECT mark FROM paragraphs WHERE verse_id = ?');
+  const mark = (v: number): string | undefined => (starts.get(v) as { mark: string } | undefined)?.mark;
+  check(mark(1001006) === 'open', 'the second day (Gen 1:6) starts an open paragraph');
+  check(mark(23052013) !== undefined && mark(23053001) === undefined && mark(23054001) !== undefined, 'the servant song is one paragraph, Isa 52:13–53:12');
+  const crossed = db.prepare("SELECT COUNT(*) n FROM paragraphs WHERE (verse_id BETWEEN 1000000 AND 39999999) = (mark = 'edition')").get() as { n: number };
+  check(crossed.n === 0, 'Hebrew marks only in the Old Testament, the edition only in the New');
+  const psalms = db.prepare('SELECT COUNT(*) n FROM paragraphs WHERE verse_id BETWEEN 19000000 AND 19999999').get() as { n: number };
+  check(psalms.n === 0, 'the Psalms carry no marks, so each psalm stands by itself');
 }
 
 export function verifyStudy(db: Database, core: Database): void {
@@ -170,4 +190,27 @@ export function verifyStudy(db: Database, core: Database): void {
 
   const lex = one<{ n: number }>('SELECT COUNT(*) n FROM lexicon_entries').n;
   check(lex > 15000, `lexicon entries > 15k (got ${lex})`);
+  verifyHeadings(db);
+}
+
+/** An entry has to be headed by the word it's about. "God" was once headed by the name Yahweh. */
+export function verifyHeadings(db: Database): void {
+  // the dictionary's own heads: "face" stands under its singular, פנה
+  const entry = db.prepare("SELECT lemma FROM lexicon_entries WHERE lexicon_id = 'bdb' AND strongs = ?");
+  for (const [strongs, letters] of [['H0430', 'אלהימ'], ['H1419', 'גדול'], ['H6440', 'פנה'], ['H7992', 'שלישי'], ['H8269', 'שר'], ['H2088', 'זה'], ['H2022', 'הר']] as const) {
+    const lemma = (entry.get(strongs) as { lemma: string } | undefined)?.lemma ?? '';
+    const said = normalizeHebrew(lemma.split(',')[0]!).replace(/ם/g, 'מ');
+    check(said === letters, `${strongs} is headed by its own word (got ${lemma})`);
+  }
+  const heads = new Map((db.prepare("SELECT strongs_num n, lemma FROM lexicon_entries WHERE lexicon_id = 'bdb'").all() as Array<{ n: number; lemma: string | null }>).map((r) => [r.n, r.lemma]));
+  const inText = new Map<number, string[]>();
+  for (const w of db
+    .prepare("SELECT DISTINCT strongs_num n, lemma FROM words WHERE lang IN ('H','A') AND is_default = 1 AND strongs_num < 9000 AND lemma IS NOT NULL")
+    .all() as Array<{ n: number; lemma: string }>) {
+    inText.set(w.n, [...(inText.get(w.n) ?? []), w.lemma]);
+  }
+  const strangers = [...inText].filter(([n, words]) => heads.get(n) && !articlesFor(words, [{ head: heads.get(n)!, def: '' }]).matched).map(([n]) => n);
+  check(strangers.length === 0, `no Hebrew entry is headed by another word (got ${strangers.length}${strangers.length ? `, e.g. H${strangers.slice(0, 8).join(', H')}` : ''})`);
+  const great = db.prepare("SELECT COUNT(*) n FROM words WHERE strongs_num = 1419 AND lemma_norm = 'גל'").get() as { n: number };
+  check(great.n === 0, `"great" isn't spelled "heap" (got ${great.n})`);
 }

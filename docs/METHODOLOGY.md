@@ -29,8 +29,10 @@ cheap here by design (`read` pages any book in a handful of calls) — use it.
 
 ## Match the tool to the question
 
-- What does the text SAY → `passage` (with --context), `read` (a chapter or
-  whole book in flowing chunks), `outline` (a book's shape in one call).
+- What does the text SAY → `read` (a chapter or a whole book in flowing
+  chunks, with ¶ where the text itself starts a paragraph), `passage` (with
+  --context; it says which paragraph a verse stands in), `outline` (a book's
+  shape in one call; --paragraphs goes by the text's own).
 - What does a WORD mean → `word` (lexicon + usage), `lemma` (every
   occurrence), `interlinear`/`original`/`morph` (the text itself), `freq`
   (distribution). Meaning claims require usage, not one gloss.
@@ -67,6 +69,9 @@ cheap here by design (`read` pages any book in a handful of calls) — use it.
    about meaning, so the evidence must be usage — `word`, `lemma`,
    `interlinear`, `compare` — AND context: read the whole literary unit
    (`read <book chapter>`, not just the verse) before explaining any passage.
+   Go by the scene, not the chapter number: chapters are from the thirteenth
+   century, and 182 times one starts in the middle of a paragraph of the Hebrew.
+   `read "Isaiah 53"` brings 52:13 along, where that paragraph begins.
    A meaning claim without the usage distribution is unsupported; a passage
    claim without its surrounding chapter read is uncontextualized.
 3. **Study lane** (study/pattern/theology-of/theme requests, or any claim that
@@ -121,7 +126,10 @@ the conclusion before searching.
    Earlier in the Bible's order isn't always earlier in time, so say which you
    mean. `xref --text` is different: it's where
    readers voted that two passages belong together. That's a good list of places
-   to look, and evidence of nothing until you've read both. A link marked
+   to look, and evidence of nothing until you've read both. It's other people's
+   eyes too, so say what you see first: with `--wait`, `xref`, `quotes`,
+   `before` and `survey` leave readers' links out and say how many there are.
+   A link marked
    `weak` is common words meeting by chance, and proves nothing by itself. When
    wording carries the argument, check `variants`: an edition-disputed word
    cannot bear interpretive weight silently.

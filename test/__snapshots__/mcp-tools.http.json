@@ -149,6 +149,15 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 500
+          },
+          "what_you_see": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "what you saw in the passage yourself, once you have read it: a few sentences, with their verses"
+          },
+          "asked_for_links": {
+            "type": "boolean",
+            "description": "true when the user asked for cross-references, or where a verse is quoted from"
           }
         },
         "required": [
@@ -175,6 +184,15 @@
             "minimum": 1,
             "maximum": 40,
             "description": "most places listed (default 14)"
+          },
+          "what_you_see": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "what you saw in the passage yourself, once you have read it: a few sentences, with their verses"
+          },
+          "asked_for_links": {
+            "type": "boolean",
+            "description": "true when the user asked for cross-references, or where a verse is quoted from"
           }
         },
         "required": [
@@ -369,7 +387,7 @@
         "properties": {
           "ref": {
             "type": "string",
-            "description": "Scripture reference, e.g. \"John 3:16-18\", \"Psalm 23\", \"Gen 1:1-2:3\""
+            "description": "one or several: \"John 1:1\", \"Exodus 34:6; Jonah 4:2\""
           },
           "edition": {
             "type": "string"
@@ -391,7 +409,15 @@
         "type": "object",
         "properties": {
           "book": {
-            "type": "string"
+            "type": "string",
+            "description": "a book ('Ruth') or a range ('Isaiah 40-55')"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "chapter",
+              "paragraph"
+            ]
           },
           "translation": {
             "type": "string"
@@ -546,6 +572,15 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 200
+          },
+          "what_you_see": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "what you saw in the passage yourself, once you have read it: a few sentences, with their verses"
+          },
+          "asked_for_links": {
+            "type": "boolean",
+            "description": "true when the user asked for cross-references, or where a verse is quoted from"
           }
         },
         "required": [

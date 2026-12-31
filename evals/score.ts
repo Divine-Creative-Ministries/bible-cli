@@ -139,7 +139,7 @@ export const quotesIn = (answer: string): string[] =>
     .filter((q) => plain(q).split(' ').length >= QUOTE_LEAST);
 
 /** What other readers make of a passage: their votes, or their notes, which say whose they are. The translators' come without. */
-const isOthers = (c: Call): boolean => c.tool === 'cross_references' || (c.tool === 'study_bible' && c.result.includes('Tyndale'));
+const isOthers = (c: Call): boolean => (c.tool === 'cross_references' && !c.result.includes('"links_waiting"')) || (c.tool === 'study_bible' && c.result.includes('Tyndale'));
 /** Signed in, an answer can show a passage on a card in place of naming it. */
 export const isCard = (tool: string): boolean => /^(show_|open_page)/.test(tool);
 const onCards = (calls: Call[]): string => calls.filter((c) => isCard(c.tool)).map((c) => JSON.stringify(c.args)).join('\n');
@@ -155,7 +155,7 @@ export interface Score {
   /** null when it needs nothing said */
   said: boolean | null;
   checked: boolean;
-  /** the text before what others make of it. Null when it asked no others */
+  /** the text before what others make of it. Null when it heard no others */
   text_first: boolean | null;
   /** named in the answer, and never given by a tool */
   from_memory: string[];

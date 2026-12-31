@@ -246,7 +246,7 @@ Every command supports `--json` (machine-readable output), forgiving references
 | `search <query>` | Full-text search. |
 | `compare <ref>` | Compare a verse across translations. |
 | `interlinear <ref>` | Word-by-word original language with English. |
-| `original <ref>` | Original-language text of a passage. |
+| `original <ref>` | Original-language text of a passage, or several. |
 | `syntax` | Clause search over the MACULA treebanks: who did what to whom. |
 | `lemma <query>` | Occurrences of a lemma or Strong's number. |
 | `word <query>` | Word study: lexicon entries + usage stats. |

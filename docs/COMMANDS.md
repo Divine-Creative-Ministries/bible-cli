@@ -1,6 +1,6 @@
 # Command reference
 
-_Generated from bible-cli v0.4.0 — do not edit by hand; run `npm run gen-docs`._
+_Generated from bible-cli v0.5.0 — do not edit by hand; run `npm run gen-docs`._
 
 ## Reading
 
@@ -29,6 +29,7 @@ The shape of a whole book in one call: every chapter with its opening words, siz
 
 | Option | Description |
 |---|---|
+| `--paragraphs` | by the text's own paragraphs, which often run across the chapters |
 | `-t, --translation <id>` | translation for incipits (default BSB) |
 
 ### `bible study [command]`
@@ -64,7 +65,7 @@ Word-by-word original language with English.
 
 ### `bible original <ref>`
 
-Original-language text of a passage.
+Original-language text of a passage, or several.
 
 | Option | Description |
 |---|---|
@@ -139,6 +140,7 @@ Corpus dossier for a topic — run this FIRST in any study. Accepts a Strong's n
 |---|---|
 | `-t, --translation <id>` | translation for English-word statistics (default BSB) |
 | `-l, --limit <n>` | items per section (default 8) |
+| `--wait` | hold back the links readers voted for, and say only how many there are |
 
 ### `bible before <ref>`
 
@@ -148,6 +150,7 @@ What a reader has already heard on the way to a passage, in reading order: earli
 |---|---|
 | `-t, --translation <id>` | translation for the text (default BSB) |
 | `-l, --limit <n>` | most places listed (default 14) |
+| `--wait` | hold back the links readers voted for, and say only how many there are |
 
 ### `bible quotes <ref>`
 
@@ -160,6 +163,7 @@ OT-in-NT parallels computed from the Greek (LXX vs NT), in confidence tiers: quo
 | `--text` | include the English text of the counterpart verses |
 | `-t, --translation <id>` | translation for --text |
 | `-l, --limit <n>` | max results (default 25) |
+| `--wait` | hold back the links readers voted for, and say only how many there are |
 
 ### `bible parallels <ref>`
 
@@ -183,6 +187,7 @@ Ranked cross-references.
 | `-t, --translation <id>` | translation for --text (default BSB) |
 | `--reverse` | also list verses that reference THIS verse |
 | `-l, --limit <n>` | max results (default 20) |
+| `--wait` | hold back the links readers voted for, and say only how many there are |
 
 ### `bible freq`
 

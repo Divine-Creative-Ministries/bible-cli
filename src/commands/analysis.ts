@@ -4,6 +4,7 @@ import { formatRange } from '@divine-creative-ministries/bible-core/format';
 import { openCore, openStudy } from '../db/index.js';
 import { bySense, corpusCounts, cut, cutLine, IS_NAME, IS_WORD, isKnown, oncePerName, plainGloss, strongsOf, type Strongs } from '../evidence.js';
 import { emit, emitNone, fail, table } from '../output.js';
+import { WAIT } from '../wait.js';
 import { DEFAULT_TRANSLATION, intOpt, refOrFail, resolveTranslations, versesFor, ftsTableFor } from './read.js';
 
 const bookName = (n: number): string => byBookNum.get(n)?.name ?? `book${n}`;
@@ -25,14 +26,21 @@ export function registerAnalysisCommands(program: Command): void {
     .option('-t, --translation <id>', `translation for --text (default ${DEFAULT_TRANSLATION})`)
     .option('--reverse', 'also list verses that reference THIS verse')
     .option('-l, --limit <n>', 'max results (default 20)', intOpt, 20)
+    .option(...WAIT)
     .option('--json', 'output JSON')
     .action(
       (
         refArg: string,
-        opts: { minVotes: number; text?: boolean; translation?: string; reverse?: boolean; limit: number; json?: boolean },
+        opts: { minVotes: number; text?: boolean; translation?: string; reverse?: boolean; limit: number; wait?: boolean; json?: boolean },
       ) => {
         const ref = refOrFail(opts, refArg);
         const db = openCore();
+        if (opts.wait) {
+          const at = formatRange(ref.start, ref.end);
+          const { n } = db.prepare('SELECT COUNT(*) n FROM cross_refs WHERE from_verse_id BETWEEN ? AND ? AND votes >= ?').get(ref.start, ref.end, opts.minVotes) as { n: number };
+          emit(opts, { ref: at, links_waiting: n }, () => `${n} cross-reference${n === 1 ? '' : 's'} for ${at}. Read it first, and write down what you see. Then ask again without --wait.`);
+          return;
+        }
         const rows = db
           .prepare(
             `SELECT from_verse_id, to_verse_start, to_verse_end, votes FROM cross_refs

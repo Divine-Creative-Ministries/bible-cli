@@ -13,7 +13,7 @@
 # TAHOT/TAGNT words instead).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p .cache/raw/{ebible,berean,stepbible,dodson,openbible,bdb,lxx}
+mkdir -p .cache/raw/{ebible,berean,stepbible,dodson,openbible,bdb,lxx,sblgnt}
 cd .cache/raw
 
 # Pinned upstream commits for reproducible builds.
@@ -21,6 +21,7 @@ STEP_COMMIT="b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39"
 BDB_COMMIT="5a7a632d6923641c4a71dbf23df719711e3d2041"
 LXX_COMMIT="26bad3eb42bba98471d154c954e36a6f30a0279d"
 DODSON_COMMIT="master"
+SBLGNT_COMMIT="489e9591fcb25c7d13c953247376aec4e3b5f431"
 
 SB="https://raw.githubusercontent.com/STEPBible/STEPBible-Data/$STEP_COMMIT"
 AMAL="Translators%20Amalgamated%20OT%2BNT"
@@ -43,6 +44,8 @@ get openbible/cross-references.zip "https://a.openbible.info/data/cross-referenc
 get dodson/dodson.csv "https://raw.githubusercontent.com/biblicalhumanities/Dodson-Greek-Lexicon/$DODSON_COMMIT/dodson.csv" &
 get bdb/bdb-enhanced.zip "https://github.com/unfoldingWord/Brown-Driver-Briggs-Enhanced/archive/$BDB_COMMIT.zip" &
 get lxx/lxx-swete.zip "https://github.com/nathans/lxx-swete/archive/$LXX_COMMIT.zip" &
+# Read for its paragraphs only: the Greek words come from TAGNT.
+get sblgnt/sblgnt.zip "https://github.com/LogosBible/SBLGNT/archive/$SBLGNT_COMMIT.zip" &
 wait
 
 get stepbible/TAHOT-1.txt "$SB/$AMAL/TAHOT%20Gen-Deu%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt" &
@@ -67,5 +70,6 @@ done
 [ -f openbible/cross_references.txt ] || (cd openbible && unzip -oq cross-references.zip)
 ls bdb/Brown-Driver-Briggs-Enhanced-* >/dev/null 2>&1 || (cd bdb && unzip -oq bdb-enhanced.zip)
 ls lxx/lxx-swete-* >/dev/null 2>&1 || (cd lxx && unzip -oq lxx-swete.zip)
+ls sblgnt/SBLGNT-* >/dev/null 2>&1 || (cd sblgnt && unzip -oq sblgnt.zip)
 
 echo "all sources ready"

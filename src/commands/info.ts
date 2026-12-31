@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
 import { BOOKS, formatVerseId } from '../canon.js';
-import { dbStatus, downloadArtifact, hasLinks, hasUserDb, openCore, openStudy, openSyntax } from '../db/index.js';
+import { dbStatus, downloadArtifact, hasUserDb, isBefore, openCore, openStudy, openSyntax } from '../db/index.js';
 import { emit, fail, table } from '../output.js';
 import { parseRef, RefError } from '../refparse/index.js';
 import { EDITION_BITS } from './originals.js';
@@ -177,13 +177,16 @@ export function registerInfoCommands(program: Command): void {
       }
       if (action === 'download-syntax') {
         // an older one is replaced: it has the clauses, and not who they're about
-        if (!st.syntax || !hasLinks()) await downloadArtifact('syntax');
+        if (!st.syntax || isBefore('referents')) await downloadArtifact('syntax');
         emit(opts, dbStatus(), () => "Syntax database ready (MACULA clause structure, who each verb is about, and the Septuagint's words; CC BY 4.0 — see bible licenses).");
         return;
       }
       if (action === 'download') {
-        if (!st.core) await downloadArtifact('core');
-        if (!st.study) await downloadArtifact('study');
+        // the two come out together. The core data is what says it's old, so it goes last:
+        // if the first one fails, the next try still knows there are two to fetch
+        const old = isBefore('paragraphs');
+        if (!st.study || old) await downloadArtifact('study');
+        if (!st.core || old) await downloadArtifact('core');
         const after = dbStatus();
         emit(opts, after, () => `data dir: ${after.dir}\ncore:  ${after.core ? `ok (${after.coreMb} MB)` : 'missing'}\nstudy: ${after.study ? `ok (${after.studyMb} MB)` : 'missing'}`);
         return;
@@ -191,10 +194,10 @@ export function registerInfoCommands(program: Command): void {
       emit(opts, st, () =>
         [
           `data dir: ${st.dir}`,
-          `core:  ${st.core ? `ok (${st.coreMb} MB)` : "missing — run 'bible db download'"}`,
+          `core:  ${st.core ? `ok (${st.coreMb} MB)${isBefore('paragraphs') ? " — an older one; 'bible db download' brings the paragraphs the text itself marks, and a corrected dictionary" : ''}` : "missing — run 'bible db download'"}`,
           `study: ${st.study ? `ok (${st.studyMb} MB)` : "missing — run 'bible db download' (needed for original-language commands)"}`,
           `lxx:   ${st.lxx ? `ok (${st.lxxMb} MB)` : "not installed — optional; run 'bible db download-lxx' (Septuagint + quotations, CC BY-SA)"}`,
-          `syntax: ${st.syntax ? `ok (${st.syntaxMb} MB)${hasLinks() ? '' : " — an older one; 'bible db download-syntax' adds who each verb is about and the Septuagint's words"}` : "not installed — optional; run 'bible db download-syntax' (MACULA clause structure for 'bible syntax', CC BY)"}`,
+          `syntax: ${st.syntax ? `ok (${st.syntaxMb} MB)${isBefore('referents') ? " — an older one; 'bible db download-syntax' adds who each verb is about and the Septuagint's words" : ''}` : "not installed — optional; run 'bible db download-syntax' (MACULA clause structure for 'bible syntax', CC BY)"}`,
         ].join('\n'),
       );
     });

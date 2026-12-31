@@ -1,5 +1,5 @@
 {
-  "generated_from": "bible-cli v0.4.0",
+  "generated_from": "bible-cli v0.5.0",
   "groups": [
     {
       "title": "Reading",
@@ -43,6 +43,10 @@
           "usage": "outline <book>",
           "summary": "The shape of a whole book in one call: every chapter with its opening words, size, and most distinctive vocabulary.",
           "options": [
+            {
+              "flags": "--paragraphs",
+              "description": "by the text's own paragraphs, which often run across the chapters"
+            },
             {
               "flags": "-t, --translation <id>",
               "description": "translation for incipits (default BSB)"
@@ -111,7 +115,7 @@
         {
           "name": "original",
           "usage": "original <ref>",
-          "summary": "Original-language text of a passage.",
+          "summary": "Original-language text of a passage, or several.",
           "options": [
             {
               "flags": "--edition <e>",
@@ -279,6 +283,10 @@
             {
               "flags": "-l, --limit <n>",
               "description": "items per section (default 8)"
+            },
+            {
+              "flags": "--wait",
+              "description": "hold back the links readers voted for, and say only how many there are"
             }
           ]
         },
@@ -294,6 +302,10 @@
             {
               "flags": "-l, --limit <n>",
               "description": "most places listed (default 14)"
+            },
+            {
+              "flags": "--wait",
+              "description": "hold back the links readers voted for, and say only how many there are"
             }
           ]
         },
@@ -321,6 +333,10 @@
             {
               "flags": "-l, --limit <n>",
               "description": "max results (default 25)"
+            },
+            {
+              "flags": "--wait",
+              "description": "hold back the links readers voted for, and say only how many there are"
             }
           ]
         },
@@ -371,6 +387,10 @@
             {
               "flags": "-l, --limit <n>",
               "description": "max results (default 20)"
+            },
+            {
+              "flags": "--wait",
+              "description": "hold back the links readers voted for, and say only how many there are"
             }
           ]
         },

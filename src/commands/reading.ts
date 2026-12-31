@@ -4,7 +4,8 @@ import { DataError, openCore, openStudy, verseTextsSource } from '../db/index.js
 import { standingWords, type StandingWord } from '../evidence.js';
 import { emit, fail, table } from '../output.js';
 import { RefError } from '../refparse/index.js';
-import { chapterList } from '../study/check.js';
+import { asMarked, hasParagraphs, markedBy, paragraphOf, paragraphStarts, rangeText, wholeScenes } from '../scene.js';
+import { chapterList, type Range } from '../study/check.js';
 import { DEFAULT_TRANSLATION, intOpt, refOrFail, resolveTranslations, severalRefs } from './read.js';
 
 /**
@@ -19,6 +20,8 @@ export interface ChapterText {
   chapter: number;
   text: string; // flowed text with [v] markers (or bare flowing text)
   chars: number;
+  first: number; // the verses it has, which may not be the whole chapter
+  last: number;
 }
 
 import { chunkChapters } from '@divine-creative-ministries/bible-core/units';
@@ -28,9 +31,9 @@ export { chunkChapters };
 const READ_CHARS = 36_000;
 
 /**
- * Load verse text grouped into flowed chapters. With `bare` the text carries
- * no verse numbers or superscription brackets — flowing text only (used by
- * `study --bare` blind reading).
+ * Load verse text grouped into flowed chapters, with ¶ on a new line where the text
+ * starts a paragraph. With `bare` the text carries no verse numbers, paragraph marks or
+ * superscription brackets — flowing text only (used by `study --bare` blind reading).
  */
 export function loadChapters(translation: string, start: number, end: number, opts: { bare?: boolean } = {}): ChapterText[] {
   const db = openCore();
@@ -40,17 +43,53 @@ export function loadChapters(translation: string, start: number, end: number, op
        WHERE translation_id = ? AND verse_id BETWEEN ? AND ? ORDER BY verse_id`,
     )
     .all(translation, start, end) as Array<{ verse_id: number; text: string }>;
-  const byChapter = new Map<string, { bookNum: number; chapter: number; parts: string[] }>();
+  const starts = opts.bare ? new Set<number>() : paragraphStarts(start, end);
+  const byChapter = new Map<number, ChapterText>();
   for (const r of rows) {
     const { bookNum, chapter, verse } = splitVerseId(r.verse_id);
-    const key = `${bookNum}:${chapter}`;
-    if (!byChapter.has(key)) byChapter.set(key, { bookNum, chapter, parts: [] });
-    byChapter.get(key)!.parts.push(opts.bare ? r.text : verse === 0 ? `⟨${r.text}⟩` : `[${verse}] ${r.text}`);
+    const key = bookNum * 1000 + chapter;
+    const mark = starts.has(r.verse_id) ? '¶ ' : '';
+    const said = opts.bare ? r.text : verse === 0 ? `⟨${r.text}⟩` : `${mark}[${verse}] ${r.text}`;
+    const c = byChapter.get(key);
+    if (!c) byChapter.set(key, { bookNum, chapter, text: said, chars: 0, first: r.verse_id, last: r.verse_id });
+    else {
+      c.text += (mark ? '\n' : ' ') + said;
+      c.last = r.verse_id;
+    }
   }
-  return [...byChapter.values()].map((c) => {
-    const text = c.parts.join(' ');
-    return { bookNum: c.bookNum, chapter: c.chapter, text, chars: text.length };
-  });
+  return [...byChapter.values()].map((c) => ({ ...c, chars: c.text.length }));
+}
+
+const chapterName = (verseId: number): string => {
+  const { bookNum, chapter } = splitVerseId(verseId);
+  const book = byBookNum.get(bookNum)!;
+  return book.chapters === 1 ? book.name : `${book.name} ${chapter}`;
+};
+
+/** A chapter that was asked for, or the part of a neighbour that belongs to its scene, and why. */
+type Piece = ChapterText & { because?: string };
+
+/**
+ * The chapters asked for, with the rest of the scene where a chapter line cuts one in two.
+ * Isaiah 53 comes with 52:13–15, because the Hebrew has them as one paragraph.
+ */
+function inScenes(translation: string, asked: Range[]): Piece[] {
+  const chapters = new Map<number, ChapterText>();
+  for (const r of asked) for (const c of loadChapters(translation, r.start, r.end)) chapters.set(Math.floor(c.first / 1000), c);
+  const out = new Map<number, Piece>();
+  const add = (pieces: Piece[]): void => pieces.forEach((c) => out.has(c.first) || out.set(c.first, c));
+  const rest = (start: number, end: number, because: string): Piece[] =>
+    loadChapters(translation, start, end)
+      .filter((c) => !chapters.has(Math.floor(c.first / 1000)))
+      .map((c) => ({ ...c, because }));
+  for (const r of asked) {
+    const { from, into } = wholeScenes(r);
+    const one = (scene: Range): string => `a paragraph that ${markedBy(scene.start)} marks as one, ${rangeText(scene)}, so the`;
+    if (from) add(rest(from.start, r.start - 1, `${chapterName(r.start)} starts inside ${one(from)} beginning of it is here too.`));
+    add([...chapters].filter(([id]) => id * 1000 >= r.start && id * 1000 <= r.end).map(([, c]) => c));
+    if (into) add(rest(r.end + 1, into.end, `${chapterName(r.end)} ends inside ${one(into)} rest of it is here too.`));
+  }
+  return [...out.values()];
 }
 
 export function registerReadingCommands(program: Command): void {
@@ -88,19 +127,24 @@ export function registerReadingCommands(program: Command): void {
         label = scope;
       }
 
-      // a chapter that's in two of them comes once
-      const chapters = [...new Map(ranges.flatMap(({ start, end }) => loadChapters(tr, start, end)).map((c) => [c.bookNum * 1000 + c.chapter, c])).values()];
+      const chapters = inScenes(tr, ranges);
       if (chapters.length === 0) fail(opts, `No text found for '${scope}' in ${tr}.`);
       const chunks = chunkChapters(chapters, opts.chunkSize);
       if (opts.chunk < 1 || opts.chunk > chunks.length) {
         fail(opts, `'${label}' has ${chunks.length} chunk${chunks.length === 1 ? '' : 's'} at this size; --chunk ${opts.chunk} is out of range.`);
       }
       const chunk = chunks[opts.chunk - 1]!;
-      const first = chunk[0]!;
-      const last = chunk[chunk.length - 1]!;
+      // what was asked for, without the bits of a neighbour that came along
+      const mine = chunk.filter((c) => !c.because);
+      const here = mine.length > 0 ? mine : chunk;
+      const first = here[0]!;
+      const last = here[here.length - 1]!;
+      const refOf = (c: Piece): string => (c.because ? rangeText({ start: c.first, end: c.last }) : `${byBookNum.get(c.bookNum)!.name} ${c.chapter}`);
+      const because = [...new Set(chunk.flatMap((c) => (c.because ? [c.because] : [])))];
+      const marked = chunk.some((c) => c.text.includes('¶ ['));
       const inOneGo = ranges.length === 1;
       const rangeLabel = !inOneGo
-        ? chapterList(chunk.map((c) => c.bookNum * 1000 + c.chapter), 25)
+        ? chapterList(here.map((c) => c.bookNum * 1000 + c.chapter), 25)
         : first.bookNum === last.bookNum
           ? `${byBookNum.get(first.bookNum)!.name} ${first.chapter}${last.chapter !== first.chapter ? `–${last.chapter}` : ''}`
           : `${byBookNum.get(first.bookNum)!.name} ${first.chapter} – ${byBookNum.get(last.bookNum)!.name} ${last.chapter}`;
@@ -120,17 +164,16 @@ export function registerReadingCommands(program: Command): void {
           scope: label,
           translation: tr,
           nav,
-          note: 'Superscriptions appear in ⟨angle brackets⟩; [n] marks verse numbers for citation.',
-          chapters: chunk.map((c) => ({
-            ref: `${byBookNum.get(c.bookNum)!.name} ${c.chapter}`,
-            text: c.text,
-          })),
+          ...(because.length ? { scenes: because } : {}),
+          note: `Superscriptions appear in ⟨angle brackets⟩; [n] marks verse numbers for citation.${marked ? ` ¶ starts a new paragraph, ${asMarked(chunk.map((c) => c.first), 'it')}. It's a better guide to a scene than the chapter number.` : ''}`,
+          chapters: chunk.map((c) => ({ ref: refOf(c), text: c.text })),
         },
         () =>
           [
             `── ${rangeLabel} [${tr}] · chunk ${opts.chunk}/${chunks.length} ──`,
+            ...because,
             '',
-            ...chunk.map((c) => `¶ ${byBookNum.get(c.bookNum)!.name} ${c.chapter}\n${c.text}`),
+            chunk.map((c) => `${refOf(c)}\n${c.text}`).join('\n\n'),
             '',
             opts.chunk < chunks.length
               ? `→ continue: bible read "${label}" --chunk ${opts.chunk + 1}`
@@ -142,71 +185,83 @@ export function registerReadingCommands(program: Command): void {
   program
     .command('outline')
     .description(
-      'The shape of a whole book in one call: every chapter with its opening words, size, and most distinctive vocabulary. Example: bible outline Isaiah',
+      'The shape of a whole book in one call: every chapter with its opening words, size, and most distinctive vocabulary. Examples: bible outline Isaiah · bible outline "Isaiah 40-55" --paragraphs',
     )
     .argument('<book>', "a book name, or a range like 'Isaiah 40-55'")
+    .option('--paragraphs', "by the text's own paragraphs, which often run across the chapters")
     .option('-t, --translation <id>', `translation for incipits (default ${DEFAULT_TRANSLATION})`)
     .option('--json', 'output JSON')
-    .action((bookArg: string, opts: { translation?: string; json?: boolean }) => {
+    .action((bookArg: string, opts: { paragraphs?: boolean; translation?: string; json?: boolean }) => {
       const tr = resolveTranslations(opts, opts.translation)[0]!;
-      const ref = refOrFail(opts, bookArg);
-      const core = openCore();
+      const asked = refOrFail(opts, bookArg);
+      const inRange = `FROM ${verseTextsSource()} WHERE translation_id = ? AND verse_id BETWEEN ? AND ? AND verse_id % 1000 != 0`;
+      const verses = (start: number, end: number): number[] =>
+        (openCore().prepare(`SELECT verse_id v ${inRange} ORDER BY verse_id`).all(tr, start, end) as Array<{ v: number }>).map((r) => r.v);
 
-      // the words each chapter leans on (graceful without the study db)
+      let ids = verses(asked.start, asked.end);
+      if (ids.length === 0) fail(opts, `No chapters found for '${bookArg}'.`);
+      const edges = opts.paragraphs ? { first: paragraphOf(ids[0]!), last: paragraphOf(ids[ids.length - 1]!) } : undefined;
+      const byParagraph = edges?.first !== undefined && edges.last !== undefined;
+      if (byParagraph) ids = verses(edges.first!.start, edges.last!.end);
+      const starts = paragraphStarts(ids[0]!, ids[ids.length - 1]!);
+
+      // each verse goes by the first verse of the part it's in
+      const partOf = new Map<number, number>();
+      const parts = new Map<number, number[]>();
+      let at = 0;
+      ids.forEach((v, i) => {
+        if (i === 0 || (byParagraph ? starts.has(v) : Math.floor(v / 1000) !== Math.floor(ids[i - 1]! / 1000))) parts.set((at = v), []);
+        parts.get(at)!.push(v);
+        partOf.set(v, at);
+      });
+
+      // the words each part leans on (graceful without the study db)
       let vocab: Map<number, StandingWord[]> | null = null;
       try {
-        vocab = standingWords(openStudy(), ref.start, ref.end, { names: true, groupOf: (id) => Math.floor(id / 1000) });
+        // a psalm's title is said with its first verse
+        vocab = standingWords(openStudy(), ids[0]! - (ids[0]! % 1000 === 1 ? 1 : 0), ids[ids.length - 1]!, { names: true, groupOf: (id) => partOf.get(id) ?? partOf.get(id + 1) ?? 0 });
       } catch (e) {
         // study db absent: outline still works from core alone
         if (!(e instanceof DataError)) throw e;
       }
-      const wordsOf = (chapter: number): string =>
-        (vocab?.get(chapter) ?? [])
+      const wordsOf = (part: number): string =>
+        (vocab?.get(part) ?? [])
           .slice(0, 5)
           .map((w) => `${w.lemma ?? ''}${w.gloss ? ` “${w.gloss}”` : ''}${w.here > 1 ? ` ×${w.here}` : ''}`)
           .join(', ');
 
-      const chapters = core
-        .prepare(
-          `SELECT CAST(verse_id/1000000 AS INT) b, CAST((verse_id % 1000000)/1000 AS INT) c,
-                  COUNT(*) verses
-           FROM ${verseTextsSource()} WHERE translation_id = ? AND verse_id BETWEEN ? AND ? AND verse_id % 1000 != 0
-           GROUP BY b, c ORDER BY MIN(verse_id)`,
-        )
-        .all(tr, ref.start, ref.end) as Array<{ b: number; c: number; verses: number }>;
-      if (chapters.length === 0) fail(opts, `No chapters found for '${bookArg}'.`);
-
-      const incipitQ = core.prepare(
-        `SELECT text FROM ${verseTextsSource()} WHERE translation_id = ? AND verse_id BETWEEN ? AND ? AND verse_id % 1000 != 0 ORDER BY verse_id LIMIT 1`,
-      );
-      const rows = chapters.map((ch) => {
-        const a = makeVerseId(ch.b, ch.c, 0);
-        const z = makeVerseId(ch.b, ch.c, 999);
-        const incipit = ((incipitQ.get(tr, a, z) as { text: string } | undefined)?.text ?? '')
-          .split(/\s+/)
-          .slice(0, 9)
-          .join(' ');
+      const incipitQ = openCore().prepare(`SELECT text ${inRange} ORDER BY verse_id LIMIT 1`);
+      const rows = [...parts].map(([first, all]) => {
+        const last = all[all.length - 1]!;
+        const { bookNum, chapter } = splitVerseId(first);
+        const incipit = (incipitQ.get(tr, first, last) as { text: string }).text.split(/\s+/).slice(0, 9).join(' ');
+        const begun = byParagraph ? [] : all.filter((v) => starts.has(v)).map((v) => v % 1000);
         return {
-          ref: `${byBookNum.get(ch.b)!.name} ${ch.c}`,
-          verses: ch.verses,
+          ref: byParagraph ? rangeText({ start: first, end: last }) : `${byBookNum.get(bookNum)!.name} ${chapter}`,
+          verses: all.length,
           incipit: incipit + '…',
-          distinctive: vocab ? wordsOf(Math.floor(a / 1000)) : undefined,
+          ...(begun.length ? { paragraphs_at: begun.join(', ') } : {}),
+          distinctive: vocab ? wordsOf(first) : undefined,
         };
       });
 
+      const part = byParagraph ? 'paragraph' : 'chapter';
+      const notes = [
+        ...(vocab ? [`distinctive: the nouns, verbs, adjectives and names a ${part} uses far more than the rest of the Bible does, strongest first, with how often.`] : []),
+        ...(byParagraph ? [`These are the paragraphs ${markedBy(ids[0]!)} marks.`] : []),
+        ...(!byParagraph && starts.size > 0 ? [`paragraphs_at: the verses where ${markedBy(ids[0]!)} starts a paragraph. A chapter without its verse 1 there starts inside one.`] : []),
+        ...(opts.paragraphs && !byParagraph ? [hasParagraphs() ? 'No paragraphs are marked here, so this is by chapter. In the Psalms each psalm stands by itself.' : 'This data has no paragraph marks yet, so this is by chapter. bible db download brings the newer data.'] : []),
+      ];
       emit(
         opts,
         {
           scope: bookArg,
           translation: tr,
-          ...(vocab ? { note: "distinctive: the nouns, verbs, adjectives and names a chapter uses far more than the rest of the Bible does, strongest first, with how often" } : {}),
-          chapters: rows,
+          ...(notes.length ? { note: notes.join(' ') } : {}),
+          [byParagraph ? 'paragraphs' : 'chapters']: rows,
           hint: `Read sequentially with: bible read "${bookArg}"`,
         },
-        () =>
-          table(
-            rows.map((r) => [r.ref, `${r.verses}v`, `“${r.incipit}”`, r.distinctive ?? '']),
-          ) + `\n\n→ read it: bible read "${bookArg}"`,
+        () => table(rows.map((r) => [r.ref, `${r.verses}v`, `“${r.incipit}”`, r.distinctive ?? ''])) + `\n\n→ read it: bible read "${bookArg}"`,
       );
     });
 }

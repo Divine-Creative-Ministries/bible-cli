@@ -71,6 +71,9 @@ describe('a study’s score', () => {
     expect(score(q, on([votes, read('Ruth 1')], ''), lengthOf).text_first).toBe(false);
     expect(score(q, on([read('Ruth 1'), votes], ''), lengthOf).text_first).toBe(true);
     expect(score(q, on([read('Ruth 1')], ''), lengthOf).text_first).toBeNull();
+    // being told that votes are waiting isn't hearing them
+    const waiting: Call = { ...votes, result: '{"ref":"Ruth 1:8","links_waiting":12}' };
+    expect(score(q, on([waiting, read('Ruth 1'), votes], ''), lengthOf).text_first).toBe(true);
     // the study notes are other readers, and what the translators say comes before them
     const notes = (result: string): Call => ({ tool: 'study_bible', args: {}, result });
     expect(score(q, on([notes('Heb. kindness'), read('Ruth 1')], ''), lengthOf).text_first).toBeNull();
