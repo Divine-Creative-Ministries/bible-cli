@@ -1,66 +1,59 @@
-# Bible CLI
+![Bible CLI. Study the Bible from the text itself. A terminal runs bible passage "John 1:5" in front of the fan of 66 pages that is the logo.](docs/readme/hero.webp)
 
-**A Bible study operating system for AI agents — and the humans working with them.**
+<p align="center">
+  <a href="https://www.npmjs.com/package/@divine-creative-ministries/bible-cli"><img alt="Version on npm" src="https://img.shields.io/npm/v/@divine-creative-ministries/bible-cli?style=flat-square&label=npm&color=f4b13e&labelColor=12131c"></a>
+  <a href="https://github.com/Divine-Creative-Ministries/bible-cli/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Divine-Creative-Ministries/bible-cli/ci.yml?branch=main&style=flat-square&label=tests&color=f4b13e&labelColor=12131c"></a>
+  <a href="#connect-an-ai-app"><img alt="MCP server: 27 tools" src="https://img.shields.io/badge/MCP-27_tools-f4b13e?style=flat-square&labelColor=12131c"></a>
+  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-f3ecdd?style=flat-square&labelColor=12131c">
+  <a href="LICENSE"><img alt="Code license: MIT" src="https://img.shields.io/badge/code-MIT-f3ecdd?style=flat-square&labelColor=12131c"></a>
+</p>
 
-`bible` is an offline command-line toolkit that lets any coding agent (Claude Code,
-Codex, opencode, or anything with a shell) do serious biblical study **from the text
-itself**: plain reading, original-language word study, morphology and clause-level
-syntax search ("who did what to whom"), cross-translation comparison, computed
-inner-biblical parallels, inductive reading sessions with an evidence-linked
-notebook, and canon-wide pattern analysis — with every claim traceable to a query
-instead of to training data.
+<p align="center">
+  <a href="#start-in-a-minute"><b>Start</b></a> &nbsp;·&nbsp;
+  <a href="#what-you-can-ask"><b>What you can ask</b></a> &nbsp;·&nbsp;
+  <a href="#connect-an-ai-app"><b>Connect an AI</b></a> &nbsp;·&nbsp;
+  <a href="#commands"><b>Commands</b></a> &nbsp;·&nbsp;
+  <a href="#the-data"><b>The data</b></a> &nbsp;·&nbsp;
+  <a href="https://biblecli.org"><b>Website</b></a>
+</p>
 
+AI models know the Bible roughly, from memory, along with whatever people have said about it. Bible CLI gives them the
+text instead: every Hebrew and Greek word, what each clause says and who it's about, and the places that echo each other.
+An agent can read first, look closely, and show you the verse behind everything it says.
+
+You can use it by hand too. It's one command, `bible`, and it works offline.
+
+## Start in a minute
+
+![One tool, three doors. In your terminal, bible passage "John 1:5". For agents on your computer, bible mcp. For any AI app, https://mcp.biblecli.org/mcp, with nothing to install and no account.](docs/readme/doors.webp)
+
+**In an AI app**, add this as a remote MCP server. It needs no account, API key or install:
+
+```text
+https://mcp.biblecli.org/mcp
 ```
-$ bible interlinear "John 3:16" | head -6
-John 3:16
-Οὕτως     Houtōs    G3779  Adv       so
-γὰρ       gar       G1063  Conj      For
-ἠγάπησεν  ēgapēsen  G0025  V-AIA-3S  loved
-ὁ         ho        G3588  Art-NMS   -
-Θεὸς      Theos     G2316  N-NMS     God
 
-$ bible grep-morph --stem niphal --tense participle --book Isaiah --count
-98 matching words
-  H0539 אָמַן  8
-  H5375 נָשָׂא  7
-  ...
+Here are the steps for [Claude](#claude), [ChatGPT](#chatgpt), [Cursor](#cursor) and [Grok Bot](#grok-bot).
 
-$ bible freq --strongs H1285 --by-book     # where does "covenant" concentrate?
-$ bible xref "Isa 53:5" --text             # how does the canon take this verse up?
-$ bible compare "Rom 8:1" -t all           # where do translations diverge?
-```
-
-Everything is **offline, deterministic, and open-licensed**: two SQLite databases
-built from public-domain and CC-BY scholarly sources (see [Data](#the-data)),
-downloaded once on first run.
-
-## Why
-
-LLMs already "know" the Bible — approximately, unverifiably, and shaped by
-whatever their training data emphasized. Bible CLI gives an agent the opposite:
-a set of precise instruments over the actual text, so study becomes
-*evidence-based*. The agent reads the passage it cites, checks what a Greek or
-Hebrew word actually means by how it is actually used, counts patterns instead
-of gesturing at them, and reports what the text says as distinct from what it
-concludes. The bundled methodology (`bible agent-setup`) teaches exactly that
-discipline — a biblical theology workflow: plain reading → lexical analysis →
-context → canonical patterns → labeled synthesis.
-
-## Install
+**In a terminal**, with Node 20 or newer:
 
 ```sh
 npm install -g @divine-creative-ministries/bible-cli
+bible passage "John 3:16"
 ```
 
-That's it — the scripture databases download automatically on first use
-(~90 MB, checksummed; set `BIBLE_CLI_NO_AUTO_DOWNLOAD=1` to manage them
-manually with `bible db download`). Or try it with zero install:
+The databases download by themselves the first time (about 90 MB, checked against their checksums), and after that
+nothing needs a connection. Two more are there when you want them:
 
 ```sh
-npx @divine-creative-ministries/bible-cli passage "John 3:16"
+bible db download-syntax    # who does what to whom
+bible db download-lxx       # the Greek Old Testament, and what the New Testament takes from it
 ```
 
-For agents, add the study methodology to your project:
+To try it without installing anything, run `npx @divine-creative-ministries/bible-cli passage "John 3:16"`. To choose
+when to download, set `BIBLE_CLI_NO_AUTO_DOWNLOAD=1` and use `bible db download`.
+
+**For a coding agent** (Claude Code, Codex, opencode, or anything with a shell), add the study method to your project:
 
 ```sh
 bible agent-setup claude          # this project: .claude/skills/bible-study/SKILL.md
@@ -68,13 +61,59 @@ bible agent-setup claude --user   # every session on this machine: ~/.claude/ski
 bible agent-setup generic         # appends a section to AGENTS.md (codex, opencode, …)
 ```
 
-Or run it as an MCP server: `bible mcp` (stdio) exposes all commands as tools,
-and `bible mcp --http` serves the read-only tools over Streamable HTTP.
+## What you can ask
 
-**No install at all:** a hosted endpoint runs at **`https://mcp.biblecli.org/mcp`**.
-See [Connect an AI app](#connect-an-ai-app) to add it to Cursor, Grok Bot, Claude,
-or ChatGPT. The study methodology reaches the model through the MCP server's
-instructions, in clients that use them.
+### Who does what
+
+![Where does God remember? bible syntax --subject H430 --verb H2142 finds 23 clauses, and only 4 of them write the word God: Genesis 5, Exodus 2, Leviticus 4, Nehemiah 6, Psalms 4, Hosea 2.](docs/readme/remembers.webp)
+
+A word search for “God remembered” misses most of these, because the verse often says only “I” or “He.” `bible syntax`
+searches the clauses, and knows who each verb and pronoun is about. It needs `bible db download-syntax`.
+
+### Where a word falls
+
+![Covenant on the fan of 66 books. The Hebrew word comes 284 times, most in Genesis and Deuteronomy with 27 each, then Jeremiah 24, Joshua 22, Psalms 21, Ezekiel 18 and 2 Chronicles 17. The Greek word comes 33 times, 17 of them in Hebrews.](docs/readme/covenant.webp)
+
+```sh
+bible freq --strongs H1285 --by-book     # the Hebrew word
+bible freq --strongs G1242 --by-book     # the Greek one
+```
+
+### What the New Testament is hearing
+
+![1,107 gold threads over the fan of 66 books. Each one joins a New Testament verse to an Old Testament verse that shares five Greek words or more in a row with it.](docs/readme/threads.webp)
+
+The links are worked out from the Greek: the New Testament's words beside the Greek Old Testament's. These are only the
+strongest ones, five words or more in a row, with chance matches left out. They need `bible db download-lxx`.
+
+```sh
+bible quotes "Heb 10:5-7"         # what these verses take up
+bible before "John 1:5"           # what a reader has already heard on the way here
+bible parallels "2 Kings 18:13"   # the same story told elsewhere
+```
+
+### And word by word
+
+```sh
+bible interlinear "John 1:5"      # every word: the Greek, its form, its meaning, and who "it" is
+bible word G2638                  # what a word means, and how it's used
+bible compare "John 1:5" -t all   # where the translations differ
+bible variants "John 1:18"        # where the Greek editions differ
+```
+
+## The study method
+
+![Five steps. Read the whole passage first, and what's around it. Notice: write down what it says before asking anybody. Follow every other place its words come up, earlier ones first. Test: look for the verse that would prove you wrong. Tell: say what the text says, and what's only your view.](docs/readme/method.webp)
+
+The study method comes with the tool, as a skill for coding agents and as instructions from the MCP server. It keeps
+three things apart: what the text says, what was counted, and what somebody concludes. Commentary is other people's
+reading, so it's named as that and never leaned on. The whole method is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+
+## What's inside
+
+![443,074 words, each one taken apart: 300,602 Hebrew, 4,826 Aramaic and 137,646 Greek. Also 344,799 cross-references, 145,959 clauses, 26,125 places with the same wording, 4,269 people and places, 23,692 dictionary entries, and 4 open English translations.](docs/readme/inside.webp)
+
+Everything is free to share, and everything names its source. [The data](#the-data) has the whole list.
 
 ## Connect an AI app
 
@@ -185,56 +224,19 @@ option may not appear on every account.
 As an alternative to the hosted server, `bible mcp` runs on your own machine over
 stdio. It adds the `sql` tool and the `study_*` reading-session tools, for 36
 tools in all, and those session tools write to local files. It needs the
-[npm package](#install), and it downloads its databases from this repository's
+[npm package](#start-in-a-minute), and it downloads its databases from this repository's
 GitHub releases on first use. It isn't part of the plugin, which is remote-only.
-
-## Privacy
-
-The [privacy policy](https://biblecli.org/privacy/) covers the hosted server, the
-website, and the CLI. See also the [terms](https://biblecli.org/terms/) and the
-[support page](https://biblecli.org/support/).
-
-The server's code does not store tool arguments or results. Railway, which hosts
-the server, keeps HTTP request logs that include IP address, user agent, path,
-timing, and status code. Your AI client's own privacy policy also applies.
-
-## Network endpoints
-
-Installing the plugin downloads it from GitHub. After that, its only network call
-is to `https://mcp.biblecli.org/mcp`, which receives the arguments of each tool
-call. The plugin has no telemetry and uses no accounts or credentials. It has no
-hooks or scripts, and it runs no server on your machine.
-
-The hosted server is read-only and serves 27 tools, without `sql` or the `study_*`
-tools.
-
-## Bring your own translation
-
-Only openly-licensed translations can ship with the tool — but you can import
-a translation you have licensed access to (ESV, NIV, NASB, CSB, …) for
-personal study:
-
-```sh
-bible import ./esv-usfm --id ESV --name "English Standard Version"
-```
-
-Accepts a USFM folder, zip, or single file, or a TSV of
-`<reference><TAB><text>` lines. The import lands in a **local-only** database
-(`bible-user.db`) that is never uploaded, shared, or included in releases —
-the same posture as a music player playing your own files. Once imported, the
-translation works everywhere a translation id does: `passage -t ESV`,
-`compare` (included in `all`), `read`, full-text `search`, `freq --word`, and
-`BIBLE_TRANSLATION=ESV` makes it the default. Imported texts carry verse text
-only — the original-language layer (morphology, Strong's, interlinear) stays
-anchored to the shipped tagged data. Remove with
-`bible import x --id ESV --remove`.
+`bible mcp --http` serves the read-only tools over Streamable HTTP instead.
 
 ## Commands
 
-Every command supports `--json` (machine-readable output), forgiving references
-(`John 3:16-18`, `jn 3 16`, `1jn2:5`, `Psalm 23`, `Gen 1:1-2:3`), scoping
-(`--book Isaiah`, `--book Gen-Deu`, `--book ot`), and helpful errors
+Every command takes `--json`, understands loose references (`jn 3 16`, `1jn2:5`, `Gen 1:1-2:3`), can be kept to part of
+the Bible (`--book Isaiah`, `--book Gen-Deu`, `--book ot`), and helps when you mistype
 (`Unknown book 'Pslams'. Did you mean: Psalms…`).
+
+<details>
+<summary><b>All 37 commands</b></summary>
+<br>
 
 <!-- commands:start -->
 | Command | What it does |
@@ -278,6 +280,29 @@ Every command supports `--json` (machine-readable output), forgiving references
 | `doctor` | Diagnose the installation: platform, native SQLite driver, databases, integrity. Run this first when anything misbehaves. |
 <!-- commands:end -->
 
+</details>
+
+## Bring your own translation
+
+Only openly-licensed translations can ship with the tool — but you can import
+a translation you have licensed access to (ESV, NIV, NASB, CSB, …) for
+personal study:
+
+```sh
+bible import ./esv-usfm --id ESV --name "English Standard Version"
+```
+
+Accepts a USFM folder, zip, or single file, or a TSV of
+`<reference><TAB><text>` lines. The import lands in a **local-only** database
+(`bible-user.db`) that is never uploaded, shared, or included in releases —
+the same posture as a music player playing your own files. Once imported, the
+translation works everywhere a translation id does: `passage -t ESV`,
+`compare` (included in `all`), `read`, full-text `search`, `freq --word`, and
+`BIBLE_TRANSLATION=ESV` makes it the default. Imported texts carry verse text
+only — the original-language layer (morphology, Strong's, interlinear) stays
+anchored to the shipped tagged data. Remove with
+`bible import x --id ESV --remove`.
+
 ## The data
 
 All redistributable, all attributed (see `bible licenses`):
@@ -305,7 +330,9 @@ counts, versification edge cases (Psalm titles, Malachi 3/4, Joel 2/3),
 Ketiv/Qere handling, and morphology-code coverage — the build fails loudly
 rather than shipping silently wrong data.
 
-## Design notes
+<details>
+<summary><b>Design notes</b></summary>
+<br>
 
 - **Verse IDs** are integers (`BBCCCVVV`; Gen 1:1 = `1001001`) on a KJV-English
   spine; Hebrew/Greek versification differences are mapped at build time and
@@ -329,7 +356,11 @@ rather than shipping silently wrong data.
   what is OBSERVED, what is PATTERN, and what is INFERENCE — with anything
   from outside the corpus labeled as interpretive tradition.
 
-## Known limitations (honest edges)
+</details>
+
+<details>
+<summary><b>Known limits</b></summary>
+<br>
 
 - `--edition` Greek texts are reconstructed from TAGNT's word-set + variant
   apparatus — accurate wording, but not a facsimile of a printed edition's
@@ -342,6 +373,28 @@ rather than shipping silently wrong data.
   English word.
 - The Swete LXX digitization lacks Ecclesiastes; Daniel uses Theodotion (which
   the NT normally follows).
+
+</details>
+
+## Privacy
+
+The [privacy policy](https://biblecli.org/privacy/) covers the hosted server, the
+website, and the CLI. See also the [terms](https://biblecli.org/terms/) and the
+[support page](https://biblecli.org/support/).
+
+The server's code does not store tool arguments or results. Railway, which hosts
+the server, keeps HTTP request logs that include IP address, user agent, path,
+timing, and status code. Your AI client's own privacy policy also applies.
+
+## Network endpoints
+
+Installing the plugin downloads it from GitHub. After that, its only network call
+is to `https://mcp.biblecli.org/mcp`, which receives the arguments of each tool
+call. The plugin has no telemetry and uses no accounts or credentials. It has no
+hooks or scripts, and it runs no server on your machine.
+
+The hosted server is read-only and serves 27 tools, without `sql` or the `study_*`
+tools.
 
 ## Roadmap
 

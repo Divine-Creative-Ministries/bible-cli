@@ -1,7 +1,7 @@
 # Bible CLI plugin
 
 This plugin connects your AI client to the hosted Bible CLI MCP server and adds a
-`bible-study` skill. The server has 25 read-only tools over four English
+`bible-study` skill. The server has 27 read-only tools over four English
 translations, tagged Hebrew and Greek with morphology and clause syntax, lexicons,
 cross-references, and computed quotation links.
 
