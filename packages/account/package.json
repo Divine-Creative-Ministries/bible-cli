@@ -1,0 +1,12 @@
+{
+  "name": "@bible-cli/account",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Being signed in on a computer or in a browser: one account and one study, and how they stay in step with your phone and your agents.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./browser": "./src/browser.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run" },
+  "dependencies": { "@bible-cli/api-schema": "0.0.0", "@bible-cli/open-light": "0.0.0", "@bible-cli/study": "0.0.0" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "~6.0.3", "vitest": "^5.1.0" }
+}

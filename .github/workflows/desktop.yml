@@ -1,0 +1,151 @@
+# The desktop app for Windows and Linux. It's built on Linux, which can make both,
+# then opened and tried on a real Windows and a real Ubuntu (apps/desktop/try.mjs).
+# What comes out is kept with the run, for apps/desktop/release.mjs to put online.
+# The Mac's is made on a Mac, where the certificate is: see apps/desktop/README.md.
+name: Desktop app for Windows and Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop-builds]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build both
+    # the one T3 Code builds on: its own check of what Linux it needs doesn't work on an older one
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 26.15.0
+      - name: Make room
+        # takes a minute, so it goes on while the rest comes down
+        run: nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &
+      - name: Get what it's built with
+        run: |
+          npm install --global pnpm@12.26.0
+          sudo apt-get update -o Acquire::Languages=none
+          sudo apt-get install -y libsecret-1-dev pkg-config imagemagick patchelf
+      - name: Get the Bibles it carries
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download desktop-packs --repo "$GITHUB_REPOSITORY" --pattern 'bible-mobile-*.db' --dir apps/mobile/packs
+      - name: Get our own packages
+        working-directory: app
+        run: npm ci --workspace @bible-cli/desktop --no-audit --no-fund
+      - name: Linux
+        working-directory: app
+        run: node apps/desktop/make.mjs pack linux x64
+      - name: Windows
+        working-directory: app
+        run: node apps/desktop/make.mjs pack win x64 built
+      - name: What came out
+        run: ls -la app/apps/desktop/out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop
+          path: |
+            app/apps/desktop/out/*.AppImage
+            app/apps/desktop/out/*.deb
+            app/apps/desktop/out/*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  linux:
+    name: Try it on Ubuntu (${{ matrix.kind }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [deb, AppImage]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/desktop
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop
+          path: got
+      # the way somebody would: nothing is turned off to make it open
+      - name: Install it
+        run: |
+          sudo apt-get update -o Acquire::Languages=none
+          sudo apt-get install -y xvfb dbus-x11
+          if [ "${{ matrix.kind }}" = deb ]; then
+            sudo apt-get install -y ./got/*.deb
+            dpkg -s bible-cli
+            test "$(dpkg-query -W -f '${Version}' bible-cli)" = "$(node -p "require('./apps/desktop/package.json').version")"
+            echo "APP=/usr/bin/bible-cli" >> "$GITHUB_ENV"
+          else
+            chmod +x got/*.AppImage
+            echo "APP=$(ls "$PWD"/got/*.AppImage)" >> "$GITHUB_ENV"
+          fi
+      - name: Try it
+        run: xvfb-run -a -s '-screen 0 1440x900x24' dbus-run-session -- node apps/desktop/try.mjs "$APP" tried
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tried-${{ matrix.kind }}
+          path: tried
+          retention-days: 14
+
+  windows:
+    name: Try it on Windows
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/desktop
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop
+          path: got
+      - name: Install it
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem got -Filter *.exe)[0].FullName
+          Start-Process -Wait -FilePath $setup -ArgumentList '/S'
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Bible CLI.exe' | Select-Object -First 1
+          if (-not $app) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 | Select-Object FullName; throw 'It was not installed.' }
+          $listed = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'Bible CLI*' | Select-Object DisplayName, DisplayVersion, Publisher
+          $listed | Format-List
+          $ours = (Get-Content apps/desktop/package.json | ConvertFrom-Json).version
+          if ($listed.DisplayName -ne 'Bible CLI' -or $listed.DisplayVersion -ne $ours) { throw "Windows lists it under another name or version than $ours." }
+          Get-Process 'Bible CLI' -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter '*Bible*' | Select-Object FullName
+          "APP=$($app.FullName)" >> $env:GITHUB_ENV
+      - name: Try it
+        shell: pwsh
+        run: node apps/desktop/try.mjs "$env:APP" tried
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tried-windows
+          path: tried
+          retention-days: 14

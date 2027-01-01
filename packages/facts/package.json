@@ -1,0 +1,12 @@
+{
+  "name": "@bible-cli/facts",
+  "version": "0.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN tools/README.md",
+  "description": "Who and where in the Bible: everyone it names and their families, every place and how sure we are of it, and maps of then and today. The data is scholars', and tools/ makes it. The dates and the journeys are lists Claude wrote from named sources.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts", "./words": "./src/words.ts", "./map": "./src/map.ts", "./time": "./src/time.ts", "./family": "./src/family.ts", "./letters": "./src/letters.ts", "./journeys": "./src/journeys.ts", "./browse": "./src/browse.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "~6.0.3", "vitest": "^5.1.0" }
+}

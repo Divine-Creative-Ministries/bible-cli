@@ -1,0 +1,18 @@
+{
+  "name": "@bible-cli/files",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "audio.biblecli.org and packs.biblecli.org: our own addresses for the recordings and the Bible packs. Cloudflare Worker.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@bible-cli/scripture": "0.0.0",
+    "@cloudflare/workers-types": "^5.20261104.1",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.157.0"
+  }
+}

@@ -1,0 +1,631 @@
+{
+  "generated_from": "bible-cli v0.6.0",
+  "groups": [
+    {
+      "title": "Reading",
+      "commands": [
+        {
+          "name": "passage",
+          "usage": "passage <ref>",
+          "summary": "Read a passage, or several.",
+          "options": [
+            {
+              "flags": "-t, --translation <ids>",
+              "description": "translation(s), comma-separated or 'all' (default BSB)"
+            },
+            {
+              "flags": "-c, --context <n>",
+              "description": "include N verses of surrounding context"
+            }
+          ]
+        },
+        {
+          "name": "read",
+          "usage": "read <scope>",
+          "summary": "Read the text sequentially, paged into context-sized chunks — study by reading, not just querying.",
+          "options": [
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation (default BSB)"
+            },
+            {
+              "flags": "--chunk <n>",
+              "description": "which chunk to read (1-based; default 1)"
+            },
+            {
+              "flags": "--chunk-size <chars>",
+              "description": "target characters per chunk (default 36000, which reads Genesis in 6)"
+            }
+          ]
+        },
+        {
+          "name": "outline",
+          "usage": "outline <book>",
+          "summary": "The shape of a whole book in one call: every chapter with its opening words, size, and most distinctive vocabulary.",
+          "options": [
+            {
+              "flags": "--paragraphs",
+              "description": "by the text's own paragraphs, which often run across the chapters"
+            },
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation for incipits (default BSB)"
+            }
+          ]
+        },
+        {
+          "name": "study",
+          "usage": "study [command]",
+          "summary": "Inductive reading sessions: a durable cursor over a scope plus a verse-anchored notebook — read, observe, record; search follows observation. Start with: bible study start Genesis",
+          "options": []
+        },
+        {
+          "name": "search",
+          "usage": "search <query>",
+          "summary": "Full-text search.",
+          "options": [
+            {
+              "flags": "-t, --translation <ids>",
+              "description": "translation(s) (default BSB)"
+            },
+            {
+              "flags": "-b, --book <scope>",
+              "description": "limit to book/range/testament: 'Isaiah', 'Gen-Deu', 'ot', 'nt'"
+            },
+            {
+              "flags": "--phrase",
+              "description": "treat the query as an exact phrase"
+            },
+            {
+              "flags": "--stem",
+              "description": "stemmed search (matches loved/loving/loves for love)"
+            },
+            {
+              "flags": "--count",
+              "description": "print only the match count"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max results (default 20)"
+            }
+          ]
+        },
+        {
+          "name": "compare",
+          "usage": "compare <ref>",
+          "summary": "Compare a verse across translations.",
+          "options": [
+            {
+              "flags": "-t, --translation <ids>",
+              "description": "translations to compare (default 'all')"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Original languages",
+      "commands": [
+        {
+          "name": "interlinear",
+          "usage": "interlinear <ref>",
+          "summary": "Word-by-word original language with English.",
+          "options": []
+        },
+        {
+          "name": "original",
+          "usage": "original <ref>",
+          "summary": "Original-language text of a passage, or several.",
+          "options": [
+            {
+              "flags": "--edition <e>",
+              "description": "Greek edition: na27|na28|sbl|tr|byz|wh|treg|tyn (default: modern critical stream)"
+            },
+            {
+              "flags": "--variants",
+              "description": "include non-default variant words with their edition flags"
+            }
+          ]
+        },
+        {
+          "name": "syntax",
+          "usage": "syntax",
+          "summary": "Clause search over the MACULA treebanks: who did what to whom.",
+          "options": [
+            {
+              "flags": "--subject <q>",
+              "description": "Strong's number or lemma that must appear in the clause's subject"
+            },
+            {
+              "flags": "--verb <q>",
+              "description": "Strong's number or lemma of the clause's verb (or copula)"
+            },
+            {
+              "flags": "--object <q>",
+              "description": "Strong's number or lemma in the clause's (direct or second) object"
+            },
+            {
+              "flags": "--role-any <q>",
+              "description": "Strong's number or lemma appearing in any role of the clause"
+            },
+            {
+              "flags": "--negated",
+              "description": "only clauses the trees mark as negated (Hebrew לא/אל/אין, Greek οὐ/μή family)"
+            },
+            {
+              "flags": "-b, --book <scope>",
+              "description": "limit scope: book, range, 'ot', 'nt'"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max clauses listed (default 20)"
+            }
+          ]
+        },
+        {
+          "name": "lemma",
+          "usage": "lemma <query>",
+          "summary": "Occurrences of a lemma or Strong's number.",
+          "options": [
+            {
+              "flags": "-b, --book <scope>",
+              "description": "limit scope: book, range, 'ot', 'nt'"
+            },
+            {
+              "flags": "--count",
+              "description": "only counts"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max occurrences listed (default 50)"
+            }
+          ]
+        },
+        {
+          "name": "word",
+          "usage": "word <query>",
+          "summary": "Word study: lexicon entries + usage stats.",
+          "options": []
+        },
+        {
+          "name": "morph",
+          "usage": "morph <ref>",
+          "summary": "Full parse of every word in a verse.",
+          "options": []
+        },
+        {
+          "name": "grep-morph",
+          "usage": "grep-morph",
+          "summary": "Search by grammatical form.",
+          "options": [
+            {
+              "flags": "--lang <l>",
+              "description": "H (Hebrew), A (Aramaic), G (Greek)"
+            },
+            {
+              "flags": "--pos <p>",
+              "description": "verb, noun, adjective, pronoun, article, preposition, conjunction, particle, suffix, adverb"
+            },
+            {
+              "flags": "--stem <s>",
+              "description": "Hebrew binyan: qal, niphal, piel, pual, hiphil, hophal, hithpael, …"
+            },
+            {
+              "flags": "--tense <t>",
+              "description": "Greek: aorist, present, perfect…; Hebrew: perfect, imperfect, wayyiqtol, participle, …"
+            },
+            {
+              "flags": "--voice <v>",
+              "description": "Greek: active, middle, passive, middle-passive"
+            },
+            {
+              "flags": "--mood <m>",
+              "description": "Greek: indicative, subjunctive, optative, imperative, infinitive, participle"
+            },
+            {
+              "flags": "--person <p>",
+              "description": "1, 2, 3"
+            },
+            {
+              "flags": "--gender <g>",
+              "description": "masculine, feminine, neuter, common"
+            },
+            {
+              "flags": "--number <n>",
+              "description": "singular, plural, dual"
+            },
+            {
+              "flags": "--case <c>",
+              "description": "Greek: nominative, genitive, dative, accusative, vocative"
+            },
+            {
+              "flags": "--state <s>",
+              "description": "Hebrew: absolute, construct, determined"
+            },
+            {
+              "flags": "--morph <glob>",
+              "description": "raw morphology code GLOB, e.g. 'V-2A*' or 'HVqw*'"
+            },
+            {
+              "flags": "-b, --book <scope>",
+              "description": "book / range / 'ot' / 'nt'"
+            },
+            {
+              "flags": "--count",
+              "description": "only counts (by lemma)"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max listed (default 50)"
+            }
+          ]
+        },
+        {
+          "name": "variants",
+          "usage": "variants <ref>",
+          "summary": "Textual variants for a verse or short range, repackaged from the tagged data: per-edition Greek texts with edition-disputed words (NT), Masoretic Ketiv/Qere and LXX-stream readings (OT), and alternate Hebrew/Greek versification. Printed-edition-level evidence, not a manuscript apparatus.",
+          "options": []
+        }
+      ]
+    },
+    {
+      "title": "Pattern analysis",
+      "commands": [
+        {
+          "name": "survey",
+          "usage": "survey <query>",
+          "summary": "Corpus dossier for a topic — run this FIRST in any study. Accepts a Strong's number, original-language lemma, English word, or passage.",
+          "options": [
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation for English-word statistics (default BSB)"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "items per section (default 8)"
+            },
+            {
+              "flags": "--wait",
+              "description": "hold back the links readers voted for, and say only how many there are"
+            }
+          ]
+        },
+        {
+          "name": "before",
+          "usage": "before <ref>",
+          "summary": "What a reader has already heard on the way to a passage, in reading order: earlier places with its wording, its telling words together, or a link readers made, and where its words and names came up first.",
+          "options": [
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation for the text (default BSB)"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "most places listed (default 14)"
+            },
+            {
+              "flags": "--wait",
+              "description": "hold back the links readers voted for, and say only how many there are"
+            }
+          ]
+        },
+        {
+          "name": "quotes",
+          "usage": "quotes <ref>",
+          "summary": "OT-in-NT parallels computed from the Greek (LXX vs NT), in confidence tiers: quotation (5+ word run), allusion (4-word run), echo (shared rare vocabulary).",
+          "options": [
+            {
+              "flags": "--tier <t>",
+              "description": "minimum tier: 'quotation' | 'allusion' | 'echo' (default: allusion — echoes are speculative)"
+            },
+            {
+              "flags": "--min-words <n>",
+              "description": "minimum shared word run for run tiers (default 4)"
+            },
+            {
+              "flags": "--text",
+              "description": "include the English text of the counterpart verses"
+            },
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation for --text"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max results (default 25)"
+            },
+            {
+              "flags": "--wait",
+              "description": "hold back the links readers voted for, and say only how many there are"
+            }
+          ]
+        },
+        {
+          "name": "parallels",
+          "usage": "parallels <ref>",
+          "summary": "Inner-biblical parallels within a testament, computed from original-language lemma runs (Kings↔Chronicles, Psalm doublets, Synoptics, Jude↔2 Peter), in confidence tiers: parallel (5+ lemma run), allusion (4), echo (3 rare lemmas).",
+          "options": [
+            {
+              "flags": "--tier <t>",
+              "description": "minimum tier: 'parallel' | 'allusion' | 'echo' (default: allusion — echoes are speculative)"
+            },
+            {
+              "flags": "--no-text",
+              "description": "omit the counterpart passage text"
+            },
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation for counterpart text (default BSB)"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max results (default 15)"
+            }
+          ]
+        },
+        {
+          "name": "xref",
+          "usage": "xref <ref>",
+          "summary": "Ranked cross-references.",
+          "options": [
+            {
+              "flags": "--min-votes <n>",
+              "description": "minimum helpfulness votes (default 5)"
+            },
+            {
+              "flags": "--text",
+              "description": "include the target verse text"
+            },
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation for --text (default BSB)"
+            },
+            {
+              "flags": "--reverse",
+              "description": "also list verses that reference THIS verse"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max results (default 20)"
+            },
+            {
+              "flags": "--wait",
+              "description": "hold back the links readers voted for, and say only how many there are"
+            }
+          ]
+        },
+        {
+          "name": "freq",
+          "usage": "freq",
+          "summary": "Frequency distribution.",
+          "options": [
+            {
+              "flags": "--strongs <id>",
+              "description": "Strong's number (true token counts from tagged text)"
+            },
+            {
+              "flags": "--lemma <l>",
+              "description": "original-language lemma"
+            },
+            {
+              "flags": "--word <w>",
+              "description": "English word (counts verses containing it, per translation)"
+            },
+            {
+              "flags": "-t, --translation <id>",
+              "description": "translation for --word (default BSB)"
+            },
+            {
+              "flags": "--by-book",
+              "description": "group by book (default)"
+            },
+            {
+              "flags": "--by-testament",
+              "description": "group by testament"
+            }
+          ]
+        },
+        {
+          "name": "cooccur",
+          "usage": "cooccur [ref]",
+          "summary": "Co-occurrence analysis.",
+          "options": [
+            {
+              "flags": "--strongs <id...>",
+              "description": "two or more Strong's numbers: find verses containing all of them"
+            },
+            {
+              "flags": "--window <w>",
+              "description": "'verse' (default) or 'chapter'"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max results (default 30)"
+            }
+          ]
+        },
+        {
+          "name": "similar",
+          "usage": "similar <ref>",
+          "summary": "Passages sharing distinctive vocabulary with a passage (idf-weighted lemma overlap; lexical, not semantic).",
+          "options": [
+            {
+              "flags": "--cross-language",
+              "description": "look in the other testament, by the Septuagint's Greek for each Hebrew word"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max results (default 15)"
+            }
+          ]
+        },
+        {
+          "name": "name",
+          "usage": "name <query>",
+          "summary": "Who/what is this? Individualised persons and places.",
+          "options": [
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max individuals listed (default 12)"
+            }
+          ]
+        },
+        {
+          "name": "pattern",
+          "usage": "pattern",
+          "summary": "Original-language formula search: find verses where a sequence of Strong's numbers and/or original-script lemmas occurs in order, with observed-vs-expected concentration by book. Original-language only — English words are not accepted (find Strong's numbers with 'bible word').",
+          "options": [
+            {
+              "flags": "--formula <items>",
+              "description": "space-separated Strong's numbers (H430, G26, H2617a) and/or original-script lemmas, in order"
+            },
+            {
+              "flags": "--scope <s>",
+              "description": "limit scope: 'ot', 'nt', a book, or a range ('Gen-Deu')"
+            },
+            {
+              "flags": "--slack <n>",
+              "description": "max intervening words allowed between consecutive items (default 0)"
+            },
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max sample matches listed (default 20)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Introspection",
+      "commands": [
+        {
+          "name": "books",
+          "usage": "books",
+          "summary": "List the 66 books with codes, chapter counts, and verse-id ranges",
+          "options": []
+        },
+        {
+          "name": "translations",
+          "usage": "translations",
+          "summary": "List available translations",
+          "options": []
+        },
+        {
+          "name": "editions",
+          "usage": "editions",
+          "summary": "List Greek NT editions available for --edition filters",
+          "options": []
+        },
+        {
+          "name": "morph-codes",
+          "usage": "morph-codes",
+          "summary": "Explain the morphology fields and their possible values",
+          "options": []
+        },
+        {
+          "name": "licenses",
+          "usage": "licenses",
+          "summary": "Data sources, licenses, and required attributions",
+          "options": []
+        },
+        {
+          "name": "ref",
+          "usage": "ref <text>",
+          "summary": "Parse and normalize a reference.",
+          "options": []
+        },
+        {
+          "name": "schema",
+          "usage": "schema [table]",
+          "summary": "Show CREATE TABLE statements for the scripture databases (core + attached study/lxx/user), plus notes on verse-id encoding and query conventions.",
+          "options": []
+        },
+        {
+          "name": "sql",
+          "usage": "sql <query>",
+          "summary": "Run a read-only SQL query against the scripture databases (core, plus study/lxx/user when installed, attached under those schema names). Discover tables with 'bible schema'.",
+          "options": [
+            {
+              "flags": "-l, --limit <n>",
+              "description": "max rows returned (default 200)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Infrastructure",
+      "commands": [
+        {
+          "name": "db",
+          "usage": "db [action]",
+          "summary": "Manage the local databases: status | download | path",
+          "options": []
+        },
+        {
+          "name": "mcp",
+          "usage": "mcp",
+          "summary": "Run as an MCP (Model Context Protocol) server: stdio by default, or --http for remote connectors (Claude web/mobile, ChatGPT, ...)",
+          "options": [
+            {
+              "flags": "--http",
+              "description": "serve MCP over Streamable HTTP instead of stdio"
+            },
+            {
+              "flags": "--port <n>",
+              "description": "port for --http (default 8080, or $PORT)"
+            }
+          ]
+        },
+        {
+          "name": "agent-setup",
+          "usage": "agent-setup [harness]",
+          "summary": "Write the study-methodology guidance for an agent harness: claude | codex | opencode | generic",
+          "options": [
+            {
+              "flags": "--dir <path>",
+              "description": "project directory to write into (default: cwd)"
+            },
+            {
+              "flags": "--user",
+              "description": "install for every session on this machine instead of one project (claude: ~/.claude/skills; codex: ~/.codex/AGENTS.md; opencode: ~/.config/opencode/AGENTS.md)"
+            },
+            {
+              "flags": "--stdout",
+              "description": "print to stdout instead of writing files"
+            }
+          ]
+        },
+        {
+          "name": "import",
+          "usage": "import <path>",
+          "summary": "Import a translation you have licensed access to (USFM folder/zip/file, or TSV lines of '<ref><TAB><text>') into a local-only database for personal study.",
+          "options": [
+            {
+              "flags": "--id <id>",
+              "description": "short translation id to register (e.g. ESV, NIV84)"
+            },
+            {
+              "flags": "--name <name>",
+              "description": "full translation name (default: the id)"
+            },
+            {
+              "flags": "--language <code>",
+              "description": "ISO language code"
+            },
+            {
+              "flags": "--remove",
+              "description": "remove this translation id from the local database instead of importing"
+            }
+          ]
+        },
+        {
+          "name": "doctor",
+          "usage": "doctor",
+          "summary": "Diagnose the installation: platform, native SQLite driver, databases, integrity. Run this first when anything misbehaves.",
+          "options": []
+        }
+      ]
+    }
+  ]
+}

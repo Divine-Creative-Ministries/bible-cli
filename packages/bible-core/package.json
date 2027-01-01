@@ -5,32 +5,32 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
     },
     "./canon": {
-      "types": "./dist/canon.d.ts",
-      "default": "./dist/canon.js"
+      "types": "./src/canon.ts",
+      "default": "./src/canon.ts"
     },
     "./refparse": {
-      "types": "./dist/refparse.d.ts",
-      "default": "./dist/refparse.js"
+      "types": "./src/refparse.ts",
+      "default": "./src/refparse.ts"
     },
     "./format": {
-      "types": "./dist/format.d.ts",
-      "default": "./dist/format.js"
+      "types": "./src/format.ts",
+      "default": "./src/format.ts"
     },
     "./units": {
-      "types": "./dist/units.d.ts",
-      "default": "./dist/units.js"
+      "types": "./src/units.ts",
+      "default": "./src/units.ts"
     },
     "./parsing": {
-      "types": "./dist/parsing.d.ts",
-      "default": "./dist/parsing.js"
+      "types": "./src/parsing.ts",
+      "default": "./src/parsing.ts"
     }
   },
   "files": [
@@ -40,13 +40,12 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Divine-Creative-Ministries/bible-cli.git",
-    "directory": "packages/bible-core"
+    "directory": "apps/bible-cli/packages/bible-core"
   },
   "publishConfig": {
     "access": "public"

@@ -4,9 +4,16 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+  # the study tools and the MCP server
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/bible-cli
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,26 +23,47 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  # Older-glibc smoke: Debian bookworm (glibc 2.36) mirrors the sandboxed
-  # environments (ChatGPT/Codex containers, older distros) where prebuilt
-  # native binaries have broken before. The tarball is packed on the host
-  # (packing the dev tree is not what end users do), then installed inside
-  # the container exactly as a user would. node:20-bookworm keeps a
-  # toolchain so a source-build fallback is also exercised.
+  # the apps, the account server and everything they share
+  apps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run packs -- all
+      - run: bash scripts/sync-bible-core.sh --check
+      - run: npm run typecheck
+      - run: npm test
+
+  # the package as people get it, with the reader in it
   pack:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
+      - run: npm run packs -- BSB
+      - run: npm ci
+        working-directory: apps/bible-cli
+      - run: node scripts/reader.mjs --must
+        working-directory: apps/bible-cli
       - run: npm pack
+        working-directory: apps/bible-cli
       - uses: actions/upload-artifact@v4
         with:
           name: npm-tarball
-          path: '*bible-cli-*.tgz'
+          path: 'apps/bible-cli/*bible-cli-*.tgz'
 
+  # Older-glibc smoke: Debian bookworm (glibc 2.36) mirrors the sandboxed
+  # environments (ChatGPT/Codex containers, older distros) where prebuilt
+  # native binaries have broken before. The tarball is installed inside the
+  # container exactly as a user would. node:20-bookworm keeps a toolchain so a
+  # source-build fallback is also exercised, and there the reader only says what
+  # it needs.
   compat-smoke:
     needs: pack
     runs-on: ubuntu-latest
@@ -51,20 +79,34 @@ jobs:
         run: |
           mkdir /tmp/smoke && cd /tmp/smoke
           npm init -y >/dev/null
-          npm install "$GITHUB_WORKSPACE"/*bible-cli-*.tgz
+          # strict, so a dependency that refuses this Node is caught here and not by somebody installing it
+          npm install --engine-strict "$GITHUB_WORKSPACE"/*bible-cli-*.tgz
           npx bible doctor || true
           npx bible ref "jn 3 16" --json
           npx bible passage "John 3:16" | grep -q "loved the world" && echo "compat OK"
+          case "$(node --version)" in
+            v20.*) npx bible "John 3:16" 2>&1 | grep -q "needs Node 22.13" && echo "older Node told OK" ;;
+            *) npx bible "John 3:16" | grep -q "loved the world" && echo "reader OK" ;;
+          esac
+      # with neither driver installed, Node's own SQLite reads the same databases
+      - name: Without the optional packages
+        if: startsWith(matrix.image, 'node:22')
+        run: |
+          mkdir /tmp/without && cd /tmp/without
+          npm init -y >/dev/null
+          npm install --omit=optional "$GITHUB_WORKSPACE"/*bible-cli-*.tgz
+          npx bible passage "John 3:16" | grep -q "loved the world" && echo "built-in OK"
 
   package-smoke:
+    needs: pack
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm ci
-      - run: npm pack
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-tarball
       - name: Install packed tarball into a clean directory and run it
         run: |
           mkdir /tmp/smoke && cd /tmp/smoke
@@ -73,6 +115,9 @@ jobs:
           npx bible --version
           npx bible ref "jn 3 16" --json
           npx bible db status || true
+          # the reader has a Bible of its own, and a study to keep
+          npx bible "John 3:16" | grep -q "loved the world" && echo "reader OK"
+          npx bible notes add "so loved" --on "John 3:16" && npx bible notes | grep -q "so loved" && echo "notes OK"
           # with auto-download disabled, the no-data error must be helpful
           BIBLE_CLI_NO_AUTO_DOWNLOAD=1 npx bible passage "John 3:16" 2>&1 | grep -q "bible db download" && echo "opt-out message OK"
           # default behavior: first use auto-downloads from the release and answers

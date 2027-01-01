@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "bible-cli",
-      "source": "plugins/bible-cli"
+      "source": "apps/bible-cli/plugins/bible-cli"
     }
   ]
 }

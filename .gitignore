@@ -1,12 +1,27 @@
 node_modules/
 dist/
-.cache/
-data/dist/
-*.db
-*.db.tmp
-*.db.zst
+.expo/
+.wrangler/
+.dev.vars
+*.log
 .DS_Store
-
-# user-curated raw source drop — provenance lives here, never committed
-datasets/
+# native projects are generated (CNG)
+apps/mobile/ios/
+apps/mobile/android/
+# data packs are built in bible-cli and served, never committed (except the bundled BSB)
+apps/mobile/packs/*.db
+!apps/mobile/assets/packs/
+.env*.local
 .claude/
+# copied in when the terminal is built
+apps/terminal/packs/
+apps/terminal/times/
+# copied in when the gateway starts or is deployed (scripts/library.mjs)
+apps/gateway/public/dictionary/
+apps/gateway/public/study-notes/
+apps/gateway/public/footnotes/
+apps/gateway/public/senses/
+apps/gateway/public/finds/
+
+# what make.mjs pack makes
+apps/desktop/out/

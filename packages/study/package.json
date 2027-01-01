@@ -1,0 +1,19 @@
+{
+  "name": "@bible-cli/study",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Your study, on each of your devices: highlights, notes, questions, plans, research and reading history, and how they stay in step. Used by the phone app, the terminal and the desktop app.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./node": "./src/node.ts", "./consent": "./src/consent.ts", "./days": "./src/days.ts", "./edits": "./src/edits.ts", "./reportWords": "./src/reportWords.ts", "./links": "./src/links.ts", "./openLinks": "./src/openLinks.ts", "./plans": "./src/plans.ts", "./prayerWords": "./src/prayerWords.ts", "./ready": "./src/ready.ts", "./loginArt": "./src/loginArt.ts", "./noteDoc": "./src/noteDoc.ts", "./noteWords": "./src/noteWords.ts", "./providers": "./src/providers.ts", "./providerArt": "./src/providerArt.ts", "./tooLong": "./src/tooLong.ts", "./tries": "./src/tries.ts", "./writing": "./src/writing.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run" },
+  "dependencies": {
+    "@bible-cli/api-schema": "0.0.0",
+    "@bible-cli/open-light": "0.0.0",
+    "@divine-creative-ministries/bible-core": "0.1.0",
+    "@noble/ciphers": "2.5.0",
+    "@noble/curves": "2.5.2",
+    "@noble/hashes": "2.5.1"
+  },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "~6.0.3", "vitest": "^5.1.0" }
+}

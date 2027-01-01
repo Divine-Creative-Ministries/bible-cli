@@ -12,9 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    defaults:
+      run:
+        working-directory: apps/bible-cli
     steps:
       - name: See if the release has its files already
         id: released
+        working-directory: .
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,9 +52,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/') && steps.released.outputs.already != 'true'
         with:
           files: |
-            data/dist/bible-core.db.gz
-            data/dist/bible-study.db.gz
-            data/dist/bible-lxx.db.gz
-            data/dist/bible-syntax.db.gz
-            data/dist/manifest.json
-            data/dist/SHA256SUMS
+            apps/bible-cli/data/dist/bible-core.db.gz
+            apps/bible-cli/data/dist/bible-study.db.gz
+            apps/bible-cli/data/dist/bible-lxx.db.gz
+            apps/bible-cli/data/dist/bible-syntax.db.gz
+            apps/bible-cli/data/dist/manifest.json
+            apps/bible-cli/data/dist/SHA256SUMS

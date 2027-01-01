@@ -2,13 +2,16 @@ name: Regenerate docs
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'pipeline/build.ts', 'pipeline/syntax-sources.ts', 'scripts/gen-docs.ts']
+    paths: ['apps/bible-cli/src/**', 'apps/bible-cli/pipeline/build.ts', 'apps/bible-cli/pipeline/syntax-sources.ts', 'apps/bible-cli/scripts/gen-docs.ts']
 
 jobs:
   gen-docs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    defaults:
+      run:
+        working-directory: apps/bible-cli
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,11 +30,3 @@ jobs:
           else
             echo "docs already current"
           fi
-      - name: Nudge the landing page to sync
-        continue-on-error: true
-        run: |
-          curl -fsS -X POST \
-            -H "Authorization: Bearer ${{ secrets.LANDING_DISPATCH_TOKEN }}" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/Divine-Creative-Ministries/bible-cli-landing-page/dispatches \
-            -d '{"event_type":"bible-cli-updated"}' || echo "no dispatch token — landing syncs on its daily schedule"

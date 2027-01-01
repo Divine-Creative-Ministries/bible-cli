@@ -1,0 +1,205 @@
+[
+ {
+  "source_id": "berean-bsb",
+  "title": "Berean Standard Bible (BSB)",
+  "url": "https://berean.bible",
+  "license": "Public Domain",
+  "attribution": "The Holy Bible, Berean Standard Bible, BSB. Produced in cooperation with Bible Hub, Discovery Bible, unfoldingWord, Bible Aquifer, OpenBible.com, and the Berean Bible Translation Committee. Dedicated to the public domain."
+ },
+ {
+  "source_id": "ebible-kjv",
+  "title": "King James Version (KJV, 1769 text)",
+  "url": "https://ebible.org/find/show.php?id=eng-kjv2006",
+  "license": "Public Domain",
+  "attribution": "King James Version, public domain in most of the world (Crown patent applies within the UK)."
+ },
+ {
+  "source_id": "ebible-web",
+  "title": "World English Bible (WEB)",
+  "url": "https://ebible.org/find/show.php?id=eng-web",
+  "license": "Public Domain",
+  "attribution": "World English Bible (WEB), public domain. \"World English Bible\" is a trademark of eBible.org."
+ },
+ {
+  "source_id": "ebible-asv",
+  "title": "American Standard Version (1901)",
+  "url": "https://ebible.org/find/show.php?id=eng-asv",
+  "license": "Public Domain",
+  "attribution": "American Standard Version (1901), public domain."
+ },
+ {
+  "source_id": "openbible-xrefs",
+  "title": "OpenBible.info Cross References",
+  "url": "https://www.openbible.info/labs/cross-references/",
+  "license": "CC BY",
+  "attribution": "Cross-reference data from OpenBible.info (CC BY)."
+ },
+ {
+  "source_id": "stepbible-tahot",
+  "title": "STEPBible TAHOT — Translators Amalgamated Hebrew OT",
+  "url": "https://github.com/STEPBible/STEPBible-Data",
+  "license": "CC BY 4.0",
+  "attribution": "TAHOT data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0). Source: github.com/STEPBible/STEPBible-Data."
+ },
+ {
+  "source_id": "stepbible-tagnt",
+  "title": "STEPBible TAGNT — Translators Amalgamated Greek NT",
+  "url": "https://github.com/STEPBible/STEPBible-Data",
+  "license": "CC BY 4.0",
+  "attribution": "TAGNT data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0). Source: github.com/STEPBible/STEPBible-Data."
+ },
+ {
+  "source_id": "bdb-enhanced",
+  "title": "Brown-Driver-Briggs Hebrew Lexicon (Enhanced)",
+  "url": "https://github.com/unfoldingWord/Brown-Driver-Briggs-Enhanced",
+  "license": "Public Domain (BDB) + CC BY (enhancements)",
+  "attribution": "Brown-Driver-Briggs Lexicon of the Hebrew Bible (public domain); sense and stem enhancements CC BY, https://github.com/unfoldingWord/Brown-Driver-Briggs-Enhanced. Laid out again here, with some abbreviations spelled out and bare citations left out."
+ },
+ {
+  "source_id": "stepbible-tbesg",
+  "title": "STEPBible TBESG — Brief Greek Lexicon (extended Abbott-Smith)",
+  "url": "https://github.com/STEPBible/STEPBible-Data",
+  "license": "CC BY 4.0",
+  "attribution": "TBESG data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0). Laid out again here, with some abbreviations spelled out."
+ },
+ {
+  "source_id": "dodson",
+  "title": "Dodson Greek-English Lexicon",
+  "url": "https://github.com/biblicalhumanities/Dodson-Greek-Lexicon",
+  "license": "CC0 / Public Domain",
+  "attribution": "Public Domain Greek-English lexicon of the New Testament by John Jeffrey Dodson (CC0)."
+ },
+ {
+  "source_id": "stepbible-tipnr",
+  "title": "STEPBible TIPNR — Translators Individualised Proper Names",
+  "url": "https://github.com/STEPBible/STEPBible-Data",
+  "license": "CC BY 4.0",
+  "attribution": "TIPNR data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0)."
+ },
+ {
+  "source_id": "berean-bsb-tables",
+  "title": "Berean Standard Bible translation tables",
+  "url": "https://bereanbible.com/bsb_tables.tsv",
+  "license": "Public Domain",
+  "attribution": "BSB translation tables, Berean Bible. The Berean Bible and Majority Bible texts are dedicated to the public domain (2023-04-30). Used for English-word alignment only."
+ },
+ {
+  "source_id": "openbible-topics",
+  "title": "OpenBible.info Topical Bible",
+  "url": "https://www.openbible.info/topics/",
+  "license": "CC BY",
+  "attribution": "Topic votes from OpenBible.info (CC BY), used to find verses by what they are about."
+ },
+ {
+  "source_id": "opensearch-sparse",
+  "title": "OpenSearch neural sparse encoder (doc v3 distill)",
+  "url": "https://huggingface.co/opensearch-project/opensearch-neural-sparse-encoding-doc-v3-distill",
+  "license": "Apache 2.0",
+  "attribution": "Used once, ahead of time, to find words that mean the same thing. It is not in the app."
+ },
+ {
+  "source_id": "strongs-greek",
+  "title": "Strong's Greek Dictionary",
+  "url": "https://github.com/morphgnt/strongs-dictionary-xml",
+  "license": "CC0",
+  "attribution": "Strong's Dictionary of the Greek Testament (1890), public domain. XML by Ulrik Sandborg-Petersen."
+ },
+ {
+  "source_id": "strongs-hebrew",
+  "title": "Strong's Hebrew Dictionary",
+  "url": "https://github.com/openscriptures/HebrewLexicon",
+  "license": "CC BY 4.0",
+  "attribution": "Strong's Hebrew Dictionary (1890), from the Open Scriptures Hebrew Bible Project (CC BY 4.0)."
+ },
+ {
+  "source_id": "macula-hebrew",
+  "title": "MACULA Hebrew syntax trees",
+  "url": "https://github.com/Clear-Bible/macula-hebrew",
+  "license": "CC BY 4.0",
+  "attribution": "MACULA Hebrew Linguistic Datasets, Clear Bible, Inc. (CC BY 4.0)."
+ },
+ {
+  "source_id": "macula-greek",
+  "title": "MACULA Greek syntax trees",
+  "url": "https://github.com/Clear-Bible/macula-greek",
+  "license": "CC BY 4.0",
+  "attribution": "MACULA Greek Linguistic Datasets, Clear Bible, Inc. (CC BY 4.0)."
+ },
+ {
+  "source_id": "ebible-strongs",
+  "title": "Strong's numbers in the KJV, WEB and ASV",
+  "url": "https://ebible.org/",
+  "license": "Public Domain",
+  "attribution": "Strong's numbers for the King James Version, World English Bible and American Standard Version, from eBible.org."
+ },
+ {
+  "source_id": "brenton-greek",
+  "title": "The Septuagint in Greek, Brenton’s edition",
+  "url": "https://ebible.org/find/details.php?id=grcbrent",
+  "license": "Public Domain",
+  "attribution": "The Greek Septuagint compiled by Sir Lancelot C. L. Brenton (1851), from eBible.org."
+ },
+ {
+  "source_id": "brenton-english",
+  "title": "The Septuagint in English, Brenton’s translation",
+  "url": "https://ebible.org/find/details.php?id=eng-Brenton",
+  "license": "Public Domain",
+  "attribution": "Translation of the Greek Septuagint into English by Sir Lancelot C. L. Brenton (1851), from eBible.org."
+ },
+ {
+  "source_id": "openscriptures-lxx",
+  "title": "Open Scriptures Septuagint lemmas",
+  "url": "https://github.com/openscriptures/GreekResources",
+  "license": "CC BY 4.0",
+  "attribution": "Dictionary forms learnt from the Open Scriptures Septuagint Project’s LxxLemmas and Greek Word List (CC BY 4.0)."
+ },
+ {
+  "source_id": "macula-hebrew-lxx",
+  "title": "MACULA Hebrew: Greek equivalents",
+  "url": "https://github.com/Clear-Bible/macula-hebrew",
+  "license": "CC BY 4.0",
+  "attribution": "MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/ (CC BY 4.0). Used for the Greek each Hebrew word became."
+ },
+ {
+  "source_id": "tyndale-study-notes",
+  "title": "Tyndale Open Study Notes",
+  "url": "https://tyndaleopenresources.com",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Adapted from Tyndale Open Study Notes. The original work by Tyndale House Publishers is available for free at http://www.tyndaleopenresources.com."
+ },
+ {
+  "source_id": "tyndale-dictionary",
+  "title": "Tyndale Open Bible Dictionary",
+  "url": "https://tyndaleopenresources.com",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Adapted from Tyndale Open Bible Dictionary. The original work by Tyndale House Publishers is available for free at http://www.tyndaleopenresources.com."
+ },
+ {
+  "source_id": "openbible-echoes",
+  "title": "OpenBible.info cross-references",
+  "url": "https://www.openbible.info/labs/cross-references/",
+  "license": "CC BY",
+  "attribution": "Which echoes readers agree on: cross-references from OpenBible.info, CC BY."
+ },
+ {
+  "source_id": "translators-notes",
+  "title": "Translators’ notes",
+  "url": "https://ebible.org/Scriptures/",
+  "license": "Public domain",
+  "attribution": "The notes of the Berean Standard Bible, the King James Version, the World English Bible and the American Standard Version, and where all but the King James start their lines, from bereanbible.com and ebible.org."
+ },
+ {
+  "source_id": "ubs-greek",
+  "title": "UBS Dictionary of the Greek New Testament",
+  "url": "https://github.com/ubsicap/ubs-open-license",
+  "license": "CC BY-SA 4.0",
+  "attribution": "What a word means in each verse, adapted from the UBS Dictionary of the Greek New Testament, © United Bible Societies 2023, itself adapted from Louw and Nida’s Greek-English Lexicon of the New Testament Based on Semantic Domains, © United Bible Societies 1988, 1989."
+ },
+ {
+  "source_id": "ubs-hebrew",
+  "title": "UBS Dictionary of Biblical Hebrew",
+  "url": "https://github.com/ubsicap/ubs-open-license",
+  "license": "CC BY-SA 4.0",
+  "attribution": "What a word means in each verse, adapted from the UBS Dictionary of Biblical Hebrew, © United Bible Societies 2026, itself adapted from the Semantic Dictionary of Biblical Hebrew, © United Bible Societies 2000-2026."
+ }
+]

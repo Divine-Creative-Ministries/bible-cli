@@ -1,0 +1,11 @@
+# What every page and file is sent with. The practice server reads the first block too (vite.config.ts).
+# Leave out Cross-Origin-Opener-Policy: with it, the window that Apple or Google log in on can't close itself.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src blob: https://audio.biblecli.org https://store.biblecli.org; connect-src 'self' https://my.biblecli.org https://packs.biblecli.org https://store.biblecli.org; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: strict-origin
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
+
+# These have their contents in their names, so a browser never has to ask again.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

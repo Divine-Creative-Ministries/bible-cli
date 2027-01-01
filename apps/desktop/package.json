@@ -1,0 +1,35 @@
+{
+  "name": "@bible-cli/desktop",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Bible CLI for Mac, Windows and Linux: T3 Code's desktop app with a Bible, a study and a new look laid over it.",
+  "type": "module",
+  "scripts": {
+    "make": "node make.mjs",
+    "build": "node make.mjs build",
+    "start": "node make.mjs start",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@bible-cli/account": "0.0.0",
+    "@bible-cli/agents": "0.0.0",
+    "@bible-cli/api-schema": "0.0.0",
+    "@bible-cli/asks": "0.0.0",
+    "@bible-cli/open-light": "0.0.0",
+    "@bible-cli/scripture": "0.0.0",
+    "@bible-cli/study": "0.0.0",
+    "@divine-creative-ministries/bible-core": "0.1.0",
+    "@expo-google-fonts/figtree": "^0.4.1",
+    "@expo-google-fonts/literata": "^0.4.3",
+    "@expo-google-fonts/noto-serif-hebrew": "^0.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0",
+    "zustand": "^5.0.14"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@bible-cli/gateway",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "my.biblecli.org agent gateway: one MCP server (OAuth 2.1 + personal access tokens) for ChatGPT, Claude and Grok Bot. Cloudflare Worker.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "smoke": "bash scripts/smoke.sh",
+    "live-check": "node scripts/live-check.mjs",
+    "search-average": "node scripts/search-average.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261104.1",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.157.0"
+  },
+  "dependencies": {
+    "@bible-cli/api-schema": "0.0.0",
+    "@bible-cli/dictionary": "0.0.0",
+    "@bible-cli/facts": "0.0.0",
+    "@bible-cli/finds": "0.0.0",
+    "@bible-cli/footnotes": "0.0.0",
+    "@bible-cli/open-light": "0.0.0",
+    "@bible-cli/report-view": "0.0.0",
+    "@bible-cli/scripture": "0.0.0",
+    "@bible-cli/senses": "0.0.0",
+    "@bible-cli/study": "0.0.0",
+    "@bible-cli/study-notes": "0.0.0",
+    "@cloudflare/workers-oauth-provider": "^1.2.4",
+    "@divine-creative-ministries/bible-core": "0.1.0",
+    "@simplewebauthn/server": "^14.2.1",
+    "jose": "^6.3.1",
+    "uqr": "^0.1.3"
+  }
+}

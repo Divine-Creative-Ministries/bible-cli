@@ -1,0 +1,25 @@
+# Copy to .dev.vars (gitignored) for `wrangler dev`. Production values go in
+# `wrangler secret put <NAME>`; PUBLIC_ORIGIN is a plain var in wrangler.jsonc.
+PUBLIC_ORIGIN=http://localhost:8787
+DEMO_PASSWORD=change-me-demo-password
+SESSION_SECRET=change-me-to-32-plus-random-characters-xxxxxxxx
+DEV_ADMIN_SECRET=change-me-dev-admin-secret
+GATEWAY_UPSTREAM_SECRET=change-me-upstream-shared-secret
+# Wraps the copies of study keys that make logging in all it takes. Without it none are kept.
+STUDY_KEY_SECRET=change-me-to-32-plus-other-random-characters-xxxx
+# Optional: logging in, with scripts/login-stand-in.mjs standing in for Apple, Google and the post.
+# APPLE_LOGIN_KEY is made the same way as APNS_KEY below.
+# LOGIN_HOST=http://localhost:8798
+# GOOGLE_CLIENT_ID=local
+# GOOGLE_CLIENT_SECRET=local
+# APPLE_LOGIN_KEY="-----BEGIN PRIVATE KEY-----\n…"
+# APPLE_LOGIN_KEY_ID=LOCAL
+# APPLE_TEAM_ID=LOCAL
+# REVIEWER_EMAIL=reviewer@example.org
+# REVIEWER_PASSWORD=change-me-to-20-plus-random-characters
+# Optional: live cards, with the smoke test standing in for Apple. Any P-256 key will do, on one line with \n for its line breaks:
+#   openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt | awk '{printf "%s\\n", $0}'
+# APNS_KEY="-----BEGIN PRIVATE KEY-----\n…"
+# APNS_KEY_ID=LOCAL
+# APNS_TEAM_ID=LOCAL
+# APNS_HOST=http://localhost:8799

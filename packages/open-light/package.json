@@ -1,0 +1,11 @@
+{
+  "name": "@bible-cli/open-light",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "The Open Light drawings as numbers: the 66-page fan, the threads over it, the icons, and the posters with their valley. Shared by the phone app, the desktop app and the report view.",
+  "type": "module",
+  "exports": { "./fan": "./src/fan.ts", "./threads": "./src/threads.ts", "./icons": "./src/icons.ts", "./hues": "./src/hues.ts", "./poster": "./src/poster.ts", "./art/*": "./art/*" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit" },
+  "dependencies": { "@divine-creative-ministries/bible-core": "0.1.0" }
+}

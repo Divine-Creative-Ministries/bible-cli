@@ -1,0 +1,23 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bible-cli-files",
+  // the account that has biblecli.org
+  "account_id": "56bea710a85e6997d4d88f5941380ae8",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "audio.biblecli.org", "custom_domain": true },
+    { "pattern": "packs.biblecli.org", "custom_domain": true }
+  ],
+  "vars": {
+    // Where the files are: the R2 bucket biblecli-files. Change it here and every app follows, old ones too.
+    // The way back is Amazon, which still has all of them: https://biblecli-files.s3.us-east-2.amazonaws.com
+    "STORE": "https://store.biblecli.org",
+    // Every chapter again, louder (tools/louder). Empty sends everyone the quieter ones again, which only Amazon has.
+    "LOUD": "loud",
+    // The mended chapters (tools/mend), which the louder ones are made from. Empty sends everyone the originals again. Both are only at Amazon.
+    "MENDED": "hays-mended"
+  }
+}

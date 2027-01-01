@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.biblecli.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Bible CLI</name>
+  <summary>The Bible, beside the AI you already use</summary>
+  <developer id="org.biblecli">
+    <name>Divine Creative Ministries</name>
+  </developer>
+  <description>
+    <p>
+      Read the Bible on one side of the window and ask about it on the other.
+      Bible CLI runs the AI you already use, and has it look things up in the
+      text before it answers. Your highlights, notes and questions go where you
+      go.
+    </p>
+    <p>
+      An unofficial fork based on the T3 Code source code. T3 Tools doesn't
+      make, endorse or support it.
+    </p>
+  </description>
+  <launchable type="desktop-id">bible-cli.desktop</launchable>
+  <icon type="stock">bible-cli</icon>
+  <provides>
+    <binary>bible-cli</binary>
+  </provides>
+  <categories>
+    <category>Education</category>
+  </categories>
+  <url type="homepage">https://biblecli.org</url>
+  <url type="bugtracker">https://biblecli.org/support</url>
+</component>

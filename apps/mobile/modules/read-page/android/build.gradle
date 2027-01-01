@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'org.biblecli'
+version = '1.0.0'
+
+android {
+  namespace "org.biblecli.readpage"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // the one that comes with the app, so it works the first time and with no signal
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+}

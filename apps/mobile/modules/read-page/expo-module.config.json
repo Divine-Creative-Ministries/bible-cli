@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["ReadPageModule"] },
+  "android": { "modules": ["org.biblecli.readpage.ReadPageModule"] }
+}

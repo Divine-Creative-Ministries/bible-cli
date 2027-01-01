@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2023", "DOM"], "types": ["node"],
+    "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true, "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": { "@bible-cli/desk": ["./main/desk.ts"], "~/bible/*": ["./overlay/apps/web/src/bible/*"] }
+  },
+  "include": ["main/**/*.ts", "test/**/*.ts"]
+}

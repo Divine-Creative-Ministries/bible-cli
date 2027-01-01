@@ -1,0 +1,11 @@
+{
+  "name": "@bible-cli/senses",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What each Greek and Hebrew word can mean, and which of its meanings a verse has, from the United Bible Societies' two dictionaries (CC BY-SA 4.0). See README.md for where it comes from and what was changed.",
+  "license": "CC-BY-SA-4.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "~6.0.3", "vitest": "^5.1.0" }
+}

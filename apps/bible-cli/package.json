@@ -1,0 +1,89 @@
+{
+  "name": "@divine-creative-ministries/bible-cli",
+  "version": "0.6.0",
+  "description": "A Bible study operating system for AI agents and humans: offline CLI + MCP server for passage retrieval, full-text search, Greek/Hebrew word study, morphology search, and canon-wide pattern analysis.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "bible": "./bin/bible.js"
+  },
+  "studyTools": "./dist/cli.js",
+  "files": [
+    "bin",
+    "dist",
+    "app",
+    "plugins/bible-cli/skills",
+    "docs/METHODOLOGY.md",
+    "docs/DATA-SOURCES.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "npm run build -w @divine-creative-ministries/bible-core && tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "pipeline": "tsx pipeline/build.ts",
+    "test": "vitest run",
+    "evals": "tsx evals/run.ts",
+    "typecheck": "npm run build -w @divine-creative-ministries/bible-core && tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build && node scripts/reader.mjs",
+    "gen-docs": "tsx scripts/gen-docs.ts",
+    "pretest": "npm run build -w @divine-creative-ministries/bible-core",
+    "pregen-docs": "npm run build -w @divine-creative-ministries/bible-core",
+    "prepipeline": "npm run build -w @divine-creative-ministries/bible-core"
+  },
+  "dependencies": {
+    "@divine-creative-ministries/bible-core": "0.1.0",
+    "@hono/node-server": "^1.19.20",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "commander": "^14.0.0",
+    "t3": "0.1.17",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^22.0.0",
+    "fast-xml-parser": "^5.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "usfm-grammar": "^2.3.0",
+    "vitest": "^3.0.0"
+  },
+  "keywords": [
+    "bible",
+    "scripture",
+    "cli",
+    "mcp",
+    "greek",
+    "hebrew",
+    "morphology",
+    "strongs",
+    "concordance",
+    "biblical-theology",
+    "ai-agents"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Divine-Creative-Ministries/bible-cli.git",
+    "directory": "apps/bible-cli"
+  },
+  "homepage": "https://biblecli.org",
+  "bugs": {
+    "url": "https://github.com/Divine-Creative-Ministries/bible-cli/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "^13.0.2",
+    "better-sqlite3-v12": "npm:better-sqlite3@^12.0.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "bundleDependencies": [
+    "@divine-creative-ministries/bible-core"
+  ]
+}
