@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"], "types": ["node", "vite/client"],
+    "jsx": "react-jsx",
+    "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true, "noEmit": true,
+    "allowImportingTsExtensions": true, "resolveJsonModule": true,
+    "paths": {
+      "~/bible/ask": ["./src/frame/ask.tsx"],
+      "~/bible/Room": ["./src/frame/Room.tsx"],
+      "~/bible/Nav": ["./src/frame/Nav.tsx"],
+      "~/bible/Extras": ["./src/frame/Extras.tsx"],
+      "~/bible/place": ["./src/frame/place.ts"],
+      "~/bible/*": ["../desktop/overlay/apps/web/src/bible/*"],
+      "~/hooks/useTheme": ["./src/frame/useTheme.ts"],
+      "@bible-cli/report-view/*": ["../../packages/report-view/src/*"],
+      "@bible-cli/study/*": ["../../packages/study/src/*"],
+      "@bible-cli/times/*": ["../mobile/watch/App/Times/*"],
+      "@bible-cli/desk": ["./src/behind/desk.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "test/**/*.ts", "vite.config.ts", "tools/*.ts"]
+}

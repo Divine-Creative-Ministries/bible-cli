@@ -1,0 +1,87 @@
+// Bible CLI agent gateway (my.biblecli.org). Locally: `npm run dev`. Live: see
+// "Deploying" in the README.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bible-cli-gateway",
+  // the account that has biblecli.org
+  "account_id": "56bea710a85e6997d4d88f5941380ae8",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Required by @cloudflare/workers-oauth-provider for Client ID Metadata
+  // Documents: outbound CIMD fetches must never reach same-zone origins (SSRF).
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // One address only: the sign-in tokens are made for this origin.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "my.biblecli.org", "custom_domain": true }],
+  // Without this, `wrangler dev` pretends to be my.biblecli.org and sign-in fails.
+  "dev": { "host": "localhost:8787" },
+  // The typefaces a report uses inside a chat (packages/report-view), the Bible
+  // dictionary and the study notes, which the Worker reads from here a file at a time (src/library.ts).
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Copies those two there first, so they aren't in the repository twice. With a command
+  // of its own, `wrangler dev` only looks for changes where it's told to.
+  "build": { "command": "node scripts/library.mjs", "watch_dir": ["src", "../../packages"] },
+  "vars": {
+    // Canonical issuer + resource origin. .dev.vars overrides it with
+    // http://localhost:8787 for `wrangler dev`.
+    "PUBLIC_ORIGIN": "https://my.biblecli.org",
+    "UPSTREAM_MCP_URL": "https://mcp.biblecli.org/mcp",
+    // The web app (apps/web): the one site whose pages may call /app/v1, and where Apple's and Google's logins may come back to.
+    "WEB_ORIGIN": "https://app.biblecli.org",
+    // Passkeys belong to this site, for good: changing it loses every one made before.
+    // It has to serve /.well-known/apple-app-site-association, which the website does.
+    "PASSKEY_SITE": "biblecli.org",
+    // Cloudflare may send mail for biblecli.org (README, "Turning on logins"). "0" takes the emailed code away.
+    "EMAIL_ON": "1",
+    // What a day may come to, times this (src/limits.ts). "0" takes those limits away.
+    "DAY_LIMITS": "1"
+  },
+  // Sends the six-digit code people log in with (src/post.ts), and nothing else.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["login@biblecli.org"] }],
+  "kv_namespaces": [
+    // OAuth grants/tokens/clients (hashed) + PAT-hash -> user id index.
+    { "binding": "OAUTH_KV", "id": "10b47f5a0e5d4b7198304f8fd958ba54" }
+  ],
+  // Finding things in a study by meaning (src/find.ts). `wrangler dev` calls the real service.
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STORE", "class_name": "UserStore" },
+      // Pending device links, one per code (device-code flow for the app).
+      { "name": "LINK_BROKER", "class_name": "LinkBroker" },
+      // Agents waiting for a phone to approve them, one per code.
+      { "name": "CONNECT_BROKER", "class_name": "ConnectBroker" },
+      // Which account each login opens, and each try at logging in.
+      { "name": "LOGIN_BOOK", "class_name": "LoginBook" },
+      { "name": "LOGIN_TRY", "class_name": "LoginTry" },
+      // Copies people have shared, one per link, locked.
+      { "name": "SHARED_PAGE", "class_name": "SharedPage" },
+      // What's counted for a day, so a stranger can't run up a bill (src/limits.ts).
+      { "name": "METER", "class_name": "Meter" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserStore"] },
+    { "tag": "v2", "new_sqlite_classes": ["LinkBroker"] },
+    { "tag": "v3", "new_sqlite_classes": ["ConnectBroker"] },
+    { "tag": "v4", "new_sqlite_classes": ["LoginBook", "LoginTry"] },
+    { "tag": "v5", "new_sqlite_classes": ["SharedPage"] },
+    { "tag": "v6", "new_sqlite_classes": ["Meter"] }
+  ],
+  // How many a minute. Workers Rate Limiting API: each location counts by itself, so they
+  // stop a burst, and src/limits.ts has what a whole day may come to. The first five go by
+  // the connection, and a whole church can be on one. In order: device link start and agent
+  // connect, emailed codes, new accounts, logging in, opening a shared link. The last two go
+  // by the account: everything its devices ask, and everything its agents do.
+  "ratelimits": [
+    { "name": "LINK_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+    { "name": "SIGNIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
+    { "name": "ACCOUNT_LIMITER", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
+    { "name": "LOGIN_LIMITER", "namespace_id": "1004", "simple": { "limit": 120, "period": 60 } },
+    { "name": "PAGE_LIMITER", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } },
+    { "name": "DEVICE_LIMITER", "namespace_id": "1006", "simple": { "limit": 600, "period": 60 } },
+    { "name": "AGENT_LIMITER", "namespace_id": "1007", "simple": { "limit": 240, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

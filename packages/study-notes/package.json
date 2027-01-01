@@ -1,0 +1,11 @@
+{
+  "name": "@bible-cli/study-notes",
+  "version": "0.0.0",
+  "private": true,
+  "license": "CC-BY-SA-4.0",
+  "description": "The Tyndale Open Study Notes: 16,923 notes on the verses of the Bible, an introduction to each book, and 423 short essays on its themes and people. See README.md for the credit they need and what we changed.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "~6.0.3", "vitest": "^5.1.0" }
+}

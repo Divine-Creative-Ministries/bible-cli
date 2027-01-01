@@ -1,0 +1,370 @@
+# M'Cheyne's calendar as it was printed, to check the plan in src/ready.ts against.
+# Read out of two modern copies by a script and compared with each other. They differ in two places, a
+# misprint in each, and the pages of "Daily Bread" in Bonar's Memoir and Remains of the Rev. Robert Murray
+# M'Cheyne (1878, pp. 564-569) settled both. February, May to July and October to December were also read
+# against those pages. The columns are his: family, family, secret, secret.
+Jan 1 | Genesis 1 | Matthew 1 | Ezra 1 | Acts 1
+Jan 2 | Genesis 2 | Matthew 2 | Ezra 2 | Acts 2
+Jan 3 | Genesis 3 | Matthew 3 | Ezra 3 | Acts 3
+Jan 4 | Genesis 4 | Matthew 4 | Ezra 4 | Acts 4
+Jan 5 | Genesis 5 | Matthew 5 | Ezra 5 | Acts 5
+Jan 6 | Genesis 6 | Matthew 6 | Ezra 6 | Acts 6
+Jan 7 | Genesis 7 | Matthew 7 | Ezra 7 | Acts 7
+Jan 8 | Genesis 8 | Matthew 8 | Ezra 8 | Acts 8
+Jan 9 | Genesis 9-10 | Matthew 9 | Ezra 9 | Acts 9
+Jan 10 | Genesis 11 | Matthew 10 | Ezra 10 | Acts 10
+Jan 11 | Genesis 12 | Matthew 11 | Nehemiah 1 | Acts 11
+Jan 12 | Genesis 13 | Matthew 12 | Nehemiah 2 | Acts 12
+Jan 13 | Genesis 14 | Matthew 13 | Nehemiah 3 | Acts 13
+Jan 14 | Genesis 15 | Matthew 14 | Nehemiah 4 | Acts 14
+Jan 15 | Genesis 16 | Matthew 15 | Nehemiah 5 | Acts 15
+Jan 16 | Genesis 17 | Matthew 16 | Nehemiah 6 | Acts 16
+Jan 17 | Genesis 18 | Matthew 17 | Nehemiah 7 | Acts 17
+Jan 18 | Genesis 19 | Matthew 18 | Nehemiah 8 | Acts 18
+Jan 19 | Genesis 20 | Matthew 19 | Nehemiah 9 | Acts 19
+Jan 20 | Genesis 21 | Matthew 20 | Nehemiah 10 | Acts 20
+Jan 21 | Genesis 22 | Matthew 21 | Nehemiah 11 | Acts 21
+Jan 22 | Genesis 23 | Matthew 22 | Nehemiah 12 | Acts 22
+Jan 23 | Genesis 24 | Matthew 23 | Nehemiah 13 | Acts 23
+Jan 24 | Genesis 25 | Matthew 24 | Esther 1 | Acts 24
+Jan 25 | Genesis 26 | Matthew 25 | Esther 2 | Acts 25
+Jan 26 | Genesis 27 | Matthew 26 | Esther 3 | Acts 26
+Jan 27 | Genesis 28 | Matthew 27 | Esther 4 | Acts 27
+Jan 28 | Genesis 29 | Matthew 28 | Esther 5 | Acts 28
+Jan 29 | Genesis 30 | Mark 1 | Esther 6 | Romans 1
+Jan 30 | Genesis 31 | Mark 2 | Esther 7 | Romans 2
+Jan 31 | Genesis 32 | Mark 3 | Esther 8 | Romans 3
+Feb 1 | Genesis 33 | Mark 4 | Esther 9-10 | Romans 4
+Feb 2 | Genesis 34 | Mark 5 | Job 1 | Romans 5
+Feb 3 | Genesis 35-36 | Mark 6 | Job 2 | Romans 6
+Feb 4 | Genesis 37 | Mark 7 | Job 3 | Romans 7
+Feb 5 | Genesis 38 | Mark 8 | Job 4 | Romans 8
+Feb 6 | Genesis 39 | Mark 9 | Job 5 | Romans 9
+Feb 7 | Genesis 40 | Mark 10 | Job 6 | Romans 10
+Feb 8 | Genesis 41 | Mark 11 | Job 7 | Romans 11
+Feb 9 | Genesis 42 | Mark 12 | Job 8 | Romans 12
+Feb 10 | Genesis 43 | Mark 13 | Job 9 | Romans 13
+Feb 11 | Genesis 44 | Mark 14 | Job 10 | Romans 14
+Feb 12 | Genesis 45 | Mark 15 | Job 11 | Romans 15
+Feb 13 | Genesis 46 | Mark 16 | Job 12 | Romans 16
+Feb 14 | Genesis 47 | Luke 1:1-38 | Job 13 | 1 Corinthians 1
+Feb 15 | Genesis 48 | Luke 1:39-80 | Job 14 | 1 Corinthians 2
+Feb 16 | Genesis 49 | Luke 2 | Job 15 | 1 Corinthians 3
+Feb 17 | Genesis 50 | Luke 3 | Job 16-17 | 1 Corinthians 4
+Feb 18 | Exodus 1 | Luke 4 | Job 18 | 1 Corinthians 5
+Feb 19 | Exodus 2 | Luke 5 | Job 19 | 1 Corinthians 6
+Feb 20 | Exodus 3 | Luke 6 | Job 20 | 1 Corinthians 7
+Feb 21 | Exodus 4 | Luke 7 | Job 21 | 1 Corinthians 8
+Feb 22 | Exodus 5 | Luke 8 | Job 22 | 1 Corinthians 9
+Feb 23 | Exodus 6 | Luke 9 | Job 23 | 1 Corinthians 10
+Feb 24 | Exodus 7 | Luke 10 | Job 24 | 1 Corinthians 11
+Feb 25 | Exodus 8 | Luke 11 | Job 25-26 | 1 Corinthians 12
+Feb 26 | Exodus 9 | Luke 12 | Job 27 | 1 Corinthians 13
+Feb 27 | Exodus 10 | Luke 13 | Job 28 | 1 Corinthians 14
+Feb 28 | Exodus 11:1-12:21 | Luke 14 | Job 29 | 1 Corinthians 15
+Mar 1 | Exodus 12:22-51 | Luke 15 | Job 30 | 1 Corinthians 16
+Mar 2 | Exodus 13 | Luke 16 | Job 31 | 2 Corinthians 1
+Mar 3 | Exodus 14 | Luke 17 | Job 32 | 2 Corinthians 2
+Mar 4 | Exodus 15 | Luke 18 | Job 33 | 2 Corinthians 3
+Mar 5 | Exodus 16 | Luke 19 | Job 34 | 2 Corinthians 4
+Mar 6 | Exodus 17 | Luke 20 | Job 35 | 2 Corinthians 5
+Mar 7 | Exodus 18 | Luke 21 | Job 36 | 2 Corinthians 6
+Mar 8 | Exodus 19 | Luke 22 | Job 37 | 2 Corinthians 7
+Mar 9 | Exodus 20 | Luke 23 | Job 38 | 2 Corinthians 8
+Mar 10 | Exodus 21 | Luke 24 | Job 39 | 2 Corinthians 9
+Mar 11 | Exodus 22 | John 1 | Job 40 | 2 Corinthians 10
+Mar 12 | Exodus 23 | John 2 | Job 41 | 2 Corinthians 11
+Mar 13 | Exodus 24 | John 3 | Job 42 | 2 Corinthians 12
+Mar 14 | Exodus 25 | John 4 | Proverbs 1 | 2 Corinthians 13
+Mar 15 | Exodus 26 | John 5 | Proverbs 2 | Galatians 1
+Mar 16 | Exodus 27 | John 6 | Proverbs 3 | Galatians 2
+Mar 17 | Exodus 28 | John 7 | Proverbs 4 | Galatians 3
+Mar 18 | Exodus 29 | John 8 | Proverbs 5 | Galatians 4
+Mar 19 | Exodus 30 | John 9 | Proverbs 6 | Galatians 5
+Mar 20 | Exodus 31 | John 10 | Proverbs 7 | Galatians 6
+Mar 21 | Exodus 32 | John 11 | Proverbs 8 | Ephesians 1
+Mar 22 | Exodus 33 | John 12 | Proverbs 9 | Ephesians 2
+Mar 23 | Exodus 34 | John 13 | Proverbs 10 | Ephesians 3
+Mar 24 | Exodus 35 | John 14 | Proverbs 11 | Ephesians 4
+Mar 25 | Exodus 36 | John 15 | Proverbs 12 | Ephesians 5
+Mar 26 | Exodus 37 | John 16 | Proverbs 13 | Ephesians 6
+Mar 27 | Exodus 38 | John 17 | Proverbs 14 | Philippians 1
+Mar 28 | Exodus 39 | John 18 | Proverbs 15 | Philippians 2
+Mar 29 | Exodus 40 | John 19 | Proverbs 16 | Philippians 3
+Mar 30 | Leviticus 1 | John 20 | Proverbs 17 | Philippians 4
+Mar 31 | Leviticus 2-3 | John 21 | Proverbs 18 | Colossians 1
+Apr 1 | Leviticus 4 | Psalm 1-2 | Proverbs 19 | Colossians 2
+Apr 2 | Leviticus 5 | Psalm 3-4 | Proverbs 20 | Colossians 3
+Apr 3 | Leviticus 6 | Psalm 5-6 | Proverbs 21 | Colossians 4
+Apr 4 | Leviticus 7 | Psalm 7-8 | Proverbs 22 | 1 Thessalonians 1
+Apr 5 | Leviticus 8 | Psalm 9 | Proverbs 23 | 1 Thessalonians 2
+Apr 6 | Leviticus 9 | Psalm 10 | Proverbs 24 | 1 Thessalonians 3
+Apr 7 | Leviticus 10 | Psalm 11-12 | Proverbs 25 | 1 Thessalonians 4
+Apr 8 | Leviticus 11-12 | Psalm 13-14 | Proverbs 26 | 1 Thessalonians 5
+Apr 9 | Leviticus 13 | Psalm 15-16 | Proverbs 27 | 2 Thessalonians 1
+Apr 10 | Leviticus 14 | Psalm 17 | Proverbs 28 | 2 Thessalonians 2
+Apr 11 | Leviticus 15 | Psalm 18 | Proverbs 29 | 2 Thessalonians 3
+Apr 12 | Leviticus 16 | Psalm 19 | Proverbs 30 | 1 Timothy 1
+Apr 13 | Leviticus 17 | Psalm 20-21 | Proverbs 31 | 1 Timothy 2
+Apr 14 | Leviticus 18 | Psalm 22 | Ecclesiastes 1 | 1 Timothy 3
+Apr 15 | Leviticus 19 | Psalm 23-24 | Ecclesiastes 2 | 1 Timothy 4
+Apr 16 | Leviticus 20 | Psalm 25 | Ecclesiastes 3 | 1 Timothy 5
+Apr 17 | Leviticus 21 | Psalm 26-27 | Ecclesiastes 4 | 1 Timothy 6
+Apr 18 | Leviticus 22 | Psalm 28-29 | Ecclesiastes 5 | 2 Timothy 1
+Apr 19 | Leviticus 23 | Psalm 30 | Ecclesiastes 6 | 2 Timothy 2
+Apr 20 | Leviticus 24 | Psalm 31 | Ecclesiastes 7 | 2 Timothy 3
+Apr 21 | Leviticus 25 | Psalm 32 | Ecclesiastes 8 | 2 Timothy 4
+Apr 22 | Leviticus 26 | Psalm 33 | Ecclesiastes 9 | Titus 1
+Apr 23 | Leviticus 27 | Psalm 34 | Ecclesiastes 10 | Titus 2
+Apr 24 | Numbers 1 | Psalm 35 | Ecclesiastes 11 | Titus 3
+Apr 25 | Numbers 2 | Psalm 36 | Ecclesiastes 12 | Philemon 1
+Apr 26 | Numbers 3 | Psalm 37 | Song of Songs 1 | Hebrews 1
+Apr 27 | Numbers 4 | Psalm 38 | Song of Songs 2 | Hebrews 2
+Apr 28 | Numbers 5 | Psalm 39 | Song of Songs 3 | Hebrews 3
+Apr 29 | Numbers 6 | Psalm 40-41 | Song of Songs 4 | Hebrews 4
+Apr 30 | Numbers 7 | Psalm 42-43 | Song of Songs 5 | Hebrews 5
+May 1 | Numbers 8 | Psalm 44 | Song of Songs 6 | Hebrews 6
+May 2 | Numbers 9 | Psalm 45 | Song of Songs 7 | Hebrews 7
+May 3 | Numbers 10 | Psalm 46-47 | Song of Songs 8 | Hebrews 8
+May 4 | Numbers 11 | Psalm 48 | Isaiah 1 | Hebrews 9
+May 5 | Numbers 12-13 | Psalm 49 | Isaiah 2 | Hebrews 10
+May 6 | Numbers 14 | Psalm 50 | Isaiah 3-4 | Hebrews 11
+May 7 | Numbers 15 | Psalm 51 | Isaiah 5 | Hebrews 12
+May 8 | Numbers 16 | Psalm 52-54 | Isaiah 6 | Hebrews 13
+May 9 | Numbers 17-18 | Psalm 55 | Isaiah 7 | James 1
+May 10 | Numbers 19 | Psalm 56-57 | Isaiah 8:1-9:7 | James 2
+May 11 | Numbers 20 | Psalm 58-59 | Isaiah 9:8-10:4 | James 3
+May 12 | Numbers 21 | Psalm 60-61 | Isaiah 10:5-34 | James 4
+May 13 | Numbers 22 | Psalm 62-63 | Isaiah 11-12 | James 5
+May 14 | Numbers 23 | Psalm 64-65 | Isaiah 13 | 1 Peter 1
+May 15 | Numbers 24 | Psalm 66-67 | Isaiah 14 | 1 Peter 2
+May 16 | Numbers 25 | Psalm 68 | Isaiah 15 | 1 Peter 3
+May 17 | Numbers 26 | Psalm 69 | Isaiah 16 | 1 Peter 4
+May 18 | Numbers 27 | Psalm 70-71 | Isaiah 17-18 | 1 Peter 5
+May 19 | Numbers 28 | Psalm 72 | Isaiah 19-20 | 2 Peter 1
+May 20 | Numbers 29 | Psalm 73 | Isaiah 21 | 2 Peter 2
+May 21 | Numbers 30 | Psalm 74 | Isaiah 22 | 2 Peter 3
+May 22 | Numbers 31 | Psalm 75-76 | Isaiah 23 | 1 John 1
+May 23 | Numbers 32 | Psalm 77 | Isaiah 24 | 1 John 2
+May 24 | Numbers 33 | Psalm 78:1-37 | Isaiah 25 | 1 John 3
+May 25 | Numbers 34 | Psalm 78:38-72 | Isaiah 26 | 1 John 4
+May 26 | Numbers 35 | Psalm 79 | Isaiah 27 | 1 John 5
+May 27 | Numbers 36 | Psalm 80 | Isaiah 28 | 2 John 1
+May 28 | Deuteronomy 1 | Psalm 81-82 | Isaiah 29 | 3 John 1
+May 29 | Deuteronomy 2 | Psalm 83-84 | Isaiah 30 | Jude 1
+May 30 | Deuteronomy 3 | Psalm 85 | Isaiah 31 | Revelation 1
+May 31 | Deuteronomy 4 | Psalm 86-87 | Isaiah 32 | Revelation 2
+Jun 1 | Deuteronomy 5 | Psalm 88 | Isaiah 33 | Revelation 3
+Jun 2 | Deuteronomy 6 | Psalm 89 | Isaiah 34 | Revelation 4
+Jun 3 | Deuteronomy 7 | Psalm 90 | Isaiah 35 | Revelation 5
+Jun 4 | Deuteronomy 8 | Psalm 91 | Isaiah 36 | Revelation 6
+Jun 5 | Deuteronomy 9 | Psalm 92-93 | Isaiah 37 | Revelation 7
+Jun 6 | Deuteronomy 10 | Psalm 94 | Isaiah 38 | Revelation 8
+Jun 7 | Deuteronomy 11 | Psalm 95-96 | Isaiah 39 | Revelation 9
+Jun 8 | Deuteronomy 12 | Psalm 97-98 | Isaiah 40 | Revelation 10
+Jun 9 | Deuteronomy 13-14 | Psalm 99-101 | Isaiah 41 | Revelation 11
+Jun 10 | Deuteronomy 15 | Psalm 102 | Isaiah 42 | Revelation 12
+Jun 11 | Deuteronomy 16 | Psalm 103 | Isaiah 43 | Revelation 13
+Jun 12 | Deuteronomy 17 | Psalm 104 | Isaiah 44 | Revelation 14
+Jun 13 | Deuteronomy 18 | Psalm 105 | Isaiah 45 | Revelation 15
+Jun 14 | Deuteronomy 19 | Psalm 106 | Isaiah 46 | Revelation 16
+Jun 15 | Deuteronomy 20 | Psalm 107 | Isaiah 47 | Revelation 17
+Jun 16 | Deuteronomy 21 | Psalm 108-109 | Isaiah 48 | Revelation 18
+Jun 17 | Deuteronomy 22 | Psalm 110-111 | Isaiah 49 | Revelation 19
+Jun 18 | Deuteronomy 23 | Psalm 112-113 | Isaiah 50 | Revelation 20
+Jun 19 | Deuteronomy 24 | Psalm 114-115 | Isaiah 51 | Revelation 21
+Jun 20 | Deuteronomy 25 | Psalm 116 | Isaiah 52 | Revelation 22
+Jun 21 | Deuteronomy 26 | Psalm 117-118 | Isaiah 53 | Matthew 1
+Jun 22 | Deuteronomy 27:1-28:19 | Psalm 119:1-24 | Isaiah 54 | Matthew 2
+Jun 23 | Deuteronomy 28:20-68 | Psalm 119:25-48 | Isaiah 55 | Matthew 3
+Jun 24 | Deuteronomy 29 | Psalm 119:49-72 | Isaiah 56 | Matthew 4
+Jun 25 | Deuteronomy 30 | Psalm 119:73-96 | Isaiah 57 | Matthew 5
+Jun 26 | Deuteronomy 31 | Psalm 119:97-120 | Isaiah 58 | Matthew 6
+Jun 27 | Deuteronomy 32 | Psalm 119:121-144 | Isaiah 59 | Matthew 7
+Jun 28 | Deuteronomy 33-34 | Psalm 119:145-176 | Isaiah 60 | Matthew 8
+Jun 29 | Joshua 1 | Psalm 120-122 | Isaiah 61 | Matthew 9
+Jun 30 | Joshua 2 | Psalm 123-125 | Isaiah 62 | Matthew 10
+Jul 1 | Joshua 3 | Psalm 126-128 | Isaiah 63 | Matthew 11
+Jul 2 | Joshua 4 | Psalm 129-131 | Isaiah 64 | Matthew 12
+Jul 3 | Joshua 5:1-6:5 | Psalm 132-134 | Isaiah 65 | Matthew 13
+Jul 4 | Joshua 6:6-27 | Psalm 135-136 | Isaiah 66 | Matthew 14
+Jul 5 | Joshua 7 | Psalm 137-138 | Jeremiah 1 | Matthew 15
+Jul 6 | Joshua 8 | Psalm 139 | Jeremiah 2 | Matthew 16
+Jul 7 | Joshua 9 | Psalm 140-141 | Jeremiah 3 | Matthew 17
+Jul 8 | Joshua 10 | Psalm 142-143 | Jeremiah 4 | Matthew 18
+Jul 9 | Joshua 11 | Psalm 144 | Jeremiah 5 | Matthew 19
+Jul 10 | Joshua 12-13 | Psalm 145 | Jeremiah 6 | Matthew 20
+Jul 11 | Joshua 14-15 | Psalm 146-147 | Jeremiah 7 | Matthew 21
+Jul 12 | Joshua 16-17 | Psalm 148 | Jeremiah 8 | Matthew 22
+Jul 13 | Joshua 18-19 | Psalm 149-150 | Jeremiah 9 | Matthew 23
+Jul 14 | Joshua 20-21 | Acts 1 | Jeremiah 10 | Matthew 24
+Jul 15 | Joshua 22 | Acts 2 | Jeremiah 11 | Matthew 25
+Jul 16 | Joshua 23 | Acts 3 | Jeremiah 12 | Matthew 26
+Jul 17 | Joshua 24 | Acts 4 | Jeremiah 13 | Matthew 27
+Jul 18 | Judges 1 | Acts 5 | Jeremiah 14 | Matthew 28
+Jul 19 | Judges 2 | Acts 6 | Jeremiah 15 | Mark 1
+Jul 20 | Judges 3 | Acts 7 | Jeremiah 16 | Mark 2
+Jul 21 | Judges 4 | Acts 8 | Jeremiah 17 | Mark 3
+Jul 22 | Judges 5 | Acts 9 | Jeremiah 18 | Mark 4
+Jul 23 | Judges 6 | Acts 10 | Jeremiah 19 | Mark 5
+Jul 24 | Judges 7 | Acts 11 | Jeremiah 20 | Mark 6
+Jul 25 | Judges 8 | Acts 12 | Jeremiah 21 | Mark 7
+Jul 26 | Judges 9 | Acts 13 | Jeremiah 22 | Mark 8
+Jul 27 | Judges 10:1-11:11 | Acts 14 | Jeremiah 23 | Mark 9
+Jul 28 | Judges 11:12-40 | Acts 15 | Jeremiah 24 | Mark 10
+Jul 29 | Judges 12 | Acts 16 | Jeremiah 25 | Mark 11
+Jul 30 | Judges 13 | Acts 17 | Jeremiah 26 | Mark 12
+Jul 31 | Judges 14 | Acts 18 | Jeremiah 27 | Mark 13
+Aug 1 | Judges 15 | Acts 19 | Jeremiah 28 | Mark 14
+Aug 2 | Judges 16 | Acts 20 | Jeremiah 29 | Mark 15
+Aug 3 | Judges 17 | Acts 21 | Jeremiah 30-31 | Mark 16
+Aug 4 | Judges 18 | Acts 22 | Jeremiah 32 | Psalm 1-2
+Aug 5 | Judges 19 | Acts 23 | Jeremiah 33 | Psalm 3-4
+Aug 6 | Judges 20 | Acts 24 | Jeremiah 34 | Psalm 5-6
+Aug 7 | Judges 21 | Acts 25 | Jeremiah 35 | Psalm 7-8
+Aug 8 | Ruth 1 | Acts 26 | Jeremiah 36 and 45 | Psalm 9
+Aug 9 | Ruth 2 | Acts 27 | Jeremiah 37 | Psalm 10
+Aug 10 | Ruth 3-4 | Acts 28 | Jeremiah 38 | Psalm 11-12
+Aug 11 | 1 Samuel 1 | Romans 1 | Jeremiah 39 | Psalm 13-14
+Aug 12 | 1 Samuel 2 | Romans 2 | Jeremiah 40 | Psalm 15-16
+Aug 13 | 1 Samuel 3 | Romans 3 | Jeremiah 41 | Psalm 17
+Aug 14 | 1 Samuel 4 | Romans 4 | Jeremiah 42 | Psalm 18
+Aug 15 | 1 Samuel 5-6 | Romans 5 | Jeremiah 43 | Psalm 19
+Aug 16 | 1 Samuel 7-8 | Romans 6 | Jeremiah 44 | Psalm 20-21
+Aug 17 | 1 Samuel 9 | Romans 7 | Jeremiah 46 | Psalm 22
+Aug 18 | 1 Samuel 10 | Romans 8 | Jeremiah 47 | Psalm 23-24
+Aug 19 | 1 Samuel 11 | Romans 9 | Jeremiah 48 | Psalm 25
+Aug 20 | 1 Samuel 12 | Romans 10 | Jeremiah 49 | Psalm 26-27
+Aug 21 | 1 Samuel 13 | Romans 11 | Jeremiah 50 | Psalm 28-29
+Aug 22 | 1 Samuel 14 | Romans 12 | Jeremiah 51 | Psalm 30
+Aug 23 | 1 Samuel 15 | Romans 13 | Jeremiah 52 | Psalm 31
+Aug 24 | 1 Samuel 16 | Romans 14 | Lamentations 1 | Psalm 32
+Aug 25 | 1 Samuel 17 | Romans 15 | Lamentations 2 | Psalm 33
+Aug 26 | 1 Samuel 18 | Romans 16 | Lamentations 3 | Psalm 34
+Aug 27 | 1 Samuel 19 | 1 Corinthians 1 | Lamentations 4 | Psalm 35
+Aug 28 | 1 Samuel 20 | 1 Corinthians 2 | Lamentations 5 | Psalm 36
+Aug 29 | 1 Samuel 21-22 | 1 Corinthians 3 | Ezekiel 1 | Psalm 37
+Aug 30 | 1 Samuel 23 | 1 Corinthians 4 | Ezekiel 2 | Psalm 38
+Aug 31 | 1 Samuel 24 | 1 Corinthians 5 | Ezekiel 3 | Psalm 39
+Sep 1 | 1 Samuel 25 | 1 Corinthians 6 | Ezekiel 4 | Psalm 40-41
+Sep 2 | 1 Samuel 26 | 1 Corinthians 7 | Ezekiel 5 | Psalm 42-43
+Sep 3 | 1 Samuel 27 | 1 Corinthians 8 | Ezekiel 6 | Psalm 44
+Sep 4 | 1 Samuel 28 | 1 Corinthians 9 | Ezekiel 7 | Psalm 45
+Sep 5 | 1 Samuel 29-30 | 1 Corinthians 10 | Ezekiel 8 | Psalm 46-47
+Sep 6 | 1 Samuel 31 | 1 Corinthians 11 | Ezekiel 9 | Psalm 48
+Sep 7 | 2 Samuel 1 | 1 Corinthians 12 | Ezekiel 10 | Psalm 49
+Sep 8 | 2 Samuel 2 | 1 Corinthians 13 | Ezekiel 11 | Psalm 50
+Sep 9 | 2 Samuel 3 | 1 Corinthians 14 | Ezekiel 12 | Psalm 51
+Sep 10 | 2 Samuel 4-5 | 1 Corinthians 15 | Ezekiel 13 | Psalm 52-54
+Sep 11 | 2 Samuel 6 | 1 Corinthians 16 | Ezekiel 14 | Psalm 55
+Sep 12 | 2 Samuel 7 | 2 Corinthians 1 | Ezekiel 15 | Psalm 56-57
+Sep 13 | 2 Samuel 8-9 | 2 Corinthians 2 | Ezekiel 16 | Psalm 58-59
+Sep 14 | 2 Samuel 10 | 2 Corinthians 3 | Ezekiel 17 | Psalm 60-61
+Sep 15 | 2 Samuel 11 | 2 Corinthians 4 | Ezekiel 18 | Psalm 62-63
+Sep 16 | 2 Samuel 12 | 2 Corinthians 5 | Ezekiel 19 | Psalm 64-65
+Sep 17 | 2 Samuel 13 | 2 Corinthians 6 | Ezekiel 20 | Psalm 66-67
+Sep 18 | 2 Samuel 14 | 2 Corinthians 7 | Ezekiel 21 | Psalm 68
+Sep 19 | 2 Samuel 15 | 2 Corinthians 8 | Ezekiel 22 | Psalm 69
+Sep 20 | 2 Samuel 16 | 2 Corinthians 9 | Ezekiel 23 | Psalm 70-71
+Sep 21 | 2 Samuel 17 | 2 Corinthians 10 | Ezekiel 24 | Psalm 72
+Sep 22 | 2 Samuel 18 | 2 Corinthians 11 | Ezekiel 25 | Psalm 73
+Sep 23 | 2 Samuel 19 | 2 Corinthians 12 | Ezekiel 26 | Psalm 74
+Sep 24 | 2 Samuel 20 | 2 Corinthians 13 | Ezekiel 27 | Psalm 75-76
+Sep 25 | 2 Samuel 21 | Galatians 1 | Ezekiel 28 | Psalm 77
+Sep 26 | 2 Samuel 22 | Galatians 2 | Ezekiel 29 | Psalm 78:1-37
+Sep 27 | 2 Samuel 23 | Galatians 3 | Ezekiel 30 | Psalm 78:38-72
+Sep 28 | 2 Samuel 24 | Galatians 4 | Ezekiel 31 | Psalm 79
+Sep 29 | 1 Kings 1 | Galatians 5 | Ezekiel 32 | Psalm 80
+Sep 30 | 1 Kings 2 | Galatians 6 | Ezekiel 33 | Psalm 81-82
+Oct 1 | 1 Kings 3 | Ephesians 1 | Ezekiel 34 | Psalm 83-84
+Oct 2 | 1 Kings 4-5 | Ephesians 2 | Ezekiel 35 | Psalm 85
+Oct 3 | 1 Kings 6 | Ephesians 3 | Ezekiel 36 | Psalm 86
+Oct 4 | 1 Kings 7 | Ephesians 4 | Ezekiel 37 | Psalm 87-88
+Oct 5 | 1 Kings 8 | Ephesians 5 | Ezekiel 38 | Psalm 89
+Oct 6 | 1 Kings 9 | Ephesians 6 | Ezekiel 39 | Psalm 90
+Oct 7 | 1 Kings 10 | Philippians 1 | Ezekiel 40 | Psalm 91
+Oct 8 | 1 Kings 11 | Philippians 2 | Ezekiel 41 | Psalm 92-93
+Oct 9 | 1 Kings 12 | Philippians 3 | Ezekiel 42 | Psalm 94
+Oct 10 | 1 Kings 13 | Philippians 4 | Ezekiel 43 | Psalm 95-96
+Oct 11 | 1 Kings 14 | Colossians 1 | Ezekiel 44 | Psalm 97-98
+Oct 12 | 1 Kings 15 | Colossians 2 | Ezekiel 45 | Psalm 99-101
+Oct 13 | 1 Kings 16 | Colossians 3 | Ezekiel 46 | Psalm 102
+Oct 14 | 1 Kings 17 | Colossians 4 | Ezekiel 47 | Psalm 103
+Oct 15 | 1 Kings 18 | 1 Thessalonians 1 | Ezekiel 48 | Psalm 104
+Oct 16 | 1 Kings 19 | 1 Thessalonians 2 | Daniel 1 | Psalm 105
+Oct 17 | 1 Kings 20 | 1 Thessalonians 3 | Daniel 2 | Psalm 106
+Oct 18 | 1 Kings 21 | 1 Thessalonians 4 | Daniel 3 | Psalm 107
+Oct 19 | 1 Kings 22 | 1 Thessalonians 5 | Daniel 4 | Psalm 108-109
+Oct 20 | 2 Kings 1 | 2 Thessalonians 1 | Daniel 5 | Psalm 110-111
+Oct 21 | 2 Kings 2 | 2 Thessalonians 2 | Daniel 6 | Psalm 112-113
+Oct 22 | 2 Kings 3 | 2 Thessalonians 3 | Daniel 7 | Psalm 114-115
+Oct 23 | 2 Kings 4 | 1 Timothy 1 | Daniel 8 | Psalm 116
+Oct 24 | 2 Kings 5 | 1 Timothy 2 | Daniel 9 | Psalm 117-118
+Oct 25 | 2 Kings 6 | 1 Timothy 3 | Daniel 10 | Psalm 119:1-24
+Oct 26 | 2 Kings 7 | 1 Timothy 4 | Daniel 11 | Psalm 119:25-48
+Oct 27 | 2 Kings 8 | 1 Timothy 5 | Daniel 12 | Psalm 119:49-72
+Oct 28 | 2 Kings 9 | 1 Timothy 6 | Hosea 1 | Psalm 119:73-96
+Oct 29 | 2 Kings 10 | 2 Timothy 1 | Hosea 2 | Psalm 119:97-120
+Oct 30 | 2 Kings 11-12 | 2 Timothy 2 | Hosea 3-4 | Psalm 119:121-144
+Oct 31 | 2 Kings 13 | 2 Timothy 3 | Hosea 5-6 | Psalm 119:145-176
+Nov 1 | 2 Kings 14 | 2 Timothy 4 | Hosea 7 | Psalm 120-122
+Nov 2 | 2 Kings 15 | Titus 1 | Hosea 8 | Psalm 123-125
+Nov 3 | 2 Kings 16 | Titus 2 | Hosea 9 | Psalm 126-128
+Nov 4 | 2 Kings 17 | Titus 3 | Hosea 10 | Psalm 129-131
+Nov 5 | 2 Kings 18 | Philemon 1 | Hosea 11 | Psalm 132-134
+Nov 6 | 2 Kings 19 | Hebrews 1 | Hosea 12 | Psalm 135-136
+Nov 7 | 2 Kings 20 | Hebrews 2 | Hosea 13 | Psalm 137-138
+Nov 8 | 2 Kings 21 | Hebrews 3 | Hosea 14 | Psalm 139
+Nov 9 | 2 Kings 22 | Hebrews 4 | Joel 1 | Psalm 140-141
+Nov 10 | 2 Kings 23 | Hebrews 5 | Joel 2 | Psalm 142
+Nov 11 | 2 Kings 24 | Hebrews 6 | Joel 3 | Psalm 143
+Nov 12 | 2 Kings 25 | Hebrews 7 | Amos 1 | Psalm 144
+Nov 13 | 1 Chronicles 1-2 | Hebrews 8 | Amos 2 | Psalm 145
+Nov 14 | 1 Chronicles 3-4 | Hebrews 9 | Amos 3 | Psalm 146-147
+Nov 15 | 1 Chronicles 5-6 | Hebrews 10 | Amos 4 | Psalm 148-150
+Nov 16 | 1 Chronicles 7-8 | Hebrews 11 | Amos 5 | Luke 1:1-38
+Nov 17 | 1 Chronicles 9-10 | Hebrews 12 | Amos 6 | Luke 1:39-80
+Nov 18 | 1 Chronicles 11-12 | Hebrews 13 | Amos 7 | Luke 2
+Nov 19 | 1 Chronicles 13-14 | James 1 | Amos 8 | Luke 3
+Nov 20 | 1 Chronicles 15 | James 2 | Amos 9 | Luke 4
+Nov 21 | 1 Chronicles 16 | James 3 | Obadiah 1 | Luke 5
+Nov 22 | 1 Chronicles 17 | James 4 | Jonah 1 | Luke 6
+Nov 23 | 1 Chronicles 18 | James 5 | Jonah 2 | Luke 7
+Nov 24 | 1 Chronicles 19-20 | 1 Peter 1 | Jonah 3 | Luke 8
+Nov 25 | 1 Chronicles 21 | 1 Peter 2 | Jonah 4 | Luke 9
+Nov 26 | 1 Chronicles 22 | 1 Peter 3 | Micah 1 | Luke 10
+Nov 27 | 1 Chronicles 23 | 1 Peter 4 | Micah 2 | Luke 11
+Nov 28 | 1 Chronicles 24-25 | 1 Peter 5 | Micah 3 | Luke 12
+Nov 29 | 1 Chronicles 26-27 | 2 Peter 1 | Micah 4 | Luke 13
+Nov 30 | 1 Chronicles 28 | 2 Peter 2 | Micah 5 | Luke 14
+Dec 1 | 1 Chronicles 29 | 2 Peter 3 | Micah 6 | Luke 15
+Dec 2 | 2 Chronicles 1 | 1 John 1 | Micah 7 | Luke 16
+Dec 3 | 2 Chronicles 2 | 1 John 2 | Nahum 1 | Luke 17
+Dec 4 | 2 Chronicles 3-4 | 1 John 3 | Nahum 2 | Luke 18
+Dec 5 | 2 Chronicles 5:1-6:11 | 1 John 4 | Nahum 3 | Luke 19
+Dec 6 | 2 Chronicles 6:12-42 | 1 John 5 | Habakkuk 1 | Luke 20
+Dec 7 | 2 Chronicles 7 | 2 John 1 | Habakkuk 2 | Luke 21
+Dec 8 | 2 Chronicles 8 | 3 John 1 | Habakkuk 3 | Luke 22
+Dec 9 | 2 Chronicles 9 | Jude 1 | Zephaniah 1 | Luke 23
+Dec 10 | 2 Chronicles 10 | Revelation 1 | Zephaniah 2 | Luke 24
+Dec 11 | 2 Chronicles 11-12 | Revelation 2 | Zephaniah 3 | John 1
+Dec 12 | 2 Chronicles 13 | Revelation 3 | Haggai 1 | John 2
+Dec 13 | 2 Chronicles 14-15 | Revelation 4 | Haggai 2 | John 3
+Dec 14 | 2 Chronicles 16 | Revelation 5 | Zechariah 1 | John 4
+Dec 15 | 2 Chronicles 17 | Revelation 6 | Zechariah 2 | John 5
+Dec 16 | 2 Chronicles 18 | Revelation 7 | Zechariah 3 | John 6
+Dec 17 | 2 Chronicles 19-20 | Revelation 8 | Zechariah 4 | John 7
+Dec 18 | 2 Chronicles 21 | Revelation 9 | Zechariah 5 | John 8
+Dec 19 | 2 Chronicles 22-23 | Revelation 10 | Zechariah 6 | John 9
+Dec 20 | 2 Chronicles 24 | Revelation 11 | Zechariah 7 | John 10
+Dec 21 | 2 Chronicles 25 | Revelation 12 | Zechariah 8 | John 11
+Dec 22 | 2 Chronicles 26 | Revelation 13 | Zechariah 9 | John 12
+Dec 23 | 2 Chronicles 27-28 | Revelation 14 | Zechariah 10 | John 13
+Dec 24 | 2 Chronicles 29 | Revelation 15 | Zechariah 11 | John 14
+Dec 25 | 2 Chronicles 30 | Revelation 16 | Zechariah 12:1-13:1 | John 15
+Dec 26 | 2 Chronicles 31 | Revelation 17 | Zechariah 13:2-9 | John 16
+Dec 27 | 2 Chronicles 32 | Revelation 18 | Zechariah 14 | John 17
+Dec 28 | 2 Chronicles 33 | Revelation 19 | Malachi 1 | John 18
+Dec 29 | 2 Chronicles 34 | Revelation 20 | Malachi 2 | John 19
+Dec 30 | 2 Chronicles 35 | Revelation 21 | Malachi 3 | John 20
+Dec 31 | 2 Chronicles 36 | Revelation 22 | Malachi 4 | John 21

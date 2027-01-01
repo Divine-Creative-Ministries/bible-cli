@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["RecordingsModule"], "appDelegateSubscribers": ["RecordingsLaunch"] },
+  "android": { "modules": ["org.biblecli.recordings.RecordingsModule"] }
+}

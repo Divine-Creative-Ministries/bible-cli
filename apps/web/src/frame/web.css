@@ -1,0 +1,125 @@
+/**
+ * The window in a browser: a sidebar where there's room for one, and on a phone
+ * the same five rooms along the bottom. What's in the rooms is look.css's.
+ */
+.web-window { display: grid; grid-template: minmax(0, 1fr) / 236px minmax(0, 1fr); height: 100dvh; background: var(--b-bg); }
+.web-main { position: relative; min-width: 0; min-height: 0; display: flex; }
+.web-tabs, .web-window > .hear-small, .web-phone { display: none !important; }
+/* there's no menu bar to change the translation from */
+.b-top .b-wide { display: block !important; }
+
+.web-side { padding-top: 14px; padding-left: env(safe-area-inset-left); background: #12131c; }
+.dark .web-side { background: #171924; }
+.web-side .b-brand { padding: 6px 18px 18px; }
+.web-find { justify-content: flex-start; min-height: 38px; margin-bottom: 10px; padding: 0 12px; font-weight: 500 !important; color: var(--b-ink2); }
+.web-find .b-keys { margin-left: auto; font: 11.5px/1 var(--b-plot); }
+.web-side a.b-nav-item { color: var(--b-ink); }
+.web-side .hear-small { margin: 0 10px 8px; }
+
+/* -- the first time you're here -- */
+.web-hello { position: fixed; z-index: 30; right: 22px; bottom: 22px; width: min(392px, calc(100vw - 24px)); padding: 24px 24px 20px; border-radius: 26px; background: var(--b-raised); box-shadow: var(--b-shade), 0 0 0 1px var(--b-line); animation: b-up 0.4s var(--b-ease) 0.25s backwards; }
+.web-hello h2 { margin: 14px 0 6px; font-size: 25px; letter-spacing: -0.012em; }
+.web-hello .b-rows { margin: 16px 0; }
+.web-hello-now { margin: -4px 0 14px; }
+.web-hello-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
+
+/* -- something that's on its way -- */
+.web-getting { position: absolute; z-index: 8; inset: auto 0 26px; display: flex; justify-content: center; pointer-events: none; }
+.web-getting[data-opening] { inset: 0; align-items: center; }
+:root:has(.b-bar) .web-getting:not([data-opening]) { bottom: 84px; }
+.web-getting > div { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 99px; background: #1d1f2c; box-shadow: var(--b-shade); animation: b-in 0.2s; }
+.web-getting b { min-width: 2.6em; text-align: right; font-weight: 400; color: var(--b-gold); }
+
+/* -- asking an AI, and the licenses -- */
+.web-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.web-apps button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; border: 0; border-radius: 16px; background: var(--b-card); }
+.web-apps button:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--b-gold); }
+.web-apps b { font: 500 14.5px/1.2 var(--b-head); }
+.web-license { padding: 10px 0; border-top: 1px solid var(--b-line); }
+.web-license summary { cursor: pointer; }
+.web-license > p { margin-top: 8px; white-space: pre-line; }
+
+/* after Apple or Google, in the window they were in */
+.web-back { margin: 30vh auto 0; max-width: 22em; padding: 0 24px; text-align: center; font: 500 20px/1.4 "Compass Sans", system-ui, sans-serif; }
+
+/* -- a finger -- */
+@media (pointer: coarse) {
+  .b button, .b a, .b [role="slider"] { touch-action: manipulation; }
+  .b-icon { width: 40px; height: 40px; }
+  .b-pick { width: auto; }
+  .b-btn { min-height: 42px; }
+  .b-btn[data-small] { min-height: 38px; padding: 0 14px; }
+  .b-seg button { padding: 8px 14px; }
+  .b-menu .b-row { min-height: 46px !important; }
+  /* any smaller, and a phone zooms in on it */
+  .b input, .b textarea, .b select, .b [contenteditable] { font-size: max(16px, 1em); }
+}
+
+@media (max-width: 900px) { .b-place > svg { display: none; } }
+
+/* -- a phone -- */
+@media (max-width: 759px) {
+  :root { --workspace-topbar-height: 54px; --b-tabs: calc(60px + env(safe-area-inset-bottom)); }
+  .web-window { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  .web-main { padding-top: env(safe-area-inset-top); background: var(--b-bg); }
+  .web-side { display: none; }
+  .web-window > .hear-small { display: flex !important; border-radius: 0; background: #1d1f2c; }
+  .web-phone { display: inline-flex !important; }
+  .web-tabs { display: flex !important; height: var(--b-tabs); padding: 6px 6px env(safe-area-inset-bottom); background: var(--b-raised); border-top: 1px solid var(--b-line); }
+  .web-tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; font: 500 11.5px/1.2 var(--b-head); color: var(--b-ink2); }
+  .web-tabs button > span { position: relative; display: grid; place-items: center; width: 54px; height: 30px; border-radius: 99px; transition: background 0.16s; }
+  .web-tabs [aria-current] { color: var(--b-ink); }
+  .web-tabs [aria-current] > span { background: var(--b-gold); color: var(--b-night); }
+  .web-tabs i { position: absolute; top: 3px; right: 12px; width: 9px; height: 9px; border-radius: 99px; background: var(--b-cursor); box-shadow: 0 0 0 2px var(--b-raised); }
+
+  .b-top { gap: 2px; padding: 0 8px 0 16px; }
+  .b-top [data-turn] { display: none; }
+  .b-place { font-size: 18px !important; }
+  .b-text { padding: 6px 22px 30vh; }
+  .b-inner { padding-inline: 16px; }
+  .b-side { height: 54%; }
+  /* a map or a person is a page of its own */
+  .b-read { position: relative; }
+  .b-side[data-tab="around"] { position: absolute; z-index: 7; inset: 0; height: auto; border-top: 0; }
+  .b-read:has(> .b-side[data-tab="around"]) > :first-child { visibility: hidden; }
+  .b-bar { width: calc(100% - 20px); bottom: 12px; padding: 8px; }
+  .b-bar .b-icon { width: 38px !important; }
+  /* what's beside the page is about the same verses, and needs the room */
+  .b-read:has(> .b-side) .b-bar { display: none; }
+  :root:has(.b-bar) .web-getting:not([data-opening]) { bottom: 122px; }
+  /* four rooms in one don't fit beside its name */
+  .b-top:has(.b-seg > :nth-child(4)) { height: auto; min-height: var(--workspace-topbar-height); flex-wrap: wrap; padding-bottom: 6px; }
+  .b-top:has(.b-seg > :nth-child(4)) .b-seg { order: 9; flex: 1 0 100%; margin-left: -6px; }
+  .b-top .b-seg:has(> :nth-child(4)) button { flex: 1; padding-inline: 4px; }
+  .b-board { min-height: 0; align-content: start; }
+  .web-more { margin-top: 12px; border-radius: 18px; background: var(--b-card); }
+
+  .b-over { padding: max(12px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); align-items: flex-end; }
+  .b-panel { max-height: 90dvh; border-radius: 24px; }
+  .b-poster { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 10px; padding: 14px 14px 18px; }
+  .b-poster-stage, .b-poster-stage canvas { height: auto; max-height: 44dvh; }
+  .b-poster-how { gap: 12px; padding: 0; }
+  .b-poster-looks { display: flex; gap: 2px; overflow-x: auto; margin-inline: -14px; padding-inline: 14px; scrollbar-width: none; }
+  .b-poster-looks button { flex: 0 0 62px; }
+  .b-over:has(input[type="search"]) { align-items: flex-start; }
+  .b-word { bottom: calc(var(--b-tabs) + 12px); }
+  .web-window:has(> .hear-small) ~ * .b-word { bottom: calc(var(--b-tabs) + 70px); }
+  :root:has(.b-bar) .b-word { bottom: calc(var(--b-tabs) + 112px); }
+
+  .web-hello { inset: auto 8px calc(var(--b-tabs) + 8px); width: auto; padding: 18px 18px 16px; }
+  .web-hello svg { width: 84px; height: 42px; }
+  .web-hello h2 { margin-top: 10px; font-size: 22px; }
+  .hear-page > header { padding: 8px 10px; }
+}
+@media (max-width: 380px) {
+  .b-top { gap: 0; padding: 0 4px 0 12px; }
+  .b-top .b-icon { width: 36px; }
+  .b-bar > .b-icon, .b-bar > :has(> .b-icon) { flex: 1 1 0; width: auto !important; min-width: 0; }
+  .b-bar hr { display: none; }
+  /* the colors in one row, and what else there is to do in the next */
+  .b-bar hr:first-of-type { display: block; flex: 0 0 100%; height: 0; margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hear-page, .web-hello, .web-getting > div, .hear-play, .hear-line, .hear-line span { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,278 @@
+/**
+ * Around a passage, and Browse: the pages, the map, the line through time, the
+ * family tree and the echoes. The colors of the map are the phone app's own
+ * (apps/mobile/src/theme/tokens.ts).
+ */
+
+/* ------------------------------------------------------------ pages on pages */
+
+.b-side-around, .b-layers { position: relative; flex: 1; min-height: 0; }
+.b-layers { height: 100%; }
+.b-layer { position: absolute; inset: 0; display: flex; flex-direction: column; outline: none; }
+.b-layer:not([data-top]) { visibility: hidden; }
+.b-side .b-layer { background: var(--b-raised); }
+.b-side .b-layer[data-top]:not(:first-child) { animation: b-over-it 0.2s var(--b-ease); }
+@keyframes b-over-it { from { opacity: 0; transform: translateX(18px); } }
+
+.b-pg { display: flex; flex-direction: column; gap: 14px; }
+.b-side .b-pg { padding: 2px 16px 48px; }
+.b-pg > * { min-width: 0; }
+.b-pg .b-section { margin: 14px 4px -4px; }
+.b-pg > .b-section:first-child { margin-top: 0; }
+.b-pg-top { display: flex; align-items: center; gap: 4px; flex: none; padding: 4px 16px 10px 20px; }
+.b-pg-top > .b-icon { margin-left: -9px; }
+.b-pg-top h2 { min-width: 0; }
+.b-pg-top[data-said] { padding: 0; }
+.b-pg > p, .b-pg > div > p { text-wrap: pretty; }
+.b-pg > p, .b-pg > div:not([class]) { padding: 0 4px; }
+.b-lines { white-space: pre-line; }
+.b-lines + .b-link { margin-top: 4px; }
+.b-pg .b-credit { margin-top: 18px; }
+.b-credit { font-size: 12px; line-height: 1.5; color: var(--b-ink2); text-wrap: pretty; }
+.b-waits { min-height: 24px; }
+.b-pg .b-empty { margin: 4vh auto; }
+.b-middle { justify-content: center; }
+/* what a page is in, over a line: the one you're on is underlined in gold */
+.b-parts .b-seg { display: flex; gap: 20px; padding: 0 4px; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--b-line); }
+.b-parts .b-seg button { padding: 6px 0 9px; border-radius: 0; background: none; color: var(--b-ink2); font-size: 14px; }
+.b-parts .b-seg button:hover { color: var(--b-ink); }
+.b-parts .b-seg button[aria-checked="true"] { background: none; color: var(--b-ink); box-shadow: inset 0 -3px 0 var(--b-gold); }
+.b-pg > .b-seg { align-self: flex-start; }
+
+/* -- rows and names -- */
+.b-tells { flex: 1; min-width: 0; }
+.b-tells > * { display: block; }
+.b-tells b { font: 500 15.5px/1.35 var(--b-head); }
+.b-to > .b-ref { flex: none; max-width: 45%; text-align: right; }
+.b-to > svg:last-child { flex: none; color: var(--b-ink2); }
+.b-to > .b-nth { width: 20px; text-align: left; }
+.b-to[aria-current] b { text-decoration: underline; text-decoration-color: var(--b-gold); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.b-names { display: flex; flex-wrap: wrap; gap: 6px; }
+.b-named { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 11px; border: 0; border-radius: 99px; background: var(--b-fill); font: 500 14px/1.45 var(--b-head) !important; }
+button.b-named:hover { background: var(--b-fill2); }
+span.b-named { background: none; box-shadow: inset 0 0 0 1px var(--b-line); }
+.b-named .b-ref { font-size: 12px; }
+.b-known { display: grid; grid-template-columns: minmax(92px, 27%) minmax(0, 1fr); gap: 11px 14px; margin: 0; }
+.b-known dt { color: var(--b-ink2); font-size: 13.5px; line-height: 1.6; }
+.b-known dd { margin: 0; text-wrap: pretty; }
+.b-known ol { padding-left: 1.3em; list-style: decimal; }
+.b-choose { display: flex; flex-wrap: wrap; gap: 6px; }
+.b-choose .b-chip { padding: 5px 12px; font: 500 13.5px/1.4 var(--b-head) !important; }
+.b-look-for { display: flex; flex-direction: column; gap: 10px; }
+.b-look-for .b-field { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 5px 0 13px; border-radius: 99px; }
+.b-look-for .b-field:focus-within { outline: 2px solid var(--b-cursor); outline-offset: -1px; }
+.b-look-for input { flex: 1; min-width: 0; border: 0; background: none; }
+.b .b-look-for input:focus-visible { outline: none; }
+.b-look-for > p { min-height: 19px; padding: 0 4px; }
+/* a long list only draws the rows you can see */
+.b-look-for ~ .b-rows > .b-row { content-visibility: auto; contain-intrinsic-block-size: auto 61px; }
+
+/* -- what was written about it -- */
+.b-says > .b-ref { display: block; margin-bottom: 6px; }
+.b-says ul, .b-reads ul { padding-left: 1.15em; list-style: disc; }
+.b-says li + li { margin-top: 0.45em; }
+.b-says strong, .b-reads strong { font-weight: 600; }
+.b-says .b-link, .b-reads .b-link, .b-known .b-link, .b-under-page .b-link { font: inherit; text-align: inherit; }
+.b-says > .b-link.b-ref { font: 12.5px/1.45 var(--b-plot) !important; }
+.b-under-page { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px; }
+.b-on { margin-left: 8px; font-family: var(--b-serif); font-size: 14.5px; }
+.b-on:first-child { margin-left: 0; }
+.b-letters { padding: 0 4px; }
+.b-reads { font-size: 15.5px; line-height: 1.62; }
+.b-pg > .b-reads { padding: 0 4px; }
+.b-reads > * + * { margin-top: 0.8em; }
+.b-reads h2, .b-reads h3 { margin-top: 1.5em; }
+.b-reads > :first-child { margin-top: 0; }
+.b-reads h2 + *, .b-reads h3 + * { margin-top: 0.4em; }
+.b-reads blockquote { padding-left: 13px; border-left: 3px solid var(--b-gold); }
+.b-cells b { display: block; font-weight: 600; }
+.b-cells + .b-cells { margin-top: 0.5em; }
+
+/* -- a passage over the page that led to it -- */
+.b-peek { position: absolute; z-index: 5; inset: auto 10px 10px; display: flex; flex-direction: column; gap: 10px; max-width: 560px; max-height: calc(100% - 20px); margin: 0 auto; padding: 14px 16px 16px 18px; border-radius: 22px; background: #1d1f2c; color: var(--b-ink); box-shadow: var(--b-shade), 0 0 0 1px rgba(243, 236, 221, 0.1); outline: none; animation: b-up 0.24s var(--b-ease); }
+.b-peek-top { display: flex; align-items: center; justify-content: space-between; margin: -4px -8px -4px 0; }
+.b-peek > .b-quote { min-height: 50px; max-height: 38vh; }
+
+/* -------------------------------------------------------------------- a map */
+
+.b-map { --sea: #c0d0d7; --ground: #efe5ce; --stream: #8caebf; --own: #2f6d92; --edge: #83796a; --on-map: #12131c; --far: #4d4a45; --wet: #3d6076; position: relative; margin: 0; }
+.dark .b-map { --sea: #101a26; --ground: #2b2d39; --stream: #4d7087; --own: #7db6d8; --edge: #8f897f; --on-map: #f3ecdd; --far: #c4bdb0; --wet: #93b7cb; }
+.b-map-on { position: relative; isolation: isolate; container-type: inline-size; overflow: hidden; aspect-ratio: 1000 / 680; border-radius: 20px; background: var(--sea); color: var(--on-map); }
+.b-map-on[data-can] { cursor: pointer; }
+.b-map-in { position: absolute; inset: 0; animation: b-in 0.22s ease-out; }
+.b-map .ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b-map path, .b-map circle { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.b-map .land { fill: var(--ground); fill-rule: evenodd; }
+.b-map .lakes { fill: var(--sea); }
+.b-map .rivers { fill: none; stroke: var(--stream); stroke-width: 1.6; }
+.b-map .river { fill: none; stroke: var(--own); stroke-width: 3.6; }
+.b-map .area { fill: var(--b-gold); fill-opacity: 0.24; }
+.b-map .area.ring { fill-opacity: 0.3; stroke: var(--b-gold); stroke-width: 1.5; }
+.b-map .area.line { fill: none; stroke: var(--b-gold); stroke-width: 5; }
+.dark .b-map .area { fill-opacity: 0.17; } .dark .b-map .area.ring { fill-opacity: 0.22; }
+.b-map .borders { fill: none; stroke: var(--edge); stroke-width: 1.3; }
+.b-map .borders.argued { stroke-dasharray: 4 5; }
+.b-map .round { fill: var(--b-gold); fill-opacity: 0.2; stroke: var(--on-map); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.b-map .way path { fill: none; stroke: var(--on-map); }
+.b-map .way .rest { stroke-width: 1.6; stroke-opacity: 0.32; }
+.b-map .way .leg { stroke-width: 2.4; }
+.b-map .way .under { stroke-width: 6.5; }
+.b-map .way .gold { stroke: var(--b-gold); stroke-width: 3.5; }
+.b-map .way[data-loose] path { stroke-dasharray: 5 5; }
+.b-map .way[data-loose] :is(.under, .gold) { stroke-dasharray: 5 10; }
+.b-map .arrow { position: absolute; width: 16px; height: 16px; }
+.b-map .arrow path { fill: none; stroke: var(--on-map); stroke-width: 2.2; }
+.b-map .name { position: absolute; white-space: nowrap; font: 12.5px/1.2 var(--b-sans); text-shadow: 0 0 2px var(--ground), 0 0 3px var(--ground), 0 0 4px var(--ground); --off: 6px; --up: 6px; }
+.b-map .name[data-side="c"] { transform: translate(-50%, -50%); text-align: center; }
+.b-map .name[data-side="r"] { transform: translate(var(--off), -50%); }
+.b-map .name[data-side="l"] { transform: translate(calc(-100% - var(--off)), -50%); }
+.b-map .name[data-side="t"] { transform: translate(-50%, calc(-100% - var(--up))); }
+.b-map .name[data-side="b"] { transform: translate(-50%, var(--up)); }
+.b-map .name[data-two] { width: max-content; max-width: calc(var(--n) * 0.36em); white-space: normal; text-wrap: balance; }
+.b-map .name[data-two]:is(.region, .country) { max-width: calc(var(--n) * 0.5em); }
+.b-map .name.here { z-index: 1; font: 700 15px/1.2 var(--b-head); --off: calc(16px + var(--more) * 9px); --up: 14px; }
+.b-map .name.named { z-index: 1; font: 700 13.5px/1.2 var(--b-head); --off: 11px; --up: 9px; }
+.b-map .name:is(.region, .country) { font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--far); }
+.b-map .name:is(.water, .river) { fill: none; font-style: italic; font-size: 12px; color: var(--wet); }
+.b-map .name.water { text-shadow: none; }
+.b-map .name[data-over] { text-decoration: underline; text-decoration-color: var(--b-gold); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.b-map .spot { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--on-map); }
+.b-map .pin { position: absolute; z-index: 2; display: grid; place-items: center; width: 18px; height: 18px; border: 2.5px solid var(--on-map); border-radius: 99px; background: var(--b-gold); box-shadow: 0 0 0 2px var(--ground); transform: translate(-50%, -50%); font: normal 12px/1 var(--b-plot); color: var(--b-night); white-space: nowrap; transition: scale 0.14s; }
+.b-map .pin[data-size="many"] { width: auto; min-width: 23px; height: 23px; padding: 0 5px; border-width: 2px; }
+.b-map .pin[data-size="one"] { width: 13px; height: 13px; border-width: 2px; box-shadow: none; }
+.b-map .pin[data-size="few"] { width: 9px; height: 9px; border-width: 1.5px; box-shadow: none; }
+.b-map .pin[data-size="now"] { z-index: 3; width: 20px; height: 20px; box-shadow: none; }
+.b-map .pin[data-open] { background: var(--ground); color: var(--on-map); }
+.b-map .pin[data-over] { scale: 1.3; }
+.b-map .scale { position: absolute; left: 12px; bottom: 9px; display: grid; gap: 4px; font: 11px/1 var(--b-plot); text-shadow: 0 0 2px var(--ground), 0 0 3px var(--ground); }
+.b-map .scale i { display: block; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px; }
+.b-map > .b-seg { position: absolute; left: 8px; top: 8px; background: var(--b-raised); box-shadow: 0 1px 5px rgba(18, 19, 28, 0.2); }
+.b-map-near { position: absolute; right: 8px; bottom: 8px; display: grid; border-radius: 99px; background: var(--b-raised); box-shadow: 0 1px 5px rgba(18, 19, 28, 0.2); }
+@container (max-width: 539px) { .b-map [data-wide] { display: none; } }
+
+/* ------------------------------------------------- time, a family and echoes */
+
+.b-drawn svg, .b-arcs svg { display: block; overflow: visible; }
+.b-drawn text, .b-arcs text { font-family: var(--b-head); font-weight: 500; fill: var(--b-ink); text-anchor: middle; }
+.b-drawn .plot { font-family: var(--b-plot); font-weight: 400; }
+
+/* linen for a king, night for who spoke, and gold for whoever the line crosses */
+.b-time { --block: #e6ddc8; --spoke: var(--b-night); --spoke-ink: var(--b-linen); --spoke-lit: var(--b-night); --spoke-lit-ink: var(--b-gold); padding: 12px 13px; }
+.dark .b-time { --block: #383a46; --spoke: #2a2c3b; --spoke-lit: var(--b-gold); --spoke-lit-ink: var(--b-night); }
+.b-drawn { position: relative; user-select: none; }
+.b-drawn:not([role="img"]) { cursor: pointer; }
+.b-drawn .tick { stroke: var(--b-ink); stroke-opacity: 0.12; }
+.b-drawn .year { fill: var(--b-ink2); text-anchor: start; }
+.b-drawn .column { fill: var(--b-ink2); }
+.b-drawn .range { fill: var(--b-gold); }
+.b-drawn .line { stroke: var(--b-cursor); stroke-width: 2.2; }
+.b-drawn .bar rect { fill: var(--block); }
+.b-drawn .bar.prophet rect { fill: var(--spoke); }
+.b-drawn .bar:is(.empire, .loose, .thing) rect { fill: none; stroke: var(--b-ink); stroke-opacity: 0.42; stroke-width: 1.4; }
+.b-drawn .bar:is(.loose, .thing) rect { stroke-dasharray: 4 4; }
+.b-drawn .bar[data-lit] rect { fill: var(--b-gold); }
+.b-drawn .bar.prophet[data-lit] rect { fill: var(--spoke-lit); }
+.b-drawn .bar:is(.empire, .loose, .thing)[data-lit] rect { stroke: var(--b-cursor); stroke-opacity: 1; }
+.b-drawn .bar.loose[data-lit] rect { fill: none; }
+.dark .b-drawn .bar.prophet:not([data-lit]) rect { stroke: var(--b-ink); stroke-opacity: 0.35; }
+.b-drawn .bar rect.own.own.own { fill: none; stroke: var(--b-ink); stroke-opacity: 1; stroke-width: 2; stroke-dasharray: none; }
+.b-drawn .called[data-lit] text { fill: var(--b-night); }
+.b-drawn .called.prophet text { fill: var(--spoke-ink); }
+.b-drawn .called.prophet[data-lit] text { fill: var(--spoke-lit-ink); }
+.b-drawn .called:is([data-out], .loose) text { fill: var(--b-ink); }
+.b-drawn .dot circle { fill: var(--b-ink); stroke: var(--b-ink); stroke-width: 1.4; }
+.b-drawn .dot[data-lit] circle { fill: var(--b-gold); }
+.b-drawn .dot text { text-anchor: inherit; }
+.b-drawn .turn rect { fill: var(--b-card); stroke: var(--b-ink); stroke-width: 1.2; }
+.b-drawn .hold { position: absolute; left: 0; display: flex; align-items: center; height: 44px; touch-action: none; cursor: ns-resize; }
+.b-drawn .hold i { display: grid; place-items: center; width: 100%; height: 24px; border-radius: 99px; background: var(--b-cursor); font: normal 12px/1 var(--b-plot); color: var(--b-linen); }
+.dark .b-drawn .hold i { color: var(--b-night); }
+.b .b-drawn .hold:focus-visible { outline: none; }
+.b-drawn .hold:focus-visible i { outline: 2px solid var(--b-ink); outline-offset: 2px; }
+.b-half { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.b-there { display: flex; flex-direction: column; gap: 14px; }
+.b-there-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.b-lane { display: flex; flex-direction: column; gap: 6px; }
+.b-lane .b-names { align-items: center; }
+.b-sure { padding-top: 12px; border-top: 1px solid var(--b-line); }
+.b-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
+
+.b-family { position: relative; transition: height 0.26s var(--b-ease); }
+.b-family svg { position: absolute; inset: 0; overflow: visible; animation: b-in 0.3s ease-out 0.12s backwards; }
+.b-family path { fill: none; stroke: var(--b-ink); stroke-opacity: 0.36; stroke-width: 1.8; stroke-linejoin: round; }
+.b-family path[data-line] { stroke: var(--b-cursor); stroke-opacity: 1; stroke-width: 3; }
+.dark .b-family path[data-line] { stroke: var(--b-gold); }
+.b-family path[data-maybe] { stroke-dasharray: 4 5; }
+.b-family .kin { position: absolute; left: 0; top: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 99px; background: var(--b-card); font-family: var(--b-head); font-weight: 500; line-height: 1.3; white-space: nowrap; transition: transform 0.26s var(--b-ease), background 0.16s; }
+.b-family .kin:hover { background: color-mix(in srgb, var(--b-card), var(--b-ink) 9%); }
+.b-family .kin[data-look="married"] { border: 1.5px solid var(--b-ink2); background: var(--b-bg); }
+.b-family .kin[data-look="me"] { background: var(--b-night); color: var(--b-linen); font-weight: 700; }
+.dark .b-family .kin[data-look="me"] { border: 1.5px solid var(--b-gold); background: #2a2c3b; }
+/* small on the page, and still easy to press */
+.b-family .kin::after { content: ""; position: absolute; inset: -5px 0; }
+.b-under-it { padding: 0 4px; text-align: center; }
+
+.b-arcs { touch-action: pan-y; cursor: pointer; border-radius: 12px; }
+.b-arcs rect { fill: var(--b-fill2); }
+.b-arcs rect[data-has] { fill: var(--b-ink); }
+.b-arcs path { fill: none; stroke: var(--b-gold); stroke-width: 2.2; stroke-opacity: 0.5; stroke-linecap: round; stroke-dasharray: 1 1; animation: b-drawn 0.7s var(--b-ease) var(--wait, 0s) backwards; }
+.b-arcs path.lit { stroke-width: 3.6; stroke-opacity: 1; }
+@keyframes b-drawn { from { stroke-dashoffset: 1; stroke-opacity: 0; } }
+.b-arcs circle.far { fill: var(--b-ink); }
+.b-arcs circle.here { fill: var(--b-gold); stroke: var(--b-ink); stroke-width: 2; }
+.b-arcs text.here { font-weight: 700; }
+.b-arcs text.end { fill: var(--b-ink2); text-anchor: start; }
+.b-arcs text.end.last { text-anchor: end; }
+.b-heard { display: flex; flex-direction: column; gap: 9px; }
+.b-heard + .b-heard { margin-top: 8px; }
+.b-heard > .b-quote { padding: 0 4px; }
+.b-hears { flex-direction: column; align-items: flex-start; gap: 3px; }
+.b-hears[data-lit] { box-shadow: inset 4px 0 0 var(--b-gold); }
+.b-hears mark { border-radius: 3px; background: var(--b-gold); color: var(--b-night); }
+
+/* -- a stop on a journey, and what was dug up -- */
+.b-stop { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 18px 14px; }
+.b-stop-top { display: flex; align-items: center; align-self: stretch; gap: 6px; margin: 0 -10px; text-align: center; }
+.b-stop-top > div { flex: 1; min-width: 0; }
+.b-stop-says { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; text-decoration: none !important; }
+/* as tall for one line as for two, so the buttons stay under the pointer */
+.b-stop-says .b-quote { min-height: 3.1em; }
+.b-stop-says:hover .b-ref { text-decoration: underline; text-underline-offset: 3px; }
+.b-art { flex: none; width: 48px; height: 48px; border-radius: 11px; background: var(--b-fill); object-fit: cover; }
+.b-art .ink { fill: var(--b-ink); } .b-art .gold { fill: var(--b-gold); }
+.b-art .stroke { fill: none; stroke: var(--b-ink); stroke-width: 2; stroke-linecap: round; }
+.b-art[data-sea] { background: #c0d0d7; } .b-art .ground { fill: #efe5ce; }
+.b-art .stream { fill: none; stroke: #8caebf; stroke-width: 2.4; stroke-linecap: round; }
+.b-art .pin { fill: var(--b-gold); stroke: #12131c; stroke-width: 2.2; }
+.dark .b-art[data-sea] { background: #101a26; } .dark .b-art .ground { fill: #2b2d39; } .dark .b-art .stream { stroke: #4d7087; } .dark .b-art .pin { stroke: #f3ecdd; }
+.b-photo { margin: 0; }
+.b-photo img { width: auto; max-width: 100%; height: auto; max-height: min(460px, 56vh); margin: 0 auto; border-radius: 20px; background: var(--b-card) center / cover; }
+.b-photo figcaption { margin-top: 8px; padding: 0 4px; }
+.b-finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 20px 12px; margin-top: 14px; }
+.b-find { display: flex; flex-direction: column; padding: 0; border: 0; background: none; text-align: left; }
+.b-find img { width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 8px; border-radius: 14px; background: var(--b-card) center / cover; object-fit: cover; transition: box-shadow 0.16s; }
+.b-find:hover img { box-shadow: 0 0 0 2px var(--b-gold); }
+.b-find b { font: 500 15px/1.3 var(--b-head); }
+.b-find b, .b-find .b-note { padding: 0 3px; }
+.b-in-books { display: flex; align-items: flex-end; gap: 16px; padding: 16px; border-radius: 20px; background: var(--b-night); color: var(--b-ink); }
+.dark .b-in-books { background: var(--b-card); }
+.b-in-books > div { min-width: 0; }
+.b-in-books p:first-child { font: 500 30px/1.1 var(--b-head); }
+.b-in-books p + p { min-height: 38px; }
+
+/* -- who a word names, over the word -- */
+.b-who { margin: 12px 0 18px; }
+.b-who .b-row > span { flex: 1; min-width: 0; }
+.b-who .b-row > svg { color: var(--b-ink2); }
+.b-who .b-clamp { margin-top: 6px; }
+.b-who > .b-credit { margin: 8px 4px 0; }
+
+@media (pointer: coarse) {
+  .b-named { min-height: 38px; align-items: center; padding-inline: 14px; }
+  .b-choose .b-chip { min-height: 38px; }
+  .b-parts .b-seg button { min-height: 44px; }
+  .b-map-near .b-icon { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .b-layer, .b-map-in, .b-peek, .b-arcs path, .b-family, .b-family * { animation: none !important; transition: none !important; }
+}

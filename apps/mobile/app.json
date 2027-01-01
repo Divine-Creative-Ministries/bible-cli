@@ -1,0 +1,399 @@
+{
+  "expo": {
+    "name": "Bible CLI",
+    "slug": "bible-cli",
+    "scheme": "biblecli",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "associatedDomains": ["webcredentials:biblecli.org", "applinks:biblecli.org", "applinks:my.biblecli.org"],
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
+      "bundleIdentifier": "org.biblecli.app",
+      "buildNumber": "22",
+      "infoPlist": {
+        "CFBundleName": "Bible CLI",
+        "NSSpeechRecognitionUsageDescription": "Turns your recordings into words. It happens on this phone, and the sound isn’t sent to Apple or anyone else.",
+        "NSPhotoLibraryAddUsageDescription": "Bible CLI saves the verse posters you make to your photos.",
+        "NSPhotoLibraryUsageDescription": "Bible CLI only sees the photos you choose: a page to read, or your own picture. It also saves the verse posters you make.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "org.biblecli.app",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "adaptiveIcon": {
+        "backgroundColor": "#f4b13e",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/read/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/shared/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/note/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/research/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/question/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/plan/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/widget/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/folder/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/waiting/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/deleted/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/colors/" },
+            { "scheme": "https", "host": "my.biblecli.org", "pathPrefix": "/app/search/" },
+            { "scheme": "https", "host": "my.biblecli.org", "path": "/connect" },
+            { "scheme": "https", "host": "my.biblecli.org", "path": "/link" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/note/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/research/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/question/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/plan/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/widget/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/folder/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/waiting/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/deleted/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/colors/" },
+            { "scheme": "https", "host": "biblecli.org", "pathPrefix": "/app/search/" },
+            { "scheme": "https", "host": "biblecli.org", "path": "/connect" },
+            { "scheme": "https", "host": "biblecli.org", "path": "/link" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-sqlite",
+        {
+          "enableFTS": true
+        }
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f4b13e",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 164,
+          "dark": {
+            "backgroundColor": "#12131c",
+            "image": "./assets/splash-icon-dark.png"
+          }
+        }
+      ],
+      "expo-asset",
+      "expo-secure-store",
+      "expo-apple-authentication",
+      "expo-web-browser",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Records the notes and prayers you choose to speak. Only your own devices can play them, and agents are never given the sound.",
+          "recordAudioAndroid": true,
+          "enableBackgroundPlayback": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Reads a page of your Bible to find your place, or your own notes to type them up. It happens on this phone, and the picture isn’t kept.",
+          "microphonePermission": "Records the notes and prayers you choose to speak. Only your own devices can play them, and agents are never given the sound.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Bible CLI only sees the photos you choose: a page to read, or your own picture. It also saves the verse posters you make.",
+          "cameraPermission": "Reads a page of your Bible to find your place, or your own notes to type them up. It happens on this phone, and the picture isn’t kept.",
+          "microphonePermission": "Records the notes and prayers you choose to speak. Only your own devices can play them, and agents are never given the sound."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#f4b13e",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "./plugins/withAppIcons",
+        {
+          "icons": {
+            "IconNight": "./assets/icon-dark.png",
+            "IconInk": "./assets/icon-tinted.png"
+          }
+        }
+      ],
+      [
+        "./plugins/withAndroidWidgetArt",
+        {
+          "previews": {
+            "Reading": "./assets/widget/reading-preview.png",
+            "Year": "./assets/widget/year-preview.png",
+            "Today": "./assets/widget/today-preview.png",
+            "Marks": "./assets/widget/marks-preview.png",
+            "Agents": "./assets/widget/agents-preview.png",
+            "Mine": "./assets/widget/mine-preview.png"
+          },
+          "pictures": {
+            "widget_mark_day": "./assets/widget/mark-small-day.png",
+            "widget_mark_night": "./assets/widget/mark-small-night.png"
+          },
+          "folder": "./assets/widget/ai"
+        }
+      ],
+      [
+        "./plugins/withWatchApp",
+        {
+          "fonts": [
+            "./assets/fonts/CompassSans-Medium.ttf",
+            "./assets/fonts/PlotMono-Regular.ttf",
+            "../../node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+            "../../node_modules/@expo-google-fonts/literata/400Regular/Literata_400Regular.ttf"
+          ],
+          "resources": ["./assets/packs/bible-mobile-BSB.db", "./watch/App/Times/hays.words", "./watch/App/Times/david.words"]
+        }
+      ],
+      [
+        "./plugins/withWidgetFiles",
+        {
+          "fonts": [
+            "./assets/fonts/CompassSans-Medium.ttf",
+            "./assets/fonts/PlotMono-Regular.ttf",
+            "../../node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+            "../../node_modules/@expo-google-fonts/literata/400Regular/Literata_400Regular.ttf",
+            "../../node_modules/@expo-google-fonts/noto-serif-hebrew/400Regular/NotoSerifHebrew_400Regular.ttf"
+          ],
+          "pictures": "./assets/widget/ai"
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "enablePushNotifications": true,
+          "widgets": [
+            {
+              "name": "Reading",
+              "displayName": "Pick up your Bible",
+              "description": "Your place, one tap away.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "./src/widgets/Reading.tsx"
+              },
+              "android": {
+                "minWidth": 140,
+                "minHeight": 100,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/Reading.android.tsx"
+              }
+            },
+            {
+              "name": "Daylight",
+              "displayName": "Light for today",
+              "description": "A verse a day, with the light changing behind it.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryRectangular"
+                ],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/Daylight.tsx"
+              },
+              "android": null
+            },
+            {
+              "name": "Today",
+              "displayName": "Today’s reading",
+              "description": "What’s next in your plan, whenever you’re ready.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/Today.tsx"
+              },
+              "android": {
+                "minWidth": 140,
+                "minHeight": 100,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/Today.android.tsx"
+              }
+            },
+            {
+              "name": "Marks",
+              "displayName": "Your highlights",
+              "description": "Verses you’ve marked, coming back through the day.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/Marks.tsx",
+                "configuration": {
+                  "title": "Your highlights",
+                  "description": "Choose which ones to see.",
+                  "parameters": {
+                    "show": {
+                      "title": "Show",
+                      "type": "enum",
+                      "dynamic": true,
+                      "default": "Everything",
+                      "values": [
+                        {
+                          "name": "Everything",
+                          "value": "Everything"
+                        },
+                        {
+                          "name": "Promise",
+                          "value": "amber"
+                        },
+                        {
+                          "name": "Command",
+                          "value": "rose"
+                        },
+                        {
+                          "name": "Insight",
+                          "value": "sage"
+                        },
+                        {
+                          "name": "Question",
+                          "value": "sky"
+                        },
+                        {
+                          "name": "Prayer",
+                          "value": "lilac"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "android": {
+                "minWidth": 140,
+                "minHeight": 100,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/Marks.android.tsx"
+              }
+            },
+            {
+              "name": "Mine",
+              "displayName": "My widget",
+              "description": "One you’ve made, or asked your AI to make.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/Mine.tsx",
+                "configuration": {
+                  "title": "My widget",
+                  "description": "Choose which one to see.",
+                  "parameters": {
+                    "show": {
+                      "title": "Show",
+                      "type": "enum",
+                      "dynamic": true,
+                      "default": "Newest",
+                      "values": [
+                        {
+                          "name": "The newest",
+                          "value": "Newest"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "android": {
+                "minWidth": 140,
+                "minHeight": 100,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/Mine.android.tsx"
+              }
+            },
+            {
+              "name": "Year",
+              "displayName": "Your year in the Bible",
+              "description": "The books you’ve spent the most time in.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/Year.tsx"
+              },
+              "android": {
+                "minWidth": 140,
+                "minHeight": 100,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/Year.android.tsx"
+              }
+            },
+            {
+              "name": "Agents",
+              "displayName": "Agents at work",
+              "description": "What your AI has been doing in your study.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widgets/Agents.tsx"
+              },
+              "android": {
+                "minWidth": 140,
+                "minHeight": 100,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/Agents.android.tsx"
+              }
+            }
+          ]
+        }
+      ],
+      "expo-background-task"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

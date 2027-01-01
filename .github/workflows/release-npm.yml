@@ -17,15 +17,28 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@latest   # trusted publishing needs npm >= 11.5
+      # the reader that goes in the package, and the Bible it comes with
       - run: npm ci
+      - run: npm run packs -- BSB
+      - run: npm run typecheck -w @bible-cli/terminal
+      - run: npm test -w @bible-cli/terminal
+      - run: npm ci
+        working-directory: apps/bible-cli
       - run: npm run typecheck
+        working-directory: apps/bible-cli
       - run: npm test
+        working-directory: apps/bible-cli
       - name: Guard - tag matches package.json version
         if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: apps/bible-cli
         run: |
           PKG=$(node -p "require('./package.json').version")
           TAG=${GITHUB_REF_NAME#v}
           if [ "$PKG" != "$TAG" ]; then
             echo "package.json is $PKG but tag is $TAG" && exit 1
           fi
+      - name: Guard - the package opens with the reader
+        working-directory: apps/bible-cli
+        run: node scripts/reader.mjs --must
       - run: npm publish
+        working-directory: apps/bible-cli

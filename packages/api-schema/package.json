@@ -1,0 +1,14 @@
+{
+  "name": "@bible-cli/api-schema",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Sync records + MCP user-tool schemas and annotations, shared by the app and the gateway (and the source of the directory-submission annotation table).",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit" },
+  "dependencies": { "@divine-creative-ministries/bible-core": "0.1.0" }
+}

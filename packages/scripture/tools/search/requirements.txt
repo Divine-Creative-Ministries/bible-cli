@@ -1,0 +1,6 @@
+torch==2.16.0
+transformers==5.27.1
+huggingface_hub==2.8.0
+numpy==2.5.5
+scipy==1.18.1
+snowballstemmer==3.2.1

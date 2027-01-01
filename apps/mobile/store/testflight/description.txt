@@ -1,0 +1,11 @@
+Bible CLI is a free Bible app. Hold any word to see the Greek or Hebrew behind it, listen to any chapter, keep highlights, notes and prayers, and follow a reading plan. There's an app for Apple Watch too.
+
+There's nothing to sign up for. Open it and start reading.
+
+If you already use an AI app such as ChatGPT or Claude, you can connect it, so it can look up verses for you and save what it finds. That's up to you, and no AI can read your notes until you agree to it.
+
+This is an early version, so some things may not work right yet. When something goes wrong, or is hard to find, please tell us:
+• Take a screenshot in the app and choose Share Beta Feedback.
+• Or write to hello@divinecreative.org.
+
+Thank you for helping us make it better.

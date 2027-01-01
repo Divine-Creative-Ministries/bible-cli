@@ -1,0 +1,12 @@
+{
+  "name": "@bible-cli/asks",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "What a window can ask for: the Bible, your study and your account, by name. The desktop app and the web app answer the same list.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./links": "./src/links.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run" },
+  "dependencies": { "@bible-cli/account": "0.0.0", "@bible-cli/api-schema": "0.0.0", "@bible-cli/scripture": "0.0.0", "@bible-cli/senses": "0.0.0", "@bible-cli/study": "0.0.0", "@divine-creative-ministries/bible-core": "0.1.0", "uqr": "^0.1.3" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "~6.0.3", "vitest": "^5.1.0" }
+}

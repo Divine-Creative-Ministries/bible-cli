@@ -1,0 +1,11 @@
+{
+  "name": "@bible-cli/dictionary",
+  "version": "0.0.0",
+  "private": true,
+  "license": "CC-BY-SA-4.0",
+  "description": "The Tyndale Open Bible Dictionary: 6,010 articles by scholars on the people, places, things and ideas of the Bible, and which of them is about whom. See README.md for the credit it needs and what we changed.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "~6.0.3", "vitest": "^5.1.0" }
+}

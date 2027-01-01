@@ -1,0 +1,6 @@
+{
+  // Checks our own rooms against {{T3 Code}}'s window: `node make.mjs check`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "types": ["vite/client", "node"] },
+  "include": ["src/bible", "src/vite-env.d.ts", "src/routes", "{{repo}}/apps/desktop/main/electron.d.ts"]
+}
