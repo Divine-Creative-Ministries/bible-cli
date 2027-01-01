@@ -78,3 +78,29 @@ jobs:
       - uses: actions/checkout@v4
       - shell: pwsh
         run: powershell -NoProfile -ExecutionPolicy Bypass -File apps/bible-cli/install/try.ps1
+
+  # the lines themselves, as the website gives them out. A change here reaches people when the website copies it
+  live:
+    name: biblecli.org on ${{ matrix.on }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://biblecli.org/install.sh | sh
+          "$HOME/.local/bin/bible" 'John 3:16' | tee read
+          grep -q 'loved the world' read
+          for name in install.sh install.ps1; do curl -fsSL "https://biblecli.org/$name" | cmp - "apps/bible-cli/install/$name"; done
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          powershell -c "irm https://biblecli.org/install.ps1 | iex"
+          $read = (& "$env:LOCALAPPDATA\BibleCLI\app\bible.cmd" 'John 3:16') -join ' '
+          $read
+          if ($read -notmatch 'loved the world') { exit 1 }
