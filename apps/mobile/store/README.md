@@ -44,7 +44,7 @@ again, and says how. What Apple asks of the pictures, and what we add:
       `packages/study`) has to go, once a lawyer has read it.
 - [ ] `REVIEWER_EMAIL` and `REVIEWER_PASSWORD` on the gateway, and in App Store Connect. On since 2026-12-29, for
       the beta review. Take them out once the app is out.
-- [ ] The new terms page is published, with its date set to that day.
+- [x] The new terms page is published, effective January 1, 2027.
 - [ ] The website says the app is out, instead of on its way.
 - [x] Screenshots for iPhone, iPad and Apple Watch, in `screenshots/`. They still have to be sent.
 - [ ] The App Privacy answers below, typed into App Store Connect by somebody who can agree to them.
