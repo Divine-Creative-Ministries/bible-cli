@@ -76,7 +76,10 @@ look() {
         minor=${libc#glibc 2.}
         if [ "${minor%%.*}" -lt 28 ]; then stop "This Linux is too old for Node $NODE: it has $libc, and it takes 2.28. Bible CLI also runs in your browser: https://app.biblecli.org"; fi
         ;;
-      *) stop "This is for a Linux with glibc, and this one has another (Alpine does, for one). $BY_NPM" ;;
+      *)
+        if has apk; then stop "Alpine has a Node of its own, so use that: apk add nodejs npm && npm install -g $PACKAGE"; fi
+        stop "This is for a Linux with glibc, and this one has something else. $BY_NPM"
+        ;;
     esac
     if [ "$(getconf LONG_BIT 2> /dev/null || echo 64)" = 32 ]; then stop "This is a 32-bit Linux, and there's no Node to download for it. $BY_NPM"; fi
   fi

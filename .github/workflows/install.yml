@@ -51,15 +51,20 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker run --rm -v "$PWD:/repo:ro" ${{ matrix.image }} sh -c '(${{ matrix.with }}) > /dev/null 2>&1; sh /repo/apps/bible-cli/install/try.sh'
 
-  # Alpine has no Node from nodejs.org, so it says what to do instead, and leaves nothing behind
+  # nodejs.org has no Node for Alpine, so it says what to do instead and leaves nothing behind, and what it says works
   alpine:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: |
+          docker pull -q alpine
           docker run --rm -v "$PWD:/repo:ro" alpine sh -c 'sh < /repo/apps/bible-cli/install/install.sh; echo "ended with $?"; ls -A ~' > said 2>&1
           cat said
-          grep -q 'npm install -g' said && grep -q 'ended with 1' said && ! grep -q '.local' said
+          grep -q 'ended with 1' said
+          if grep -qxF .local said; then exit 1; fi
+          line=$(sed -n 's/.*so use that: //p' said)
+          docker run --rm alpine sh -c "($line) > /dev/null && bible 'John 3:16'" | tee read
+          grep -q 'loved the world' read
 
   windows:
     name: ${{ matrix.on }}
