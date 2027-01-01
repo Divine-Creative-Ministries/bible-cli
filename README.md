@@ -54,14 +54,22 @@ beside the AI they already use. It's one Bible and one study in all of them.
 
 ## In your terminal
 
-With [Node](https://nodejs.org) 22.13 or newer:
+On a Mac or Linux:
 
 ```sh
-npm install -g @divine-creative-ministries/bible-cli
-bible
+curl -fsSL https://biblecli.org/install.sh | sh
 ```
 
-The first time, it shows you around: more Bibles to read offline, your study, and the Bible in the agents you already
+On Windows:
+
+```powershell
+powershell -c "irm https://biblecli.org/install.ps1 | iex"
+```
+
+Nothing has to be there first, and it never asks for a password. If you have [Node](https://nodejs.org) 22.13 or newer
+and would rather use npm: `npm install -g @divine-creative-ministries/bible-cli`.
+
+Then open a new terminal window, and type `bible`. The first time, it shows you around: more Bibles to read offline, your study, and the Bible in the agents you already
 have (Claude Code, Codex, OpenCode, Gemini CLI and Grok). The 37 study tools are in the same command. What they can find,
 and how the data is made, is in [the command's own README](apps/bible-cli/README.md).
 

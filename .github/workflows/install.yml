@@ -1,0 +1,106 @@
+# The one-line installers (apps/bible-cli/install), tried the way people run them, on the computers people have.
+# They get Node and the package as they are online, so it also runs every Monday, to hear of it if that stops working.
+name: One-line install
+on:
+  pull_request:
+    paths: ['apps/bible-cli/install/**', '.github/workflows/install.yml']
+  push:
+    branches: [main]
+    paths: ['apps/bible-cli/install/**', '.github/workflows/install.yml']
+  schedule:
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck apps/bible-cli/install/*.sh
+      - run: node apps/bible-cli/install/pin.mjs --check
+
+  unix:
+    name: ${{ matrix.on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh apps/bible-cli/install/try.sh
+
+  # other kinds of Linux: an old one, one with almost nothing in it, and ones that aren't Debian's
+  linux:
+    name: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'ubuntu:20.04', with: 'apt-get update -qq && apt-get install -y -qq ca-certificates wget' }
+          - { image: 'debian:12-slim', with: 'apt-get update -qq && apt-get install -y -qq ca-certificates curl' }
+          - { image: 'fedora:latest', with: 'true' }
+          - { image: 'rockylinux:8', with: 'true' }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/repo:ro" ${{ matrix.image }} sh -c '(${{ matrix.with }}) > /dev/null 2>&1; sh /repo/apps/bible-cli/install/try.sh'
+
+  # nodejs.org has no Node for Alpine, so it says what to do instead and leaves nothing behind, and what it says works
+  alpine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker pull -q alpine
+          docker run --rm -v "$PWD:/repo:ro" alpine sh -c 'sh < /repo/apps/bible-cli/install/install.sh; echo "ended with $?"; ls -A ~' > said 2>&1
+          cat said
+          grep -q 'ended with 1' said
+          if grep -qxF .local said; then exit 1; fi
+          line=$(sed -n 's/.*so use that: //p' said)
+          docker run --rm alpine sh -c "($line) > /dev/null && bible 'John 3:16'" | tee read
+          grep -q 'loved the world' read
+
+  windows:
+    name: ${{ matrix.on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File apps/bible-cli/install/try.ps1
+
+  # the lines themselves, as the website gives them out. A change here reaches people when the website copies it
+  live:
+    name: biblecli.org on ${{ matrix.on }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://biblecli.org/install.sh | sh
+          "$HOME/.local/bin/bible" 'John 3:16' | tee read
+          grep -q 'loved the world' read
+          for name in install.sh install.ps1; do curl -fsSL "https://biblecli.org/$name" | cmp - "apps/bible-cli/install/$name"; done
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          powershell -c "irm https://biblecli.org/install.ps1 | iex"
+          $read = (& "$env:LOCALAPPDATA\BibleCLI\app\bible.cmd" 'John 3:16') -join ' '
+          $read
+          if ($read -notmatch 'loved the world') { exit 1 }

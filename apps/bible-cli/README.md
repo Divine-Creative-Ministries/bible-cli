@@ -36,11 +36,25 @@ https://mcp.biblecli.org/mcp
 
 Here are the steps for [Claude](#claude), [ChatGPT](#chatgpt), [Cursor](#cursor) and [Grok Bot](#grok-bot).
 
-**In a terminal**, with [Node](https://nodejs.org) 22.13 or newer:
+**In a terminal**, on a Mac or Linux:
+
+```sh
+curl -fsSL https://biblecli.org/install.sh | sh
+```
+
+On Windows:
+
+```powershell
+powershell -c "irm https://biblecli.org/install.ps1 | iex"
+```
+
+Then open a new terminal window, and type `bible`. Nothing has to be there first: it brings a copy of Node that only it
+uses, and never asks for a password. The same line gets you the newest version later, and
+[the scripts](https://github.com/Divine-Creative-Ministries/bible-cli/tree/main/apps/bible-cli/install) say how to take
+it away. If you have [Node](https://nodejs.org) 22.13 or newer and would rather use npm:
 
 ```sh
 npm install -g @divine-creative-ministries/bible-cli
-bible
 ```
 
 The first time, `bible` shows you around. It can download more Bibles to read offline, open your study, and put the Bible
