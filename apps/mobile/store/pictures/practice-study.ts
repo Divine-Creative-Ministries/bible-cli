@@ -48,14 +48,14 @@ await S.answerQuestion(q, { body_md: 'Yes. Both are μένω, to stay. In John 1
 // the first plan, a few days in
 const plan = await S.createPlan({ name: 'John, slowly', scope: 'John', pace: 1, start_date: new Date(now - 6 * DAY).toISOString().slice(0, 10) });
 await db.runAsync('UPDATE plans SET cursor = 6, created_at = ?, updated_at = ? WHERE id = ?', now - 6 * DAY, now, plan);
-// a report: what it says is looked up, as the real ones are
+// a report: what it says is looked up, as the real ones are. Verses come first, so nobody takes the AI's words in the picture for the Bible's
 const books = Array(66).fill(0); let total = 0;
 for (const [name, count] of Object.entries(meno)) { const i = BOOKS.findIndex((x: { name: string }) => x.name === name); if (i < 0) throw Error(name); books[i] = count; total += count; }
 const place = (ref: string, b: number, c: number, x: number, y = x) => ({ ref, ...at(b, c, x, y)[0] });
 const blocks = [
-  { type: 'idea', text: 'Before Jesus asks anyone to stay in Him, two people ask where He is staying.', at: place('John 1:38', 43, 1, 38) },
+  { type: 'scripture', heading: 'Where He asks us to stay', at: place('John 15:4–5', 43, 15, 4, 5), translation: 'BSB', mark: ['Remain', 'remain', 'remains'] },
+  { type: 'scripture', heading: 'Where they asked Him first', at: place('John 1:38', 43, 1, 38), translation: 'BSB', mark: ['staying'] },
   { type: 'word', heading: 'One word for both', word: { strongs: 'G3306', lemma: 'μένω', translit: 'menō', gloss: 'to stay, abide, remain', total, books }, at: place('John 15:4', 43, 15, 4) },
-  { type: 'scripture', heading: 'Where He asks for it', at: place('John 15:4–5', 43, 15, 4, 5), translation: 'BSB', mark: ['Remain', 'remain', 'remains'] },
   { type: 'thread', heading: 'Following it through', items: [{ text: 'They ask, and spend the day with Him.', at: place('John 1:39', 43, 1, 39) }, { text: 'The Spirit comes down and stays.', at: place('John 1:32', 43, 1, 32) }, { text: 'Stay in My word.', at: place('John 8:31', 43, 8, 31) }, { text: 'Stay in My love.', at: place('John 15:9', 43, 15, 9) }] },
   { type: 'questions', items: [{ text: 'What does staying look like on an ordinary day?' }] },
 ];
