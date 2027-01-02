@@ -8,7 +8,7 @@ import { json, paint, pair, say } from '../look/print.ts';
 import { fit, pad } from '../look/width.ts';
 import { Problem, read } from './args.ts';
 
-/** The dictionaries behind word study and the Septuagint are only in the apps so far: they aren't on the server, and nothing here reads them. */
+/** The dictionaries behind word study, the Septuagint and the study notes are for the apps. Nothing here reads them, so they aren't offered. */
 const ids = (Object.keys(PACKS) as PackId[]).filter((id) => id !== 'words' && id !== 'lxx' && id !== 'helps');
 /** The ones that don't come with the program. The phone has search by meaning from the start; here it's fetched like the rest. */
 export const OPTIONAL = ids.filter((id) => id !== 'BSB');

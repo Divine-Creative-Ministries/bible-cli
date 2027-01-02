@@ -72,8 +72,7 @@ Control is on, Windows won't open it at all.
 
 **Windows and Linux** are built by [a workflow](../../.github/workflows/desktop.yml),
 on Linux, which can make both. Start it by hand on GitHub, or push to the branch
-`desktop-builds`. It gets the Bibles from the release `desktop-packs` of this
-repository, so put them there again when they change.
+`desktop-builds`. It gets the Bibles with `npm run packs`, like everybody else.
 
 ## Trying a finished one
 

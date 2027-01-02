@@ -25,27 +25,36 @@ npm run all:check        # typecheck and test it all
 |---|---|---|
 | The web app | `npm run dev -w @bible-cli/web` | [its README](apps/web/README.md) |
 | The `bible` command | `npm run build -w @bible-cli/terminal`, then `BIBLE_CLI_HOME=/tmp/bible node apps/terminal/dist/bible.mjs` | [its README](apps/terminal/README.md) |
-| The phone app | `npm run packs:serve -w @bible-cli/mobile` in one window and `npm run start -w @bible-cli/mobile` in another, then open it in Expo Go (SDK 58) | It needs [two files](#the-bible-files) first |
+| The phone app, on an iPhone simulator | `npm run simulator -w @bible-cli/mobile -- "iPhone 17"` | [What it needs](#the-phone-app) |
+| The phone app, on Android | `npm run android -w @bible-cli/mobile` | [What it needs](#the-phone-app) |
 
 `BIBLE_CLI_HOME` keeps what you try away from your own study. The [desktop app](apps/desktop/README.md), the
 [study tools and their server](apps/bible-cli/README.md) and the [account server](apps/gateway/README.md) each say how to run
 them in their own README.
 
-Expo Go shows its own icon and splash. To see the app's, make a build from `apps/mobile`: `npx expo run:ios --device`
-(Xcode 26.4 or newer) or `npx expo run:android --device`.
+### The phone app
+
+It has native parts of its own, so Expo Go can't open it. Both commands build the app, put it on the device, and then show
+your changes as you make them. The first build takes several minutes.
+
+- **An iPhone or iPad simulator** needs a Mac with [Xcode](https://developer.apple.com/xcode/) 26.4 or newer, its iOS and
+  watchOS parts, and [CocoaPods](https://cocoapods.org). It takes no Apple account.
+- **Android** needs [Android Studio](https://developer.android.com/studio) and Java 17, with an emulator open or a phone
+  plugged in.
+- **Your own iPhone** only takes an app that's signed with your Apple account, under an identifier of your own.
+
+To download the other Bibles in it, run `npm run packs:serve -w @bible-cli/mobile` in a second window.
 
 ## The Bible files
 
-They're too big for git. `npm run packs` gets the published ones and checks them: what the apps come with, or every one with
-`-- all`, which is what `all:install` does. Two aren't published yet, so `all:install` tells you it couldn't get them:
-[word studies](packages/scripture/tools/words/README.md) and the
-[Septuagint](packages/scripture/tools/septuagint/README.md). **The phone app needs both to start**, so make them first: each
-README says how. To build the others from their sources too, see `apps/bible-cli/pipeline` and `packages/scripture/tools`.
+They're too big for git. `npm run packs` downloads them and checks that each is the one this code was made for: what the apps
+come with, or all ten with `-- all`, which is what `all:install` does. To build them from their sources instead, see
+`apps/bible-cli/pipeline` and `packages/scripture/tools`.
 
-The phone app comes with the BSB and search by meaning. KJV, WEB, ASV, the cross-references and the Greek and Hebrew
-download when they're wanted: from your own computer while you work on it, and from `packs.biblecli.org` and
-`audio.biblecli.org` ([`apps/files`](apps/files/README.md)) in a release. To use another place, set
-`EXPO_PUBLIC_PACKS_BASE_URL` or `EXPO_PUBLIC_AUDIO_BASE_URL` to an `https` address.
+The phone app comes with the BSB, search by meaning, the word studies, the Septuagint and the study notes. KJV, WEB, ASV,
+the cross-references and the Greek and Hebrew download when they're wanted: from your own computer while you work on it, and
+from `packs.biblecli.org` and `audio.biblecli.org` ([`apps/files`](apps/files/README.md)) in a release. To use another place,
+set `EXPO_PUBLIC_PACKS_BASE_URL` or `EXPO_PUBLIC_AUDIO_BASE_URL` to an `https` address.
 
 ## What we ask of a change
 

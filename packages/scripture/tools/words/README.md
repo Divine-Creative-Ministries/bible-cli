@@ -98,5 +98,4 @@ venv/bin/python build.py sources $M/packs $M/assets/packs/bible-mobile-BSB.db ~/
 
 It takes a few minutes, and the same sources make the same file. A new one needs its size and checksum
 in `src/packs.ts`, which is also how phones know to take it in. It ships inside the phone and desktop
-apps. The terminal has to download packs, and this one isn't at packs.biblecli.org yet, so there the
-word view does without it.
+apps, and the web app downloads it. The terminal doesn't read it, so the word view there does without it.
