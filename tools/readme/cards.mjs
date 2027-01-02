@@ -1,4 +1,5 @@
-/** The pictures, one card each. Numbers come from numbers.json, and pictures of the apps are in shots. */
+/** The pictures, one card each. Numbers come from numbers.json, what the command prints from terminal.json, and pictures of the apps are in shots. */
+import { readFileSync } from 'node:fs';
 import { chart, frameFor, lockup, mark, n, numbers, pages, phone, shot, threadsPath, threadTo, windowed } from './look.mjs';
 
 const APP = 'docs/readme/', CLI = 'apps/bible-cli/docs/readme/';
@@ -57,8 +58,25 @@ const hear = (upTo) => {
     ${at(44, LISTEN - 40, 792, `<div style="height:5px;border-radius:9px;background:rgb(18 19 28 / .2)"><div style="height:5px;border-radius:9px;width:${(100 * now).toFixed(2)}%;background:var(--night)"></div></div>`)}</div>`;
 };
 const listen = {
-  to: APP + 'listen', height: LISTEN,
+  to: APP + 'listen', height: LISTEN, still: spoken.length,
   frames: [{ html: hear(-1), ms: 900 }, ...spoken.map((w, i) => ({ html: hear(i), ms: 1000 * ((spoken[i + 1]?.at ?? next) - w.at) + (i === spoken.length - 1 ? 1600 : 0) }))],
+};
+
+/* the real command: typed a letter at a time, then what it printed. It starts on the last screen, which is the one to see if it doesn't move */
+const TERMINAL = 668;
+const screens = JSON.parse(readFileSync(new URL('terminal.json', import.meta.url), 'utf8'));
+const INK = { '': '', bold: 'font-weight:700', dim: 'opacity:.6', gold: 'color:var(--gold)', linen: 'color:var(--linen)' };
+const safe = (t) => t.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`);
+const shown = (typed, lines = []) => `<div class="card linen" style="height:${TERMINAL}px">
+  ${at(44, 36, 800, '<h2>One word, from Genesis to Revelation.</h2>')}
+  ${windowed('bible', `<div class="term" style="height:508px;padding:14px 22px 0;font-size:14.8px;line-height:19px"><u>$</u> <b>${safe(typed)}</b>${lines.length ? '' : '<i style="display:inline-block;width:9px;height:18px;margin-bottom:-4px;background:var(--gold)"></i>'}
+
+${lines.map((l) => l.map(([t, how]) => `<span style="${INK[how]}">${safe(t)}</span>`).join('')).join('\n')}</div>`, 'left:44px;top:100px;width:792px')}</div>`;
+const typing = ({ type }, ms) => [{ html: shown(''), ms: 500 }, ...[...type].map((_, i) => ({ html: shown(type.slice(0, i + 1)), ms: i === type.length - 1 ? 380 : ms }))];
+const [front, follow] = screens;
+const terminal = {
+  to: APP + 'terminal', height: TERMINAL, still: 0,
+  frames: [{ html: shown(follow.type, follow.lines), ms: 6500 }, ...typing(front, 120), { html: shown(front.type, front.lines), ms: 4200 }, ...typing(follow, 65)],
 };
 
 /* the three hang from the top edge, because what matters is at the foot of each */
@@ -176,4 +194,4 @@ const doors = card(CLI + 'doors', 'night', 500, `
   ${[['Your terminal', 'Type it yourself, or pipe it.', 'bible passage "John 1:5"'], ['Agents on your computer', 'Claude Code, Codex, Cursor and the rest.', 'bible mcp'], ['Any AI app', 'Nothing to install, and no account.', 'https://mcp.biblecli.org/mcp']]
     .map(([a, b, c], i) => at(44, 128 + i * 116, 792, `<div><h3>${a}</h3><p style="font-size:19px;opacity:.8;margin-top:4px">${b}</p></div><p class="term" style="font-size:17px;color:var(--gold);background:#1e202b;padding:13px 18px;border-radius:12px;justify-self:end">${c}</p>`, 'height:116px;display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1.5px solid rgb(243 236 221 / .2)')).join('')}`);
 
-export const cards = [hero, everywhere, word, listen, pickup, around, agents, yours, parts, cliHero, remember, covenantCard, threadCard, method, insideCard, doors];
+export const cards = [hero, terminal, everywhere, word, listen, pickup, around, agents, yours, parts, cliHero, remember, covenantCard, threadCard, method, insideCard, doors];
