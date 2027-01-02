@@ -25,12 +25,20 @@ results. `pictures/make.mjs` draws them, in about ten seconds, from photos of th
 ```bash
 npm run store:pictures               # all of them
 npm run store:pictures -- word pad   # only the ones with these in their names
+npm run store:pictures -- phone pad  # the iPhone's and the iPad's, not the watch's
 asc screenshots validate --path screenshots/iphone-6.9 --device-type IPHONE_69     # and ipad-13 IPAD_PRO_3GEN_129, watch-46mm WATCH_SERIES_10
+asc screenshots upload --app 6851777419 --version 1.0 --locale en-US --path screenshots/iphone-6.9 --device-type IPHONE_69 --replace --dry-run   # then --confirm
 ```
+
+One idea to a picture, in five words or so, and no two are laid out the same way. The first says what the app is. The first
+three are one verse, John 1:5: read, looked into, and heard. In most of them one part of the page is lifted out of the
+device and made bigger (`lift` in `make.mjs`), because in the search results a picture is about as wide as a thumb. What's
+lifted is cut out of the same photo, so it's always what the app really shows.
 
 When a page of the app changes, take a new photo of it: an iPhone 17 simulator (1206 by 2622), a 13 inch iPad Pro
 (2064 by 2752) and a 46 mm Apple Watch Series 11 (416 by 496). `pictures/practice-study.ts` fills the app with the same study
-again, and says how. What Apple asks of the pictures, and what we add:
+again, and says how. The iPhone's reading page has the text at 19 and "One verse per line" on. If something has moved on the
+page, the numbers in `lift` have to move too. What Apple asks of the pictures, and what we add:
 
 - They show the app in use, and nobody real is in them. The study is a made-up one. Its owner is Ruth of Moab, and the
   report is from an AI called Ezra, so no other company's name or logo is on the page.
@@ -40,13 +48,13 @@ again, and says how. What Apple asks of the pictures, and what we add:
 
 ## Before it goes to review
 
-- [ ] The line "draft pending legal review" under the consent wording (`CONSENT_FOOT` in
-      `packages/study`) has to go, once a lawyer has read it.
+- [x] The consent wording no longer calls itself a draft. It's in the builds after 22, so the one that goes to review has
+      to be newer than that.
 - [ ] `REVIEWER_EMAIL` and `REVIEWER_PASSWORD` on the gateway, and in App Store Connect. On since 2026-12-29, for
       the beta review. Take them out once the app is out.
 - [x] The new terms page is published, effective January 1, 2027.
 - [ ] The website says the app is out, instead of on its way.
-- [x] Screenshots for iPhone, iPad and Apple Watch, in `screenshots/`. They still have to be sent.
+- [x] In Apple's draft since 2027-01-02: the words, the pictures, the price (free) and the countries.
 - [ ] The App Privacy answers below, typed into App Store Connect by somebody who can agree to them.
 
 ## Answers for the forms

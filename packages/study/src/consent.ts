@@ -72,4 +72,5 @@ const POINTS = (where: string) =>
 
 export const CONSENT_YES = 'I agree — let agents I connect read my notes and study data';
 export const CONSENT_NO = 'Not now';
-export const CONSENT_FOOT = `Consent text ${CONSENT_TEXT_VERSION} · draft pending legal review`;
+/** Which wording this is, in small print under it. It isn't part of what's agreed to. */
+export const CONSENT_FOOT = `Consent text ${CONSENT_TEXT_VERSION}`;
