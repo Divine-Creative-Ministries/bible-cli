@@ -21,16 +21,15 @@ npm run all:install      # every package, and the Bible files
 npm run all:check        # typecheck and test it all
 ```
 
-| To run | Type | |
+| To run | Type | More |
 |---|---|---|
 | The web app | `npm run dev -w @bible-cli/web` | [its README](apps/web/README.md) |
 | The `bible` command | `npm run build -w @bible-cli/terminal`, then `BIBLE_CLI_HOME=/tmp/bible node apps/terminal/dist/bible.mjs` | [its README](apps/terminal/README.md) |
 | The phone app | `npm run packs:serve -w @bible-cli/mobile` in one window and `npm run start -w @bible-cli/mobile` in another, then open it in Expo Go (SDK 58) | It needs [two files](#the-bible-files) first |
-| The desktop app | | [its README](apps/desktop/README.md) |
-| The study tools and their server | | [their README](apps/bible-cli/README.md) |
-| The account server | | [its README](apps/gateway/README.md) |
 
-`BIBLE_CLI_HOME` keeps what you try away from your own study.
+`BIBLE_CLI_HOME` keeps what you try away from your own study. The [desktop app](apps/desktop/README.md), the
+[study tools and their server](apps/bible-cli/README.md) and the [account server](apps/gateway/README.md) each say how to run
+them in their own README.
 
 Expo Go shows its own icon and splash. To see the app's, make a build from `apps/mobile`: `npx expo run:ios --device`
 (Xcode 26.4 or newer) or `npx expo run:android --device`.
