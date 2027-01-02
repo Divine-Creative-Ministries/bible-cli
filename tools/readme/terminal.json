@@ -1,0 +1,43 @@
+[
+{"type":"bible","lines":[
+[["   ",""],["▄▄","gold"],["  ",""],["█","gold"],["█","linen"],["█","gold"],["  ",""],["▄▄","gold"],["   ",""]],
+[["▄","gold"],["   ",""],["▀█","gold"],[" ",""],["▀","gold"],["█","linen"],["▀","gold"],[" ",""],["█▀","gold"],["   ",""],["▄","gold"],["   ",""],["Bible CLI","bold"],[" ",""],["0.6.0","dim"]],
+[["▀▀█▄▄","gold"],[" ",""],["▀","gold"],[" ",""],["█","linen"],[" ",""],["▀","gold"],[" ",""],["▄▄█▀▀","gold"],["   ",""],["Four translations, Greek and Hebrew. All offline.","dim"]],
+[["▄▄▄▄▄","gold"],["       ",""],["▄▄▄▄▄","gold"],["   ",""],["Try","dim"],[" bible John 3:16",""]],
+[],
+[["Light for today","bold"]],
+[["Galatians 5:22–23","gold"]],
+[["  But the fruit of the Spirit is love, joy, peace, patience, kindness, goodness,",""]],
+[["  faithfulness, gentleness, and self-control. Against such things there is no",""]],
+[["  law.",""]],
+[],
+[["Pick up where you stopped","bold"]],
+[["John 1:1                  ",""],["bible open John","gold"]],
+[["2 questions open          ",""],["bible questions","gold"]],
+[["John, slowly, day 7       ",""],["bible plan next","gold"]]
+]},
+{"type":"bible follow shepherd","lines":[
+[["shepherd","bold"],[" ",""],["62 verses, 23 books, BSB","dim"]],
+[],
+[["                       █ █           █ ","gold"],[" █ ","bold"],["   █","gold"]],
+[["                  █   ██ █           █ ","gold"],[" █ ","bold"],["   █","gold"]],
+[["                  █   ██ █           █ ","gold"],[" █ ","bold"],["█  █","gold"]],
+[["         █        █   ██ █           █ ","gold"],[" █ ","bold"],["█  █","gold"]],
+[["█       ██  █     █   ██ █      █    █ ","gold"],[" █ ","bold"],["██ █                █","gold"]],
+[["█ ██    ███ ██    █ █ ██ █ █ █  █    █ ","gold"],[" █ ","bold"],["██ █              █ █     █","gold"]],
+[["─────────────────────────────────────────────────────────────────────","dim"]],
+[["Genesis                                                    Revelation","dim"]],
+[],
+[["Most of all in Jeremiah ",""],["6","dim"],[", Ezekiel ",""],["6","dim"],[", Zechariah ",""],["6","dim"],[", John ",""],["6","dim"],[", Psalms ",""],["5","dim"]],
+[],
+[["First","bold"]],
+[["Genesis 48:15","gold"],["   Then he blessed Joseph and said: “May the God before whom my",""]],
+[["                fathers Abraham and Isaac walked, the God who has been my",""]],
+[["                shepherd all my life to this day,",""]],
+[],
+[["Last","bold"]],
+[["Revelation 7:17","gold"],[" For the Lamb in the center of the throne will be their shepherd.",""]],
+[["                ‘He will lead them to springs of living water,’ and ‘God will",""]],
+[["                wipe away every tear from their eyes.’”",""]]
+]}
+]

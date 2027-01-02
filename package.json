@@ -20,6 +20,7 @@
     "packs": "node scripts/packs.mjs",
     "sync:bible-core": "bash scripts/sync-bible-core.sh",
     "readme:numbers": "node tools/readme/numbers.mjs",
+    "readme:terminal": "node tools/readme/terminal.mjs",
     "readme:pictures": "node tools/readme/make.mjs",
     "store:pictures": "node apps/mobile/store/pictures/make.mjs"
   },
