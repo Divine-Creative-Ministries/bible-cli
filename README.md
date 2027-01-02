@@ -21,13 +21,11 @@ offline.
 
 ## Get it
 
-| | | |
-|---|---|---|
-| **Browser** | Nothing to install | [**Open app.biblecli.org**](https://app.biblecli.org) |
-| **iPhone, iPad and Apple Watch** | In beta. Android is on its way | [**Get the beta**](https://biblecli.org/#get) |
-| **Mac, Windows and Linux** | The Bible, your study and your AI in one window | [**Download it**](https://biblecli.org/#computer) |
-| **Terminal** | The `bible` command | [**One line, below**](#in-your-terminal) |
-| **Your AI app** | 27 Bible tools for Claude, ChatGPT, Cursor and others | [**One address, below**](#connect-an-ai-app) |
+- [**Open it in your browser.**](https://app.biblecli.org) There's nothing to install.
+- [**Get the beta for iPhone, iPad and Apple Watch.**](https://biblecli.org/#get) Android is on its way.
+- [**Download it for Mac, Windows or Linux.**](https://biblecli.org/#computer) The Bible, your study and your AI are in one window.
+- [**Install the `bible` command.**](#in-your-terminal) It's one line in a terminal.
+- [**Connect your AI app.**](#connect-an-ai-app) It gets 27 Bible tools, in Claude, ChatGPT, Cursor and others.
 
 ### In your terminal
 
