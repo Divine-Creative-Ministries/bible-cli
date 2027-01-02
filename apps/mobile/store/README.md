@@ -44,6 +44,8 @@ page, the numbers in `lift` have to move too. What Apple asks of the pictures, a
   report is from an AI called Ezra, so no other company's name or logo is on the page.
 - Nothing about what it costs, and nothing about other phones or computers.
 - The counts in the report are real: `bible` counted them.
+- Words in a lifted card with a reference on it are the Bible's own. A line an AI wrote, with a reference under it, looks like
+  a quoted verse when it's that big, so it's never the one that's lifted.
 - The watch ones have nothing around them. The only change is that the simulator's mark for "no iPhone" is wiped away.
 
 ## Before it goes to review

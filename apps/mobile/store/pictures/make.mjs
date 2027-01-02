@@ -87,8 +87,8 @@ const cards = [
   },
   {
     name: 'report', ground: 'night', say: 'Bring your<br>own AI.', line: 'It studies the Bible’s own words, and saves what it finds.',
-    phone: () => [device('phone', 'report', [8, 66, 84]), lift('phone', 'report', [36, 1310, 1134, 432], [3, 148, 94], 5)],
-    pad: () => [device('pad', 'report', [8, 43.5, 84]), lift('pad', 'report', [430, 566, 1200, 236], [3, 61.5, 94], 3), lift('pad', 'report', [435, 925, 1193, 441], [4.5, 81.2, 91], 4.6)],
+    phone: () => [device('phone', 'report', [8, 58, 84]), lift('phone', 'report', [42, 1447, 1122, 908], [3, 138.8, 94], 5.6)],
+    pad: () => [device('pad', 'report', [8, 40, 84]), lift('pad', 'report', [420, 658, 1224, 390], [4, 59.6, 92], 3.5)],
   },
   {
     name: 'everywhere', ground: 'gold', say: 'Your place<br>goes with you.', line: 'On your iPhone, your iPad and your Apple Watch.',
