@@ -40,9 +40,7 @@ jobs:
           sudo apt-get install -y libsecret-1-dev pkg-config imagemagick patchelf
       - name: Get the Bibles it carries
         working-directory: app
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download desktop-packs --repo "$GITHUB_REPOSITORY" --pattern 'bible-mobile-*.db' --dir apps/mobile/packs
+        run: node scripts/packs.mjs all
       - name: Get our own packages
         working-directory: app
         run: npm ci --workspace @bible-cli/desktop --no-audit --no-fund

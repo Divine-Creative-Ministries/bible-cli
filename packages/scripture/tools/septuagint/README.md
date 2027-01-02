@@ -78,4 +78,4 @@ M=../../../../apps/mobile
 ```
 
 It takes about four minutes, and needs its size and checksum in `src/packs.ts`. Like the word study pack it ships
-inside the phone and desktop apps, and isn't at packs.biblecli.org.
+inside the phone and desktop apps, and the web app downloads it.

@@ -4,9 +4,10 @@
 #  - everything else      → packs/ (served by `npm run packs:serve` in dev,
 #                           downloaded on demand by the app)
 #  - bible-mobile-search.db → assets/packs/ (bundled too). It's built here, by
-#                           packages/scripture/tools/search; this gets the published one.
+#                           packages/scripture/tools/search; this gets the published one,
+#                           and the published two below.
 #  - bible-mobile-words.db → assets/packs/ (bundled too). Also built here, by
-#                           packages/scripture/tools/words, and not published yet.
+#                           packages/scripture/tools/words.
 #  - bible-mobile-lxx.db  → assets/packs/ (bundled too). The same, from
 #                           packages/scripture/tools/septuagint.
 #  - bible-mobile-helps.db → assets/packs/ (bundled too). The study notes, the
@@ -20,8 +21,8 @@ mkdir -p assets/packs packs
 cp "$SRC/bible-mobile-BSB.db" assets/packs/
 for f in KJV WEB ASV xref originals; do cp "$SRC/bible-mobile-$f.db" packs/; done
 cp "$SRC/mobile-manifest.json" packs/
-[ -f assets/packs/bible-mobile-search.db ] || curl -fsSL --compressed -o assets/packs/bible-mobile-search.db https://packs.biblecli.org/1/bible-mobile-search.db
-[ -f assets/packs/bible-mobile-words.db ] || echo "assets/packs/bible-mobile-words.db is missing: build it with packages/scripture/tools/words (see its README)" >&2
-[ -f assets/packs/bible-mobile-lxx.db ] || echo "assets/packs/bible-mobile-lxx.db is missing: build it with packages/scripture/tools/septuagint (see its README)" >&2
+for f in search words lxx; do
+  [ -f "assets/packs/bible-mobile-$f.db" ] || curl -fsSL --compressed -o "assets/packs/bible-mobile-$f.db" "https://packs.biblecli.org/2/bible-mobile-$f.db"
+done
 python3 -I ../../packages/scripture/tools/helps/make.py assets/packs/bible-mobile-helps.db
 ls -la assets/packs packs

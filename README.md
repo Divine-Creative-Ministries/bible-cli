@@ -337,10 +337,11 @@ npm run all:install                     # every package, and the Bible files
 npm run all:check                       # typecheck and test it all
 npm run dev -w @bible-cli/web           # the web app
 npm run build -w @bible-cli/terminal    # the bible command
+npm run start -w @bible-cli/mobile      # the phone app, in Expo Go
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the rest: the phone app and the others, where the Bible files come from, and what we
-ask of a change.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rest: the other apps, where the Bible files come from, and what we ask of a
+change.
 
 **Found something wrong, or have an idea?** [Open an issue](https://github.com/Divine-Creative-Ministries/bible-cli/issues).
 For a security problem, [tell us privately](SECURITY.md). If you need help with an app, start at
