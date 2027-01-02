@@ -112,8 +112,8 @@ An unofficial fork based on the [T3 Code](https://github.com/pingdotgg/t3code) s
 if (!go) { say(`${notes}\nAll there, and nothing has gone online. Add “go” to do that.`); process.exit(0); }
 
 writeFileSync(file('notes.md'), notes);
-// never "latest": that word belongs to the command line's data in that repository
-const made = spawnSync('gh', ['release', 'create', tag, '--repo', REPO, '--latest=false', '--title', `Desktop app ${version}`, '--notes-file', file('notes.md'), ...[...ALL, 'SHA256SUMS.txt'].map(file)], { stdio: 'inherit' });
+// "latest" is the one GitHub shows first. The data releases in that repository leave it to this
+const made = spawnSync('gh', ['release', 'create', tag, '--repo', REPO, '--latest', '--title', `Desktop app ${version}`, '--notes-file', file('notes.md'), ...[...ALL, 'SHA256SUMS.txt'].map(file)], { stdio: 'inherit' });
 if (made.status) stop('The release didn’t go through. Look at it on GitHub before trying again.');
 
 // the way anybody gets them: no sign-in, all the way to the file

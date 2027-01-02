@@ -69,6 +69,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "simulator": "bash scripts/simulator.sh",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
